@@ -24,7 +24,8 @@ class Tests(unittest.TestCase):
   for k in ("emergency","amenity","disused:emergency"):self.assertIn(f'["{k}"="fire_hydrant"]',q)
   self.assertIn("out center",q);self.assertNotIn("out meta",q)
  def test_oldest_region(self):
-  s={"regions":{"north-east":{"last_attempted_at":"2026-12-19"},"north-west":{"last_attempted_at":"2026-12-18"}}}
+  s={"regions":{r["slug"]:{"last_attempted_at":"2026-12-19T09:00:00Z"} for r in c.CONFIG["regions"]}}
+  s["regions"]["north-west"]["last_attempted_at"]="2026-12-18T09:00:00Z"
   self.assertEqual(c.choose(s)["slug"],"north-west")
  def test_allowlist(self):
   x=c.normalise({"type":"node","id":1,"lat":53,"lon":-1,"tags":{"emergency":"fire_hydrant","user":"private"}})
