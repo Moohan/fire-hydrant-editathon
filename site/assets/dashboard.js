@@ -120,10 +120,10 @@ function setRegionStats(snapshot,quality){
   const active=Number(summary.active_count||0);
   const typePct=active?fieldCount(summary,"type")/active*100:0;
   const positionPct=active?fieldCount(summary,"position")/active*100:0;
-  setStat("one","Mapped active hydrants",fmt(active),"Current regional snapshot");
-  setStat("two","Type recorded",pct(typePct),"Of mapped active hydrants");
-  setStat("three","Position recorded",pct(positionPct),"Of mapped active hydrants");
-  setStat("four","Objects flagged for review",fmt(flaggedObjectCount(snapshot.elements||[])),"One or more review prompts");
+  setStat("one","Mapped active hydrants",snapshot.generated_at?fmt(active):"—",snapshot.generated_at?"Current regional snapshot":"No successful collection yet");
+  setStat("two","Type recorded",snapshot.generated_at?pct(typePct):"—","Of mapped active hydrants");
+  setStat("three","Position recorded",snapshot.generated_at?pct(positionPct):"—","Of mapped active hydrants");
+  setStat("four","Objects flagged for review",snapshot.generated_at?fmt(flaggedObjectCount(snapshot.elements||[])):"—","One or more review prompts");
 }
 function renderOpportunityCards(quality,regions){
   const definitions=[
@@ -233,7 +233,8 @@ async function selectRegion(slug){
     const lastSuccess=snapshot.generated_at?"Last successful snapshot "+formatDate(snapshot.generated_at):"No successful snapshot yet.";
     const lastAttempt=region.last_attempted_at?" Last attempt "+formatDate(region.last_attempted_at)+".":"";
     const failed=region.refresh_status==="failed"?" The latest attempt failed; this view retains the previous successful snapshot. "+(region.last_error||""):"";
-    byId("region-refresh").textContent=lastSuccess+lastAttempt+(failed?" Refresh failed.":"");
+    const stale=snapshot.generated_at&&(Date.now()-new Date(snapshot.generated_at).getTime())>36*3600000;
+    byId("region-refresh").textContent=lastSuccess+lastAttempt+(failed?" Latest refresh failed.":stale?" Snapshot is more than 36 hours old.":"");
     byId("region-refresh").title=failed;
     byId("updated").textContent="OSM data timestamp "+(snapshot.osm_data_timestamp||"unavailable")+".";
     byId("search").value="";
