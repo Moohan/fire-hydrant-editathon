@@ -27,7 +27,7 @@ class FakeResponse:
 class CollectorTests(unittest.TestCase):
     def setUp(self):
         self.region = collector.CONFIG["regions"][0]
-        self.payload = {"elements": [], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}
+        self.payload = {"elements": [{"type": "area", "id": self.region["area_id"]}], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}
 
     def test_all_twelve_itl1_regions_are_configured(self):
         regions = collector.CONFIG["regions"]
@@ -50,8 +50,9 @@ class CollectorTests(unittest.TestCase):
 
     def test_query_targets_only_selected_region_and_all_status_tags(self):
         query = collector.query_text(self.region)
-        self.assertIn(f"nwr(area:{self.region['area_id']})", query)
-        self.assertEqual(query.count("nwr(area:"), 3)
+        self.assertIn(f"area({self.region['area_id']})", query)
+        self.assertIn("nwr(area.region)", query)
+        self.assertEqual(query.count("nwr(area.region)"), 3)
         for key in ("emergency", "amenity", "disused:emergency"):
             self.assertIn(f'["{key}"="fire_hydrant"]', query)
         self.assertNotIn("query_bounds", query)
@@ -60,7 +61,7 @@ class CollectorTests(unittest.TestCase):
         success = FakeResponse(json.dumps(self.payload).encode())
         with patch.object(collector, "urlopen", return_value=success) as request:
             result = collector.fetch(self.region)
-        self.assertEqual(result["elements"], [])
+        self.assertEqual(result["elements"][0]["type"], "area")
         self.assertEqual(request.call_count, 1)
 
     def test_fetch_falls_back_after_endpoint_failure(self):
@@ -79,7 +80,15 @@ class CollectorTests(unittest.TestCase):
         config = dict(collector.CONFIG)
         config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
         with patch.object(collector, "CONFIG", config), patch.object(collector, "urlopen", side_effect=[invalid, success]):
-            self.assertEqual(collector.fetch(self.region)["elements"], [])
+            self.assertEqual(collector.fetch(self.region)["elements"][0]["type"], "area")
+
+    def test_missing_regional_area_triggers_provider_fallback(self):
+        invalid = FakeResponse(json.dumps({"elements": [], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}).encode())
+        success = FakeResponse(json.dumps(self.payload).encode())
+        config = dict(collector.CONFIG)
+        config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
+        with patch.object(collector, "CONFIG", config), patch.object(collector, "urlopen", side_effect=[invalid, success]):
+            self.assertEqual(collector.fetch(self.region)["elements"][0]["type"], "area")
 
     def test_normalise_preserves_only_allow_listed_tags(self):
         item = {"type": "node", "id": 1, "lat": 53.5, "lon": -1.2, "tags": {"emergency": "fire_hydrant", "ref": "H1", "user": "private"}}
