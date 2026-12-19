@@ -42,6 +42,10 @@ The workflow requires repository permissions `contents: write`, `pages: write` a
 
 The regional list follows the 12 UK ITL1 regions. The collector uses the corresponding OpenStreetMap boundary areas as query selectors. Boundary relation identifiers are configuration, not inferred from broad bounding boxes; review them if the regional geography or OSM boundary relations change.
 
+## Dashboard review prompts
+
+The dashboard shows candidates for review, not confirmed tagging errors. It highlights missing or unusual type and position values, comment-like diameter values, and distinct OSM objects with identical coordinates. It does not automatically modify OSM objects. The type and position checks use the commonly documented values in the [OSM fire hydrant tagging guidance](https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant). Missing optional values should only be added when they can be observed or reliably sourced.
+
 ## Local development
 
 ```bash
