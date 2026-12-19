@@ -3,54 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Fire Hydrant Editathon</title>
+  <meta name="description" content="Explore mapped fire hydrants and find practical OpenStreetMap mapping improvements across the UK.">
+  <title>Fire Hydrant Editathon · OpenStreetMap mapping progress</title>
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
-<header>
-  <h1>Fire Hydrant Editathon</h1>
-  <p>OpenStreetMap mapping progress · United Kingdom</p>
-  <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
-</header>
-<main>
-  <section class="selector">
-    <label for="region">View area</label>
-    <select id="region"><option value="uk">United Kingdom overview</option></select>
-    <p id="updated">Waiting for first regional collection.</p>
-  </section>
-  <section class="kpis">
-    <article><span>Mapped active hydrants</span><strong id="active">—</strong></article>
-    <article><span>Added on latest refreshes</span><strong id="added">—</strong></article>
-    <article><span>Legacy-tagged</span><strong id="legacy">—</strong></article>
-    <article><span>Disused</span><strong id="disused">—</strong></article>
-  </section>
-  <section id="uk-overview">
-    <h2>Regional coverage</h2>
-    <p id="coverage-status">No regions collected yet.</p>
-    <canvas id="regions"></canvas>
-    <div class="table-wrap">
-      <table><thead><tr><th>Region</th><th>Active hydrants</th><th>Last successful refresh</th><th>Status</th></tr></thead><tbody id="region-rows"></tbody></table>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Fire Hydrant Editathon home">
+        <span class="brand-mark" aria-hidden="true">FH</span>
+        <span>Fire Hydrant Editathon</span>
+      </a>
+      <a class="header-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
     </div>
-    <p class="note">The UK total combines each region's latest successful snapshot. Regions are refreshed separately, so their timestamps may differ.</p>
-  </section>
-  <div id="region-detail" hidden>
-    <section><h2>Mapping progress</h2><canvas id="trend"></canvas></section>
-    <section><h2>Hydrant locations</h2><div id="map"></div></section>
-    <section class="grid">
-      <article><h2>Hydrant types</h2><canvas id="types"></canvas></article>
-      <article><h2>Tag completeness</h2><canvas id="quality"></canvas></article>
+    <div class="hero">
+      <p class="eyebrow">UK mapping progress</p>
+      <h1>Make every mapped hydrant more useful.</h1>
+      <p>Explore what is mapped, find gaps in the data and choose practical improvements to make in OpenStreetMap.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="control-bar" aria-label="Dashboard controls">
+      <div>
+        <label for="region">Explore an area</label>
+        <select id="region">
+          <option value="uk">United Kingdom overview</option>
+        </select>
+      </div>
+      <p id="updated" class="updated" aria-live="polite">Loading mapping data…</p>
     </section>
-    <section>
-      <h2>Mapped hydrants</h2>
-      <input id="search" type="search" placeholder="Search type, reference or OSM ID">
-      <div class="table-wrap"><table><thead><tr><th>OSM object</th><th>Type</th><th>Position</th><th>Water source</th><th>Reference</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+    <section class="stat-grid" aria-label="Mapping summary">
+      <article class="stat-card">
+        <span id="stat-one-label">Mapped active hydrants</span>
+        <strong id="stat-one">—</strong>
+        <small id="stat-one-note">Current OSM objects</small>
+      </article>
+      <article class="stat-card">
+        <span id="stat-two-label">Regions with data</span>
+        <strong id="stat-two">—</strong>
+        <small id="stat-two-note">Successful regional snapshots</small>
+      </article>
+      <article class="stat-card">
+        <span id="stat-three-label">Type recorded</span>
+        <strong id="stat-three">—</strong>
+        <small id="stat-three-note">Of mapped active hydrants</small>
+      </article>
+      <article class="stat-card">
+        <span id="stat-four-label">Position recorded</span>
+        <strong id="stat-four">—</strong>
+        <small id="stat-four-note">Of mapped active hydrants</small>
+      </article>
     </section>
-  </div>
-  <footer>Mapping progress is not an authoritative hydrant register. Only map what can be observed or reliably sourced. <a href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">OSM tagging guidance</a>.</footer>
-</main>
-<script src="assets/dashboard.js"></script>
+
+    <section id="uk-overview" class="page-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">At a glance</p>
+          <h2>Regional picture</h2>
+        </div>
+        <p id="coverage-status" class="section-aside">Waiting for regional snapshots.</p>
+      </div>
+
+      <div class="overview-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>Mapped active hydrants by region</h3>
+            <p>Counts from each region's latest successful snapshot.</p>
+          </div>
+          <div class="chart-wrap"><canvas id="regions"></canvas></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>Where mapping can improve</h3>
+            <p>Review prompts from the current mapped data, not confirmed errors.</p>
+          </div>
+          <div id="opportunity-cards" class="opportunity-grid">
+            <p class="empty-state">Calculating review opportunities…</p>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel region-table-panel">
+        <div class="panel-heading table-heading">
+          <div>
+            <h3>Compare regions</h3>
+            <p>Counts and tagging completeness are useful context, not a measure of real-world coverage.</p>
+          </div>
+          <label class="sort-control" for="region-sort">Sort by
+            <select id="region-sort">
+              <option value="active">Mapped count</option>
+              <option value="type">Type gaps</option>
+              <option value="position">Position gaps</option>
+              <option value="quality">Review prompts</option>
+              <option value="name">Region name</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">Region</th>
+              <th scope="col">Active</th>
+              <th scope="col">Type</th>
+              <th scope="col">Position</th>
+              <th scope="col">Review prompts</th>
+              <th scope="col">Last successful refresh</th>
+              <th scope="col">Refresh status</th>
+            </tr></thead>
+            <tbody id="region-rows"><tr><td colspan="7">Loading regions…</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+      <p class="method-note"><strong>How to read this:</strong> The count is the number of mapped OSM objects tagged <code>emergency=fire_hydrant</code>. It is not an estimate of how many hydrants exist. Regions can have very different levels of mapping. Missing optional tags do not mean an object is wrong.</p>
+    </section>
+
+    <section id="region-detail" class="page-section" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Regional explorer</p>
+          <h2 id="region-title">Region</h2>
+        </div>
+        <p id="region-refresh" class="section-aside"></p>
+      </div>
+
+      <div class="region-summary-grid">
+        <article class="mini-stat"><span>Legacy-tagged</span><strong id="legacy-count">—</strong></article>
+        <article class="mini-stat"><span>Disused</span><strong id="disused-count">—</strong></article>
+        <article class="mini-stat"><span>Review prompts</span><strong id="flagged-count">—</strong></article>
+        <article class="mini-stat"><span>Potential co-located groups</span><strong id="duplicate-count">—</strong></article>
+      </div>
+
+      <article class="panel map-panel">
+        <div class="panel-heading">
+          <h3>Mapped hydrant locations</h3>
+          <p>Select a point to open its OpenStreetMap object.</p>
+        </div>
+        <div id="map" role="img" aria-label="Map of mapped hydrant locations in this region"></div>
+      </article>
+
+      <div class="detail-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>Hydrant types</h3>
+            <p>Recorded values on active hydrants.</p>
+          </div>
+          <div class="chart-wrap"><canvas id="types"></canvas></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading">
+            <h3>Tag completeness</h3>
+            <p>Share of active hydrants with each value recorded.</p>
+          </div>
+          <div class="chart-wrap"><canvas id="quality"></canvas></div>
+        </article>
+      </div>
+
+      <article class="panel history-panel">
+        <div class="panel-heading">
+          <h3>Mapping history</h3>
+          <p id="history-note">A regional baseline is established on the first successful collection.</p>
+        </div>
+        <div id="history-empty" class="empty-state" hidden></div>
+        <div class="chart-wrap" id="history-chart-wrap"><canvas id="trend"></canvas></div>
+      </article>
+
+      <article class="panel review-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Editathon worklist</p>
+            <h3>Review mapped hydrants</h3>
+            <p>These are candidates for human review. Check the object and available evidence before editing.</p>
+          </div>
+          <a class="text-link" href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">Hydrant tagging guidance ↗</a>
+        </div>
+        <div id="region-opportunities" class="local-opportunities"></div>
+        <div class="review-controls">
+          <label for="issue-filter">Show
+            <select id="issue-filter">
+              <option value="flagged">Any review prompt</option>
+              <option value="missing_type">Missing type</option>
+              <option value="missing_position">Missing position</option>
+              <option value="nonstandard_type">Unusual type value</option>
+              <option value="nonstandard_position">Unusual position value</option>
+              <option value="ambiguous_diameter">Uncertain diameter value</option>
+              <option value="co_located">Same coordinates as another object</option>
+              <option value="all">All hydrants</option>
+            </select>
+          </label>
+          <label for="search">Search this region
+            <input id="search" type="search" placeholder="OSM ID, reference or tag value">
+          </label>
+        </div>
+        <p id="queue-status" class="queue-status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">OSM object</th>
+              <th scope="col">Type</th>
+              <th scope="col">Position</th>
+              <th scope="col">Diameter</th>
+              <th scope="col">Review prompts</th>
+            </tr></thead>
+            <tbody id="rows"><tr><td colspan="5">Choose a region to explore.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="method-note">A missing value is only an opportunity when it can be established from observation or a reliable source. Do not guess. The review list does not change OSM data.</p>
+      </article>
+    </section>
+
+    <footer>
+      <p>Data from <a href="https://www.openstreetmap.org/">OpenStreetMap</a>, available under the <a href="https://www.openstreetmap.org/copyright">ODbL</a>. Map tiles © OpenStreetMap contributors.</p>
+      <p>This dashboard tracks mapping progress and data quality. It is not an authoritative hydrant register or an operational fire-service resource.</p>
+      <p><a href="https://github.com/Moohan/fire-hydrant-editathon">Project repository</a> · <a href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">OSM hydrant tagging</a></p>
+    </footer>
+  </main>
+  <script src="assets/dashboard.js"></script>
 </body>
 </html>
