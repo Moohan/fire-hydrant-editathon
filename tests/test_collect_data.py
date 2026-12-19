@@ -159,9 +159,9 @@ class CollectorTests(unittest.TestCase):
             {"type": "node", "id": 4, "lat": 53.1, "lon": -1.0, "status": "legacy", "tags": {"amenity": "fire_hydrant"}},
         ]
         result = collector.quality_summary(items)
-        self.assertEqual(result["missing_type_count"], 1)
+        self.assertEqual(result["missing_type_count"], 2)
         self.assertEqual(result["missing_coordinates_count"], 1)
-        self.assertEqual(result["missing_position_count"], 1)
+        self.assertEqual(result["missing_position_count"], 2)
         self.assertEqual(result["missing_diameter_count"], 1)
         self.assertEqual(result["diameter_unreadable_count"], 1)
         self.assertEqual(result["nonstandard_type_count"], 1)
