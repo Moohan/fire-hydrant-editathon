@@ -3,6 +3,7 @@
 from __future__ import annotations
 import json
 import time
+from urllib.parse import urlencode
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,14 +46,19 @@ def query_text():
 out center meta;"""
 
 def fetch():
-    body = query_text().encode()
+    # Overpass expects a form-encoded POST parameter named "data".
+    body = urlencode({"data": query_text()}).encode("ascii")
     errors = []
     for endpoint in CONFIG["overpass_endpoints"]:
         try:
             req = Request(endpoint, data=body, headers={"Content-Type":"application/x-www-form-urlencoded", "User-Agent":"FireHydrantEditathonDashboard/1.0 (https://github.com/Moohan/fire-hydrant-editathon)"})
             with urlopen(req, timeout=int(CONFIG.get("overpass_timeout_seconds",180))+30) as response:
                 return json.loads(response.read().decode("utf-8"))
-        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            errors.append(f"{endpoint}: HTTP {exc.code}: {detail}")
+            time.sleep(2)
+        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             errors.append(f"{endpoint}: {exc}")
             time.sleep(2)
     raise RuntimeError("All Overpass endpoints failed: " + "; ".join(errors))
