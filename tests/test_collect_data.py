@@ -11,9 +11,9 @@ class CollectorTests(unittest.TestCase):
     def test_overpass_query_is_bounded_and_covers_tag_variants(self):
         query = collector.query_text()
         self.assertIn('area["ISO3166-1"="GB"]', query)
-        self.assertIn("node(area.searchArea)[emergency=fire_hydrant]", query)
-        self.assertIn("[amenity=fire_hydrant]", query)
-        self.assertIn("[disused:emergency=fire_hydrant]", query)
+        self.assertIn("node(area.searchArea)["emergency"="fire_hydrant"]", query)
+        self.assertIn("["amenity"="fire_hydrant"]", query)
+        self.assertIn("["disused:emergency"="fire_hydrant"]", query)
 
     def test_normalise_and_statuses(self):
         base = {"type":"node","id":1,"lat":53.5,"lon":-1.2}
