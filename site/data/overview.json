@@ -1,18 +1,79 @@
 {
   "schema_version": 2,
-  "generated_at": null,
+  "generated_at": "2026-12-19T21:06:46Z",
   "region_count": 12,
-  "ready_region_count": 0,
+  "ready_region_count": 1,
   "summary": {
-    "active_count": 0,
+    "active_count": 797,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
-      "type": {}
+      "type": {
+        "underground": 789,
+        "unspecified": 3,
+        "wall": 1,
+        "pillar": 3,
+        "pipe": 1
+      }
     },
-    "coverage": []
+    "coverage": [
+      {
+        "field": "type",
+        "label": "Type",
+        "count": 794,
+        "percentage": 99.6
+      },
+      {
+        "field": "position",
+        "label": "Position",
+        "count": 707,
+        "percentage": 88.7
+      },
+      {
+        "field": "water_source",
+        "label": "Water Source",
+        "count": 64,
+        "percentage": 8.0
+      },
+      {
+        "field": "pressure",
+        "label": "Pressure",
+        "count": 144,
+        "percentage": 18.1
+      },
+      {
+        "field": "diameter",
+        "label": "Diameter",
+        "count": 352,
+        "percentage": 44.2
+      },
+      {
+        "field": "flow_capacity",
+        "label": "Flow Capacity",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "ref",
+        "label": "Ref",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "manufacturer",
+        "label": "Manufacturer",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "access",
+        "label": "Access",
+        "count": 0,
+        "percentage": 0.0
+      }
+    ]
   },
-  "latest_added_to_active_set": null,
+  "latest_added_to_active_set": 0,
   "regions": [
     {
       "slug": "north-east",
@@ -23,11 +84,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "north-west",
@@ -38,11 +95,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "yorkshire-and-the-humber",
@@ -53,11 +106,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "east-midlands",
@@ -68,11 +117,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "west-midlands",
@@ -83,11 +128,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "east-of-england",
@@ -98,11 +139,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "london",
@@ -113,11 +150,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "south-east",
@@ -128,11 +161,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "south-west",
@@ -143,11 +172,7 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "wales",
@@ -158,25 +183,86 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     },
     {
       "slug": "scotland",
       "name": "Scotland",
       "code": "TLM",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:06:46Z",
+      "last_attempted_at": "2026-12-19T21:05:58Z",
+      "refresh_status": "success",
       "last_error": null,
       "summary": {
-        "active_count": 0,
+        "active_count": 797,
         "legacy_count": 0,
-        "disused_count": 0
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 789,
+            "unspecified": 3,
+            "wall": 1,
+            "pillar": 3,
+            "pipe": 1
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 794,
+            "percentage": 99.6
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 707,
+            "percentage": 88.7
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 64,
+            "percentage": 8.0
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 144,
+            "percentage": 18.1
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 352,
+            "percentage": 44.2
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
       }
     },
     {
@@ -188,12 +274,16 @@
       "last_attempted_at": null,
       "refresh_status": "never_attempted",
       "last_error": null,
-      "summary": {
-        "active_count": 0,
-        "legacy_count": 0,
-        "disused_count": 0
-      }
+      "summary": {}
     }
   ],
-  "history": []
+  "history": [
+    {
+      "date": "2026-12-19",
+      "active_count": 797,
+      "legacy_count": 0,
+      "disused_count": 0,
+      "regions_included": 1
+    }
+  ]
 }

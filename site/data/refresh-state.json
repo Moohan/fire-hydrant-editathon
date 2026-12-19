@@ -1,4 +1,10 @@
 {
   "schema_version": 1,
-  "last_attempted_at": {}
+  "last_attempted_at": {
+    "scotland": "2026-12-19T21:05:58Z"
+  },
+  "status": {
+    "scotland": "success"
+  },
+  "last_error": {}
 }
