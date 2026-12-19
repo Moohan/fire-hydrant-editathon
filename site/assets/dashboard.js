@@ -103,18 +103,6 @@ function aggregateQuality(regions){
   });
   return totals;
 }
-async function loadAllRegionalSnapshots(){
-  const loaded=await Promise.all(overview.regions.map(async region=>{
-    try{
-      const snapshot=await json("data/regions/"+region.slug+"/snapshot.json");
-      regionSnapshots[region.slug]=snapshot;
-      if(!region.summary.quality)region.summary.quality=qualitySummary(snapshot.elements||[]);
-    }catch(error){
-      regionSnapshots[region.slug]=null;
-    }
-  }));
-  return loaded;
-}
 function setStat(index,label,value,note){
   byId("stat-"+index+"-label").textContent=label;
   byId("stat-"+index).textContent=value;
@@ -168,8 +156,10 @@ function renderRegionRows(){
   byId("region-rows").innerHTML=rows.map(region=>{
     const summary=region.summary||{};
     const q=summary.quality||{};
-    const status=region.refresh_status==="failed"?"Last attempt failed":region.refresh_status==="success"?"Successful":region.status==="ready"?"Snapshot available":"Awaiting first collection";
-    const statusClass=region.refresh_status==="failed"?"failed":region.status==="ready"?"":"waiting";
+    const ageHours=region.generated_at?(Date.now()-new Date(region.generated_at).getTime())/3600000:Infinity;
+    const stale=region.status==="ready"&&ageHours>36;
+    const status=region.refresh_status==="failed"?"Last attempt failed":stale?"Snapshot is stale":region.refresh_status==="success"?"Successful":region.status==="ready"?"Snapshot available":"Awaiting first collection";
+    const statusClass=region.refresh_status==="failed"?"failed":stale?"stale":region.status==="ready"?"":"waiting";
     const refreshed=region.generated_at?formatDate(region.generated_at):"—";
     const detail=region.refresh_status==="failed"&&region.last_error?" title='"+escapeHtml(region.last_error)+"'":"";
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
@@ -227,7 +217,8 @@ async function selectRegion(slug){
   byId("region-title").textContent=region.name;
   byId("updated").textContent="Loading "+region.name+"…";
   try{
-    const snapshot=regionSnapshots[slug]||await json("data/regions/"+slug+"/snapshot.json");
+    const emptySnapshot={region:{name:region.name,slug},generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[]};
+    const snapshot=regionSnapshots[slug]||await json("data/regions/"+slug+"/snapshot.json").catch(()=>emptySnapshot);
     regionSnapshots[slug]=snapshot;
     const history=await json("data/regions/"+slug+"/history.json").catch(()=>({records:[]}));
     currentRegion=region;
@@ -359,7 +350,6 @@ async function start(){
     byId("region-sort").addEventListener("change",renderRegionRows);
     byId("issue-filter").addEventListener("change",()=>{currentIssueFilter=byId("issue-filter").value;renderRows();});
     byId("search").addEventListener("input",renderRows);
-    await loadAllRegionalSnapshots();
     renderOverview();
   }catch(error){
     byId("updated").textContent="Data could not be loaded: "+error.message;
