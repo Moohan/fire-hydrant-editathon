@@ -244,7 +244,7 @@ def update_history(history, record, baseline):
         baseline_count = baseline_record.get("active_count")
         baseline_date = baseline_record.get("date")
 
-    if baseline and not records:
+    if not records:
         record = {**record, "is_baseline": True, "added_to_active_set": None, "removed_from_active_set": None}
         records.append(record)
         baseline_count = record["active_count"]
