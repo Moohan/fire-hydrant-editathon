@@ -47,6 +47,17 @@ The regional list follows the 12 UK ITL1 regions. The collector uses the corresp
 
 The dashboard shows candidates for review, not confirmed tagging errors. It highlights missing or unusual type and position values, comment-like diameter values, and distinct OSM objects with identical coordinates. It does not automatically modify OSM objects. The type and position checks use the commonly documented values in the [OSM fire hydrant tagging guidance](https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant). Missing optional values should only be added when they can be observed or reliably sourced.
 
+## Firefighter-oriented information
+
+The dashboard prioritises information that helps crews find and identify a mapped hydrant:
+
+- **GPS position:** the OSM hydrant point should be placed on the actual cover or outlet, not on the nearby yellow marker plate.
+- **Ground position:** use `fire_hydrant:position` to record whether the cover is at the side of a road lane, on the pavement, in a green/verge area or in a parking area.
+- **Main diameter:** `fire_hydrant:diameter` is the nominal diameter of the underground water main feeding the hydrant, not the hydrant coupling size. Under OSM's convention, a bare number is millimetres; an imperial value must be explicit, for example `4"`. The dashboard displays the original value and a metric equivalent for inch values, without rewriting the source tag. If there is no legible diameter on the plate, use `fire_hydrant:diameter:signed=no` rather than guessing.
+- **Marker offset:** the lower figure on a UK yellow plate is the distance from the plate to the hydrant cover and may be accompanied by an arrow. Modern plates generally use metres; older plates may use feet. Keep this separate from the hydrant's GPS and physical ground-position tag. OSM has a separate `emergency=fire_hydrant_sign` tagging page with sign-position fields, but that tag's status is currently undefined, so the dashboard does not treat it as an established core convention.
+
+These data support finding and identifying mapped hydrants. This dashboard is not an authoritative hydrant register, a guarantee of availability, or a substitute for SFRS operational information. Verify information through the appropriate operational systems.
+
 ## Local development
 
 ```bash
