@@ -33,17 +33,17 @@ def query_text():
     return f"""[out:json][timeout:{int(CONFIG.get('overpass_timeout_seconds', 180))}];
 {area}->.searchArea;
 (
-  node(area.searchArea)[emergency=fire_hydrant];
-  way(area.searchArea)[emergency=fire_hydrant];
-  relation(area.searchArea)[emergency=fire_hydrant];
-  node(area.searchArea)[amenity=fire_hydrant];
-  way(area.searchArea)[amenity=fire_hydrant];
-  relation(area.searchArea)[amenity=fire_hydrant];
-  node(area.searchArea)[disused:emergency=fire_hydrant];
-  way(area.searchArea)[disused:emergency=fire_hydrant];
-  relation(area.searchArea)[disused:emergency=fire_hydrant];
+  node(area.searchArea)["emergency"="fire_hydrant"];
+  way(area.searchArea)["emergency"="fire_hydrant"];
+  relation(area.searchArea)["emergency"="fire_hydrant"];
+  node(area.searchArea)["amenity"="fire_hydrant"];
+  way(area.searchArea)["amenity"="fire_hydrant"];
+  relation(area.searchArea)["amenity"="fire_hydrant"];
+  node(area.searchArea)["disused:emergency"="fire_hydrant"];
+  way(area.searchArea)["disused:emergency"="fire_hydrant"];
+  relation(area.searchArea)["disused:emergency"="fire_hydrant"];
 );
-out center meta;"""
+out center;"""
 
 def fetch():
     # Overpass expects a form-encoded POST parameter named "data".
