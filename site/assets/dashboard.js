@@ -14,6 +14,7 @@ const ISSUE_LABELS={
   nonstandard_type:"Unusual hydrant type",
   nonstandard_position:"Unusual physical position",
   ambiguous_diameter:"Unclear diameter units or value",
+  possible_inch_value:"Check possible old-inch value",
   missing_type:"Missing hydrant type",
   co_located:"Same coordinates as another object"
 };
@@ -25,6 +26,7 @@ const ISSUE_NOTES={
   nonstandard_type:"The value is outside the commonly documented type values; it may still have local meaning.",
   nonstandard_position:"The value is outside the documented physical-position values. Check for a typo or descriptive note.",
   ambiguous_diameter:"The diameter value or its units are unclear. Verify the original sign before using it.",
+  possible_inch_value:"This bare number is interpreted as millimetres by OSM, but a small value may have come from an older inch-marked sign. Check the original plate before editing.",
   missing_type:"No hydrant type is recorded. Add one only when it can be established.",
   co_located:"Another mapped hydrant has exactly the same coordinates. Check whether both objects represent separate features."
 };
@@ -62,17 +64,24 @@ function parseDiameter(value){
   const amount=Number(match[1].replace(",","."));
   const unit=(match[2]||"mm").toLowerCase();
   const inches=["in","inch","inches",'"',"″","''"].includes(unit);
-  return {raw,amount,unit:inches?"in":"mm",mm:inches?amount*25.4:amount};
+  return {raw,amount,unit:inches?"in":"mm",hasUnit:Boolean(match[2]),mm:inches?amount*25.4:amount};
+}
+function possibleInchValue(value){
+  const raw=String(value??"").trim();
+  if(!/^\d+(?:\.\d+)?$/.test(raw))return false;
+  const amount=Number(raw);
+  return amount>=1&&amount<=12;
 }
 function diameterDisplay(tags){
   const raw=tags["fire_hydrant:diameter"];
   if(!raw)return tags["fire_hydrant:diameter:signed"]==="no"?"No diameter recorded on marker":"Not recorded";
   const parsed=parseDiameter(raw);
   if(!parsed)return "Check value: "+raw;
-  if(parsed.unit==="in")return raw+" (≈"+Math.round(parsed.mm)+" mm)";
+  if(parsed.unit==="in")return raw+" (≈"+Number(parsed.mm.toFixed(1))+" mm)";
   const mm=parsed.mm;
   const cm=mm/10;
-  return String(mm).replace(/\.0$/,"")+" mm ("+Number(cm.toFixed(1))+" cm)";
+  const display=String(mm).replace(/\.0$/,"")+" mm ("+Number(cm.toFixed(1))+" cm)";
+  return !parsed.hasUnit&&possibleInchValue(raw)?display+" · check possible old-inch value":display;
 }
 function positionDisplay(value){
   if(!value)return "Not recorded";
@@ -101,6 +110,7 @@ function qualityFlags(element){
   if(signed==="no")flags.push("diameter_unreadable");
   else if(!diameter)flags.push("missing_diameter");
   else if(!parseDiameter(diameter))flags.push("ambiguous_diameter");
+  else if(possibleInchValue(diameter)&&!/[a-zA-Z"″']/.test(diameter))flags.push("possible_inch_value");
   if(coLocatedKeys.has(objectKey(element)))flags.push("co_located");
   return flags;
 }
@@ -117,7 +127,7 @@ function prepareCoLocated(elements){
 }
 function qualitySummary(elements){
   prepareCoLocated(elements);
-  const totals={missing_coordinates_count:0,missing_type_count:0,missing_position_count:0,missing_diameter_count:0,diameter_unreadable_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,co_located_group_count:0,co_located_object_count:coLocatedKeys.size};
+  const totals={missing_coordinates_count:0,missing_type_count:0,missing_position_count:0,missing_diameter_count:0,diameter_unreadable_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,co_located_group_count:0,possible_inch_value_count:0,co_located_object_count:coLocatedKeys.size};
   const groups=new Set();
   elements.forEach(element=>{
     qualityFlags(element).forEach(flag=>{
@@ -136,7 +146,7 @@ function flaggedObjectCount(elements){
   return elements.filter(element=>qualityFlags(element).length>0).length;
 }
 function aggregateQuality(regions){
-  const totals={missing_coordinates_count:0,missing_type_count:0,missing_position_count:0,missing_diameter_count:0,diameter_unreadable_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,co_located_group_count:0,co_located_object_count:0};
+  const totals={missing_coordinates_count:0,missing_type_count:0,missing_position_count:0,missing_diameter_count:0,diameter_unreadable_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,possible_inch_value_count:0,co_located_group_count:0,co_located_object_count:0};
   regions.forEach(region=>{
     const quality=region.summary?.quality||{};
     Object.keys(totals).forEach(key=>totals[key]+=Number(quality[key]||0));
@@ -176,6 +186,7 @@ function renderOpportunityCards(quality,regions){
     ["missing_diameter_count","Missing main diameter","No readable main diameter recorded","missing_diameter"],
     ["diameter_unreadable_count","No diameter shown","Marker is recorded with no signed diameter","diameter_unreadable"],
     ["ambiguous_diameter_count","Unclear diameter","Check units or non-numeric value before using","ambiguous_diameter"],
+    ["possible_inch_value_count","Possible old-inch value","Small bare values default to mm; check original plate","possible_inch_value"],
     ["co_located_group_count","Co-located groups","Locations with multiple mapped objects","co_located"]
   ];
   byId("opportunity-cards").innerHTML=definitions.map(([key,label,note,issue])=>{
@@ -218,7 +229,7 @@ function renderRegionRows(){
 }
 function totalReviewPrompts(region){
   const q=region.summary?.quality||{};
-  return ["missing_coordinates_count","missing_position_count","missing_diameter_count","diameter_unreadable_count","ambiguous_diameter_count","nonstandard_position_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
+  return ["missing_coordinates_count","missing_position_count","missing_diameter_count","diameter_unreadable_count","ambiguous_diameter_count","possible_inch_value_count","nonstandard_position_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
 }
 function formatBaselineChange(value,historyPoints){
   if(historyPoints<2||value===null||value===undefined)return "Baseline";
@@ -245,7 +256,7 @@ function renderOverview(){
   });
 }
 function openOpportunity(issue,regions){
-  const fieldMap={missing_coordinates:"missing_coordinates_count",missing_position:"missing_position_count",missing_diameter:"missing_diameter_count",diameter_unreadable:"diameter_unreadable_count",ambiguous_diameter:"ambiguous_diameter_count",co_located:"co_located_group_count"};
+  const fieldMap={missing_coordinates:"missing_coordinates_count",missing_position:"missing_position_count",missing_diameter:"missing_diameter_count",diameter_unreadable:"diameter_unreadable_count",ambiguous_diameter:"ambiguous_diameter_count",possible_inch_value:"possible_inch_value_count",co_located:"co_located_group_count"};
   const key=fieldMap[issue];
   const ranked=[...regions].sort((a,b)=>Number(b.summary?.quality?.[key]||0)-Number(a.summary?.quality?.[key]||0));
   const target=ranked.find(region=>Number(region.summary?.quality?.[key]||0)>0);
@@ -302,6 +313,7 @@ function renderLocalOpportunities(quality){
     ["missing_diameter_count","Missing main diameter"],
     ["diameter_unreadable_count","No diameter shown"],
     ["ambiguous_diameter_count","Unclear diameter"],
+    ["possible_inch_value_count","Possible old-inch value"],
     ["co_located_group_count","Co-located groups"]
   ];
   byId("region-opportunities").innerHTML=definitions.filter(([key])=>quality[key]>0).map(([key,label])=>'<span class="local-opportunity">'+fmt(quality[key])+" "+label+"</span>").join("")||'<span class="local-opportunity">No review prompts from these checks</span>';
