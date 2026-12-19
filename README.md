@@ -12,7 +12,8 @@ https://moohan.github.io/fire-hydrant-editathon/
 - Legacy count: `amenity=fire_hydrant`, kept separate.
 - Disused count: `disused:emergency=fire_hydrant`, kept separate.
 - Tag completeness: the share of active objects with a value for each tracked attribute.
-- Each region has an independent baseline and history. The first successful regional collection establishes that region's baseline.
+- Each region has an independent baseline and history. The first successful regional collection establishes that region's baseline, which is preserved on repeat collections within the same day.
+- A refresh that returns fewer than half the previously recorded active objects is rejected as a possible incomplete response; the previous successful snapshot is retained.
 - The UK overview adds together the latest successful snapshot from each region. Regional refresh timestamps may differ.
 
 This measures what is mapped in OSM; it is not an authoritative hydrant register. Missing OSM objects do not prove that no hydrant exists. Mapper usernames, user IDs and changeset IDs are not retained. OSM data is available under the ODbL; map and data attribution are shown on the dashboard.
