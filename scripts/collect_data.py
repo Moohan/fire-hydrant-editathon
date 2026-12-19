@@ -55,7 +55,7 @@ def fetch():
             with urlopen(req, timeout=int(CONFIG.get("overpass_timeout_seconds",180))+30) as response:
                 return json.loads(response.read().decode("utf-8"))
         except HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            detail = exc.read().decode("utf-8", errors="replace")[:4000]
             errors.append(f"{endpoint}: HTTP {exc.code}: {detail}")
             time.sleep(2)
         except (URLError, TimeoutError, json.JSONDecodeError) as exc:
