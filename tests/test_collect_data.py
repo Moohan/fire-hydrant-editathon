@@ -35,6 +35,19 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len({r["slug"] for r in regions}), 12)
         self.assertEqual(len({r["area_id"] for r in regions}), 12)
 
+    def test_scheduler_selects_unattempted_then_oldest_region(self):
+        with TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "refresh-state.json"
+            attempted = {r["slug"]: f"2026-12-19T{index:02d}:00:00Z" for index, r in enumerate(collector.CONFIG["regions"])}
+            attempted.pop(collector.CONFIG["regions"][4]["slug"])
+            state_path.write_text(json.dumps({"last_attempted_at": attempted}))
+            with patch.object(collector, "REFRESH_STATE", state_path):
+                self.assertEqual(collector.choose_region()["slug"], collector.CONFIG["regions"][4]["slug"])
+                attempted[collector.CONFIG["regions"][4]["slug"]] = "2026-12-19T11:00:00Z"
+                attempted[collector.CONFIG["regions"][2]["slug"]] = "2026-12-18T11:00:00Z"
+                state_path.write_text(json.dumps({"last_attempted_at": attempted}))
+                self.assertEqual(collector.choose_region()["slug"], collector.CONFIG["regions"][2]["slug"])
+
     def test_query_targets_only_selected_region_and_all_status_tags(self):
         query = collector.query_text(self.region)
         self.assertIn(f"nwr(area:{self.region['area_id']})", query)
@@ -85,6 +98,8 @@ class CollectorTests(unittest.TestCase):
                     collector.collect(self.region)
             state = json.loads((data / "refresh-state.json").read_text())
             self.assertIn(self.region["slug"], state["last_attempted_at"])
+            self.assertEqual(state["status"][self.region["slug"]], "failed")
+            self.assertEqual(state["last_error"][self.region["slug"]], "failed")
             snapshot, _ = collector.region_paths(self.region)
             self.assertFalse(snapshot.exists())
 
