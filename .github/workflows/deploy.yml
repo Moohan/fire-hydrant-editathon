@@ -1,65 +1,63 @@
 name: Refresh data and deploy dashboard
-
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 5-16 * * *"
   workflow_dispatch:
-
+    inputs:
+      region:
+        description: "Optional region slug; blank selects the least recently attempted region"
+        required: false
+        type: string
 permissions:
   contents: write
   pages: write
   id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6.0.3
+      - uses: actions/checkout@v6.0.3
         with:
           fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-
-      - name: Collect latest OpenStreetMap hydrants
+      - name: Refresh one region
         if: github.event_name != 'push'
-        run: python scripts/collect_data.py
-
-      - name: Commit updated data snapshots
+        continue-on-error: true
+        env:
+          REGION: \${{ inputs.region }}
+        run: |
+          if [ -n "$REGION" ]; then
+            python scripts/collect_data.py --region "$REGION"
+          else
+            python scripts/collect_data.py
+          fi
+      - name: Commit regional data and refresh state
         if: github.event_name != 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/snapshot.json site/data/history.json
+          git add site/data/regions
           if ! git diff --cached --quiet; then
-            git commit -m "chore: refresh OpenStreetMap hydrant data"
+            git commit -m "chore: refresh regional hydrant data"
             git push
           fi
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload dashboard
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
-
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
     steps:

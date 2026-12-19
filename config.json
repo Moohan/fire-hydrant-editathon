@@ -1,22 +1,18 @@
 {
-  "region_name": "United Kingdom",
-  "region_iso": "GB",
-  "overpass_area_filter": "area[\"ISO3166-1\"=\"GB\"][\"admin_level\"=\"2\"]",
-  "query_bounds": {
-    "south": 49.5,
-    "west": -8.7,
-    "north": 60.9,
-    "east": 2.0
-  },
-  "query_grid_size": 2,
-  "query_overlap_degrees": 0.02,
-  "overpass_endpoints": [
-    "https://overpass.atownsend.org.uk/api/interpreter",
-    "https://ovp.dresel.systems/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
-    "https://maps.vk.com/osm/tools/overpass/api/interpreter"
-  ],
-  "overpass_timeout_seconds": 180,
-  "query_pause_seconds": 1,
-  "minimum_expected_elements": 1
+ "regions":[
+ {"slug":"north-east","code":"TLC","name":"North East (England)"},
+ {"slug":"north-west","code":"TLD","name":"North West (England)"},
+ {"slug":"yorkshire-and-the-humber","code":"TLE","name":"Yorkshire and The Humber"},
+ {"slug":"east-midlands","code":"TLF","name":"East Midlands (England)"},
+ {"slug":"west-midlands","code":"TLG","name":"West Midlands (England)"},
+ {"slug":"east-of-england","code":"TLH","name":"East (England)"},
+ {"slug":"london","code":"TLI","name":"London"},
+ {"slug":"south-east","code":"TLJ","name":"South East (England)"},
+ {"slug":"south-west","code":"TLK","name":"South West (England)"},
+ {"slug":"wales","code":"TLL","name":"Wales"},
+ {"slug":"scotland","code":"TLM","name":"Scotland"},
+ {"slug":"northern-ireland","code":"TLN","name":"Northern Ireland"}],
+ "boundary_url":"https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/ITL1_JAN_2025_UK_BGC/FeatureServer/0/query?where=1%3D1&outFields=ITL125CD%2CITL125NM&returnGeometry=true&outSR=4326&f=geojson",
+ "overpass_endpoints":["https://overpass.atownsend.org.uk/api/interpreter","https://ovp.dresel.systems/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.vk.com/osm/tools/overpass/api/interpreter"],
+ "overpass_timeout_seconds":120,"query_pause_seconds":1,"tile_size_degrees":3.0,"query_overlap_degrees":0.02,"minimum_expected_elements":1
 }

@@ -1,0 +1,19 @@
+{
+ "schema_version":1,
+ "boundary_source":"ONS International Territorial Level 1, January 2025",
+ "boundary_release":"2025-01",
+ "regions":[
+ {"slug":"north-east","code":"TLC","name":"North East (England)"},
+ {"slug":"north-west","code":"TLD","name":"North West (England)"},
+ {"slug":"yorkshire-and-the-humber","code":"TLE","name":"Yorkshire and The Humber"},
+ {"slug":"east-midlands","code":"TLF","name":"East Midlands (England)"},
+ {"slug":"west-midlands","code":"TLG","name":"West Midlands (England)"},
+ {"slug":"east-of-england","code":"TLH","name":"East (England)"},
+ {"slug":"london","code":"TLI","name":"London"},
+ {"slug":"south-east","code":"TLJ","name":"South East (England)"},
+ {"slug":"south-west","code":"TLK","name":"South West (England)"},
+ {"slug":"wales","code":"TLL","name":"Wales"},
+ {"slug":"scotland","code":"TLM","name":"Scotland"},
+ {"slug":"northern-ireland","code":"TLN","name":"Northern Ireland"}
+ ]
+}
