@@ -25,8 +25,6 @@ let overview=null;
 let regionSnapshots={};
 let currentElements=[];
 let currentHistory=[];
-let currentRegion=null;
-let currentIssueFilter="flagged";
 let map=null;
 let charts={};
 let coLocatedKeys=new Set();
@@ -145,7 +143,6 @@ function renderOpportunityCards(quality,regions){
 function renderRegionRows(){
   const sort=byId("region-sort").value;
   const rows=[...overview.regions];
-  const count=(region,key)=>Number(region.summary?.quality?.[key]||0);
   rows.sort((a,b)=>{
     if(sort==="name")return a.name.localeCompare(b.name);
     if(sort==="type")return (b.summary.active_count-fieldCount(b.summary,"type"))-(a.summary.active_count-fieldCount(a.summary,"type"));
@@ -203,7 +200,6 @@ function openOpportunity(issue,regions){
   const ranked=[...regions].sort((a,b)=>Number(b.summary?.quality?.[key]||0)-Number(a.summary?.quality?.[key]||0));
   const target=ranked.find(region=>Number(region.summary?.quality?.[key]||0)>0);
   if(target){
-    currentIssueFilter=issue;
     byId("issue-filter").value=issue;
     selectRegion(target.slug);
   }
@@ -221,7 +217,6 @@ async function selectRegion(slug){
     const snapshot=regionSnapshots[slug]||await json("data/regions/"+slug+"/snapshot.json").catch(()=>emptySnapshot);
     regionSnapshots[slug]=snapshot;
     const history=await json("data/regions/"+slug+"/history.json").catch(()=>({records:[]}));
-    currentRegion=region;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
@@ -349,7 +344,7 @@ async function start(){
     });
     selector.addEventListener("change",()=>selector.value==="uk"?renderOverview():selectRegion(selector.value));
     byId("region-sort").addEventListener("change",renderRegionRows);
-    byId("issue-filter").addEventListener("change",()=>{currentIssueFilter=byId("issue-filter").value;renderRows();});
+    byId("issue-filter").addEventListener("change",renderRows);
     byId("search").addEventListener("input",renderRows);
     renderOverview();
   }catch(error){
