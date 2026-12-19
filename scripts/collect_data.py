@@ -198,6 +198,7 @@ def build_overview():
     totals = {"active_count": 0, "legacy_count": 0, "disused_count": 0}
     type_counts = Counter()
     coverage_counts = Counter()
+    refresh_state = read_json(REFRESH_STATE, {"last_attempted_at": {}, "status": {}, "last_error": {}})
     for region in CONFIG["regions"]:
         snapshot_path, history_path = region_paths(region)
         snapshot = read_json(snapshot_path, {})
@@ -215,6 +216,9 @@ def build_overview():
             "code": region["code"],
             "status": "ready" if ready else "awaiting_first_refresh",
             "generated_at": snapshot.get("generated_at"),
+            "last_attempted_at": refresh_state.get("last_attempted_at", {}).get(region["slug"]),
+            "refresh_status": refresh_state.get("status", {}).get(region["slug"], "never_attempted"),
+            "last_error": refresh_state.get("last_error", {}).get(region["slug"]),
             "summary": summary,
         })
         region_histories.append(history.get("records", []))
@@ -243,54 +247,68 @@ def build_overview():
 
 
 def collect(region):
-    """Record the attempt before querying so one broken region cannot starve the queue."""
-    state = read_json(REFRESH_STATE, {"schema_version": 1, "last_attempted_at": {}})
-    state.setdefault("last_attempted_at", {})[region["slug"]] = now_utc()
+    """Record each attempt and preserve the last good snapshot on failure."""
+    state = read_json(REFRESH_STATE, {"schema_version": 1, "last_attempted_at": {}, "status": {}, "last_error": {}})
+    state.setdefault("last_attempted_at", {})
+    state.setdefault("status", {})
+    state.setdefault("last_error", {})
+    state["last_attempted_at"][region["slug"]] = now_utc()
+    state["status"][region["slug"]] = "running"
+    state["last_error"].pop(region["slug"], None)
     write_json(REFRESH_STATE, state)
 
-    raw = fetch(region)
-    elements = [e for item in raw.get("elements", []) if (e := normalise(item))]
-    elements.sort(key=lambda e: (e["type"], e["id"]))
-    summary = summarise(elements)
-    snapshot_path, history_path = region_paths(region)
-    previous = read_json(snapshot_path, {})
-    history = read_json(history_path, {"schema_version": 1, "records": []})
-    old_ids = {f'{e["type"]}/{e["id"]}' for e in previous.get("elements", []) if e.get("status") == "active"}
-    new_ids = {f'{e["type"]}/{e["id"]}' for e in elements if e["status"] == "active"}
-    baseline = not bool(previous.get("generated_at"))
-    now = now_utc()
-    record = {
-        "date": now[:10],
-        "active_count": summary["active_count"],
-        "legacy_count": summary["legacy_count"],
-        "disused_count": summary["disused_count"],
-        "added_to_active_set": None if baseline else len(new_ids - old_ids),
-        "removed_from_active_set": None if baseline else len(old_ids - new_ids),
-        "is_baseline": baseline,
-    }
-    records = history.get("records", [])
-    if records and records[-1].get("date") == record["date"]:
-        records[-1] = record
-    else:
-        records.append(record)
-    snapshot = {
-        "schema_version": 2,
-        "status": "ready",
-        "region": {"name": region["name"], "slug": region["slug"], "code": region["code"]},
-        "generated_at": now,
-        "osm_data_timestamp": raw["osm3s"]["timestamp_osm_base"],
-        "summary": summary,
-        "elements": elements,
-    }
-    write_json(snapshot_path, snapshot)
-    write_json(history_path, {
-        "schema_version": 1,
-        "baseline_date": records[0]["date"] if records else now[:10],
-        "baseline_active_count": next((r["active_count"] for r in records if r.get("is_baseline")), None),
-        "records": records,
-    })
-    build_overview()
-    print(f"Saved {len(elements)} objects for {region['name']}; {summary['active_count']} active hydrants.")
+    try:
+        raw = fetch(region)
+        elements = [e for item in raw.get("elements", []) if (e := normalise(item))]
+        elements.sort(key=lambda e: (e["type"], e["id"]))
+        summary = summarise(elements)
+        snapshot_path, history_path = region_paths(region)
+        previous = read_json(snapshot_path, {})
+        history = read_json(history_path, {"schema_version": 1, "records": []})
+        old_ids = {f'{e["type"]}/{e["id"]}' for e in previous.get("elements", []) if e.get("status") == "active"}
+        new_ids = {f'{e["type"]}/{e["id"]}' for e in elements if e["status"] == "active"}
+        baseline = not bool(previous.get("generated_at"))
+        timestamp = now_utc()
+        record = {
+            "date": timestamp[:10],
+            "active_count": summary["active_count"],
+            "legacy_count": summary["legacy_count"],
+            "disused_count": summary["disused_count"],
+            "added_to_active_set": None if baseline else len(new_ids - old_ids),
+            "removed_from_active_set": None if baseline else len(old_ids - new_ids),
+            "is_baseline": baseline,
+        }
+        records = history.get("records", [])
+        if records and records[-1].get("date") == record["date"]:
+            records[-1] = record
+        else:
+            records.append(record)
+        snapshot = {
+            "schema_version": 2,
+            "status": "ready",
+            "region": {"name": region["name"], "slug": region["slug"], "code": region["code"]},
+            "generated_at": timestamp,
+            "osm_data_timestamp": raw["osm3s"]["timestamp_osm_base"],
+            "summary": summary,
+            "elements": elements,
+        }
+        write_json(snapshot_path, snapshot)
+        write_json(history_path, {
+            "schema_version": 1,
+            "baseline_date": records[0]["date"] if records else timestamp[:10],
+            "baseline_active_count": next((r["active_count"] for r in records if r.get("is_baseline")), None),
+            "records": records,
+        })
+        state["status"][region["slug"]] = "success"
+        state["last_error"].pop(region["slug"], None)
+        write_json(REFRESH_STATE, state)
+        build_overview()
+        print(f"Saved {len(elements)} objects for {region['name']}; {summary['active_count']} active hydrants.")
+    except Exception as exc:
+        state["status"][region["slug"]] = "failed"
+        state["last_error"][region["slug"]] = str(exc)[:1000]
+        write_json(REFRESH_STATE, state)
+        raise
 
 
 def main():
