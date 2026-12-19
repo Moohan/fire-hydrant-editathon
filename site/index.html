@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fire Hydrant Editathon</title><link rel="stylesheet" href="assets/styles.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
+<body><header><h1>Fire Hydrant Editathon</h1><p>OpenStreetMap mapping progress · United Kingdom</p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></header><main>
+<section class="kpis"><article><span>Mapped active hydrants</span><strong id="active">—</strong></article><article><span>Added since baseline</span><strong id="added">—</strong></article><article><span>Legacy-tagged</span><strong id="legacy">—</strong></article><article><span>Disused</span><strong id="disused">—</strong></article></section>
+<section><h2>Mapping progress</h2><p id="updated">Waiting for first data collection.</p><canvas id="trend"></canvas></section>
+<section><h2>Hydrant locations</h2><div id="map"></div></section>
+<section class="grid"><article><h2>Hydrant types</h2><canvas id="types"></canvas></article><article><h2>Tag completeness</h2><canvas id="quality"></canvas></article></section>
+<section><h2>Mapped hydrants</h2><input id="search" type="search" placeholder="Search type, reference or OSM ID"><div class="table-wrap"><table><thead><tr><th>OSM object</th><th>Type</th><th>Position</th><th>Water source</th><th>Reference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>Mapping progress is not an authoritative hydrant register. Only map what can be observed or reliably sourced. <a href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">OSM tagging guidance</a>.</footer></main><script src="assets/dashboard.js"></script></body></html>
