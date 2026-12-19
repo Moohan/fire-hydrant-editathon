@@ -10,7 +10,7 @@ const ISSUE_LABELS={
   missing_coordinates:"Missing GPS position",
   missing_position:"Missing physical position",
   missing_diameter:"Missing main diameter",
-  diameter_unreadable:"Diameter absent or unreadable on marker",
+  diameter_unreadable:"No diameter marked on plate",
   nonstandard_type:"Unusual hydrant type",
   nonstandard_position:"Unusual physical position",
   ambiguous_diameter:"Unclear diameter units or value",
