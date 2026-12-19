@@ -176,6 +176,29 @@ class CollectorTests(unittest.TestCase):
         self.assertIsNone(result["records"][0]["added_to_active_set"])
         self.assertEqual(len(result["records"]), 2)
 
+    def test_count_drop_safeguard_keeps_previous_snapshot(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            config = dict(collector.CONFIG)
+            config["regions"] = [self.region]
+            snapshot_path = data / "regions" / self.region["slug"] / "snapshot.json"
+            previous_elements = [
+                {"type": "node", "id": index, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant"}}
+                for index in range(1, 11)
+            ]
+            collector.write_json(snapshot_path, {"generated_at": "2026-12-18T01:00:00Z", "elements": previous_elements})
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"},
+                "elements": [
+                    {"type": "node", "id": 99, "lat": 53.0, "lon": -1.0, "tags": {"emergency": "fire_hydrant"}}
+                ],
+            }
+            with patch.object(collector, "DATA", data), patch.object(collector, "REGION_DATA", data / "regions"), patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), patch.object(collector, "OVERVIEW", data / "overview.json"), patch.object(collector, "CONFIG", config), patch.object(collector, "now_utc", return_value="2026-12-19T02:00:00Z"), patch.object(collector, "fetch", return_value=raw):
+                with self.assertRaisesRegex(RuntimeError, "previous-count safeguard"):
+                    collector.collect(self.region)
+            saved = json.loads(snapshot_path.read_text())
+            self.assertEqual(len(saved["elements"]), 10)
+
     def test_summarise_uses_active_denominator(self):
         items = [
             {"status": "active", "tags": {"fire_hydrant:type": "pillar"}},
