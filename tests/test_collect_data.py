@@ -125,6 +125,8 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(state["last_error"][self.region["slug"]], "failed")
             snapshot = data / "regions" / self.region["slug"] / "snapshot.json"
             self.assertFalse(snapshot.exists())
+            overview = json.loads((data / "overview.json").read_text())
+            self.assertEqual(overview["regions"][0]["refresh_status"], "failed")
 
     def test_overview_aggregates_regional_summaries(self):
         with TemporaryDirectory() as tmp:
