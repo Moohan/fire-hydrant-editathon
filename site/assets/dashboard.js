@@ -191,7 +191,6 @@ function renderOverview(){
   setOverviewStats();
   const quality=aggregateQuality(overview.regions);
   byId("coverage-status").textContent=overview.ready_region_count+" of "+overview.region_count+" regions have successful snapshots. Review flags describe mapped data only.";
-  setStat("updated","", "", ""); // no-op placeholder avoided below
   byId("updated").textContent="Overview built "+formatDate(overview.generated_at)+". Regional snapshots are collected separately.";
   renderOpportunityCards(quality,overview.regions);
   renderRegionRows();
@@ -201,7 +200,6 @@ function renderOverview(){
     data:{labels:ordered.map(region=>region.name),datasets:[{label:"Mapped active hydrants",data:ordered.map(region=>region.summary?.active_count||0),backgroundColor:"#287a70",borderRadius:4,maxBarThickness:25}]},
     options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:"#edf1ef"},ticks:{callback:value=>fmt(value)}},y:{grid:{display:false}}}}
   });
-  byId("region-sort").onchange=renderRegionRows;
 }
 function openOpportunity(issue,regions){
   const fieldMap={missing_type:"missing_type_count",missing_position:"missing_position_count",nonstandard_type:"nonstandard_type_count",nonstandard_position:"nonstandard_position_count",ambiguous_diameter:"ambiguous_diameter_count",co_located:"co_located_group_count"};
