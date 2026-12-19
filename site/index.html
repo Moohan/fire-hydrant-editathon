@@ -215,6 +215,7 @@
               <option value="missing_diameter">Missing main diameter</option>
               <option value="diameter_unreadable">Marker diameter unreadable</option>
               <option value="ambiguous_diameter">Unclear diameter units or value</option>
+              <option value="possible_inch_value">Possible old-inch value</option>
               <option value="nonstandard_position">Unusual physical position</option>
               <option value="nonstandard_type">Unusual hydrant type</option>
               <option value="co_located">Same coordinates as another object</option>
@@ -242,7 +243,7 @@
         <details class="method-details">
           <summary>How review prompts are defined</summary>
           <p>Ground position uses <code>sidewalk</code> (pavement), <code>lane</code> (roadside), <code>green</code> (verge/green space) and <code>parking_lot</code> (parking area). These describe the hydrant's physical location, not the marker plate.</p>
-          <p>For <code>fire_hydrant:diameter</code>, a bare number means millimetres; inches should be marked explicitly, for example <code>4"</code>. The display shows a metric conversion for readability but preserves the original OSM value. <code>fire_hydrant:diameter:signed=no</code> records that the marker diameter is not readable or the sign is missing. Co-located objects and unusual values are review prompts, not confirmed errors.</p>
+          <p>For <code>fire_hydrant:diameter</code>, a bare number means millimetres; inches should be marked explicitly, for example <code>4"</code>. The display shows a metric conversion for readability but preserves the original OSM value. Small bare values from 1 to 12 are flagged as possible old-inch entries because an inch marker may have lost its quote; the dashboard still interprets them as millimetres and asks for the original sign to be checked. <code>fire_hydrant:diameter:signed=no</code> records that no signed diameter is available. Co-located objects and unusual values are review prompts, not confirmed errors.</p>
           <p>The lower number on a yellow plate is the distance from the sign to the cover, often with a direction arrow. Modern plates generally use metres; older plates may use feet. Keep the hydrant's GPS point on the actual cover, not on the sign. The separate <code>emergency=fire_hydrant_sign</code> tag is currently undocumented/undefined in OSM, so this dashboard does not assume it is an agreed mapping standard.</p>
         </details>
       </article>
