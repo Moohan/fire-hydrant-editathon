@@ -30,14 +30,16 @@ function showSelection(overview,slug){
     chart("regions",{type:"bar",data:{labels:overview.regions.map(r=>r.name),datasets:[{label:"Active hydrants",data:overview.regions.map(r=>r.summary?.active_count||0),backgroundColor:"#3b8295"}]},options:{indexAxis:"y",responsive:true,scales:{x:{beginAtZero:true}}}});
     return;
   }
-  loadRegion(slug);
+  loadRegion(slug,overview.regions.find(r=>r.slug===slug));
 }
-async function loadRegion(slug){
+async function loadRegion(slug,regionStatus){
   try{
     const [snapshot,history]=await Promise.all([json("data/regions/"+slug+"/snapshot.json"),json("data/regions/"+slug+"/history.json")]);
     byId("uk-overview").hidden=true;byId("region-detail").hidden=false;
     setKpis(snapshot.summary,history.records?.slice(-1)[0]?.added_to_active_set);
-    byId("updated").textContent=snapshot.region.name+" · Last refreshed "+new Date(snapshot.generated_at).toLocaleString()+" · OSM data "+(snapshot.osm_data_timestamp||"timestamp unavailable");
+    const refreshed=snapshot.generated_at?"Last successful refresh "+new Date(snapshot.generated_at).toLocaleString():"No successful refresh yet.";
+    const failed=regionStatus?.refresh_status==="failed"?" Latest attempt failed: "+(regionStatus.last_error||"see Actions log"):"";
+    byId("updated").textContent=snapshot.region.name+" · "+refreshed+" · OSM data "+(snapshot.osm_data_timestamp||"timestamp unavailable")+"."+failed;
     elements=snapshot.elements||[];
     drawMap();drawCharts(history.records||[],snapshot.summary||{});renderRows();
   }catch(error){byId("updated").textContent="Regional data could not be loaded: "+error.message;}
