@@ -31,6 +31,9 @@ FIELDS = {
     "access": ["access"],
 }
 TAG_KEYS = set(sum(FIELDS.values(), [])) | {"emergency", "amenity", "disused:emergency"}
+STANDARD_TYPES = {"underground", "pillar", "wall", "pipe"}
+STANDARD_POSITIONS = {"green", "sidewalk", "lane", "parking_lot"}
+UNCERTAIN_DIAMETER_MARKERS = ("prob", "unknown", "nn", "fixme", "?", ";")
 
 
 class EndpointUnavailable(RuntimeError):
@@ -144,6 +147,48 @@ def normalise(item):
     return {"type": item["type"], "id": item["id"], "lat": lat, "lon": lon, "status": status, "tags": tags}
 
 
+def quality_flags(element):
+    """Return review prompts without asserting that a mapped value is wrong."""
+    if element.get("status") != "active":
+        return []
+    tags = element.get("tags") or {}
+    hydrant_type = tags.get("fire_hydrant:type") or tags.get("fire_hydrant")
+    position = tags.get("fire_hydrant:position")
+    diameter = str(tags.get("fire_hydrant:diameter") or "").strip().lower()
+    flags = []
+    if not hydrant_type:
+        flags.append("missing_type")
+    elif hydrant_type not in STANDARD_TYPES:
+        flags.append("nonstandard_type")
+    if not position:
+        flags.append("missing_position")
+    elif position not in STANDARD_POSITIONS:
+        flags.append("nonstandard_position")
+    if diameter and any(marker in diameter for marker in UNCERTAIN_DIAMETER_MARKERS):
+        flags.append("ambiguous_diameter")
+    return flags
+
+
+def quality_summary(elements):
+    active = [e for e in elements if e.get("status") == "active"]
+    counts = Counter(flag for element in active for flag in quality_flags(element))
+    coordinates = Counter(
+        (element.get("lat"), element.get("lon"))
+        for element in active
+        if element.get("lat") is not None and element.get("lon") is not None
+    )
+    duplicate_groups = [point for point, count in coordinates.items() if count > 1]
+    return {
+        "missing_type_count": counts["missing_type"],
+        "missing_position_count": counts["missing_position"],
+        "nonstandard_type_count": counts["nonstandard_type"],
+        "nonstandard_position_count": counts["nonstandard_position"],
+        "ambiguous_diameter_count": counts["ambiguous_diameter"],
+        "co_located_group_count": len(duplicate_groups),
+        "co_located_object_count": sum(coordinates[point] for point in duplicate_groups),
+    }
+
+
 def summarise(elements):
     active = [e for e in elements if e["status"] == "active"]
     types = Counter(next((e["tags"][k] for k in FIELDS["type"] if e["tags"].get(k)), "unspecified") for e in active)
@@ -157,6 +202,7 @@ def summarise(elements):
         "disused_count": sum(e["status"] == "disused" for e in elements),
         "breakdowns": {"type": dict(types)},
         "coverage": coverage,
+        "quality": quality_summary(elements),
     }
 
 
@@ -175,6 +221,52 @@ def choose_region():
     attempts = state.get("last_attempted_at", {})
     regions = CONFIG["regions"]
     return min(regions, key=lambda r: (attempts.get(r["slug"], ""), regions.index(r)))
+
+
+def update_history(history, record, baseline):
+    """Preserve the first successful baseline, including on repeat same-day refreshes."""
+    records = list(history.get("records", []))
+    baseline_count = history.get("baseline_active_count")
+    baseline_date = history.get("baseline_date")
+
+    # Repair histories written by the earlier same-day replacement behaviour.
+    if records and baseline_count is None:
+        baseline_record = next((item for item in records if item.get("is_baseline")), None)
+        if baseline_record is None:
+            baseline_record = records[0]
+            baseline_record = {
+                **baseline_record,
+                "is_baseline": True,
+                "added_to_active_set": None,
+                "removed_from_active_set": None,
+            }
+            records[0] = baseline_record
+        baseline_count = baseline_record.get("active_count")
+        baseline_date = baseline_record.get("date")
+
+    if baseline and not records:
+        record = {**record, "is_baseline": True, "added_to_active_set": None, "removed_from_active_set": None}
+        records.append(record)
+        baseline_count = record["active_count"]
+        baseline_date = record["date"]
+    elif records and records[-1].get("date") == record.get("date"):
+        # A same-day refresh must not overwrite the baseline record.
+        if not records[-1].get("is_baseline"):
+            records[-1] = record
+    else:
+        records.append(record)
+
+    if baseline_count is None and records:
+        baseline_record = next((item for item in records if item.get("is_baseline")), records[0])
+        baseline_count = baseline_record.get("active_count")
+        baseline_date = baseline_record.get("date")
+
+    return {
+        "schema_version": 1,
+        "baseline_date": baseline_date or (records[0]["date"] if records else record["date"]),
+        "baseline_active_count": baseline_count,
+        "records": records,
+    }
 
 
 def aggregate_history(regions):
@@ -202,6 +294,7 @@ def build_overview():
     totals = {"active_count": 0, "legacy_count": 0, "disused_count": 0}
     type_counts = Counter()
     coverage_counts = Counter()
+    quality_counts = Counter()
     refresh_state = read_json(REFRESH_STATE, {"last_attempted_at": {}, "status": {}, "last_error": {}})
     for region in CONFIG["regions"]:
         snapshot_path, history_path = region_paths(region)
@@ -214,6 +307,7 @@ def build_overview():
         type_counts.update(summary.get("breakdowns", {}).get("type", {}))
         for item in summary.get("coverage", []):
             coverage_counts[item["field"]] += int(item.get("count", 0))
+        quality_counts.update(summary.get("quality", {}))
         region_rows.append({
             "slug": region["slug"],
             "name": region["name"],
@@ -233,10 +327,17 @@ def build_overview():
         coverage.append({"field": field, "label": field.replace("_", " ").title(), "count": count, "percentage": round(count * 100 / active_total, 1) if active_total else 0})
     history_regions = [{"history": h} for h in region_histories]
     combined_history = aggregate_history([{"history": h} for h in region_histories])
-    latest_added = 0
+    latest_added_values = []
+    latest_removed_values = []
     for history in region_histories:
-        if history:
-            latest_added += int(history[-1].get("added_to_active_set") or 0)
+        if history and not history[-1].get("is_baseline"):
+            record = history[-1]
+            if record.get("added_to_active_set") is not None:
+                latest_added_values.append(int(record["added_to_active_set"]))
+            if record.get("removed_from_active_set") is not None:
+                latest_removed_values.append(int(record["removed_from_active_set"]))
+    latest_added = sum(latest_added_values) if latest_added_values else None
+    latest_removed = sum(latest_removed_values) if latest_removed_values else None
     overview = {
         "schema_version": 2,
         "generated_at": now_utc(),
@@ -244,6 +345,8 @@ def build_overview():
         "ready_region_count": sum(r["status"] == "ready" for r in region_rows),
         "summary": {**totals, "breakdowns": {"type": dict(type_counts)}, "coverage": coverage},
         "latest_added_to_active_set": latest_added,
+        "latest_removed_from_active_set": latest_removed,
+        "summary_quality": dict(quality_counts),
         "regions": region_rows,
         "history": combined_history,
     }
@@ -272,6 +375,18 @@ def collect(region):
         snapshot_path, history_path = region_paths(region)
         previous = read_json(snapshot_path, {})
         history = read_json(history_path, {"schema_version": 1, "records": []})
+        previous_active_count = sum(
+            e.get("status") == "active" for e in previous.get("elements", [])
+        )
+        minimum_ratio = float(CONFIG.get("minimum_previous_count_ratio", 0.5))
+        if previous.get("generated_at") and previous_active_count:
+            minimum_count = int(previous_active_count * minimum_ratio)
+            if summary["active_count"] < minimum_count:
+                raise RuntimeError(
+                    f"Regional result contained {summary['active_count']} active hydrants, "
+                    f"below the {minimum_ratio:.0%} previous-count safeguard "
+                    f"({minimum_count} of {previous_active_count}). Previous snapshot retained."
+                )
         old_ids = {f'{e["type"]}/{e["id"]}' for e in previous.get("elements", []) if e.get("status") == "active"}
         new_ids = {f'{e["type"]}/{e["id"]}' for e in elements if e["status"] == "active"}
         baseline = not bool(previous.get("generated_at"))
@@ -285,11 +400,7 @@ def collect(region):
             "removed_from_active_set": None if baseline else len(old_ids - new_ids),
             "is_baseline": baseline,
         }
-        records = history.get("records", [])
-        if records and records[-1].get("date") == record["date"]:
-            records[-1] = record
-        else:
-            records.append(record)
+        history = update_history(history, record, baseline)
         snapshot = {
             "schema_version": 2,
             "status": "ready",
@@ -300,12 +411,7 @@ def collect(region):
             "elements": elements,
         }
         write_json(snapshot_path, snapshot)
-        write_json(history_path, {
-            "schema_version": 1,
-            "baseline_date": records[0]["date"] if records else timestamp[:10],
-            "baseline_active_count": next((r["active_count"] for r in records if r.get("is_baseline")), None),
-            "records": records,
-        })
+        write_json(history_path, history)
         state["status"][region["slug"]] = "success"
         state["last_error"].pop(region["slug"], None)
         write_json(REFRESH_STATE, state)
