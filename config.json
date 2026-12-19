@@ -1,22 +1,85 @@
 {
-  "region_name": "United Kingdom",
-  "region_iso": "GB",
-  "overpass_area_filter": "area[\"ISO3166-1\"=\"GB\"][\"admin_level\"=\"2\"]",
-  "query_bounds": {
-    "south": 49.5,
-    "west": -8.7,
-    "north": 60.9,
-    "east": 2.0
-  },
-  "query_grid_size": 2,
-  "query_overlap_degrees": 0.02,
+  "regions": [
+    {
+      "slug": "north-east",
+      "name": "North East",
+      "code": "TLC",
+      "area_id": 3600151164
+    },
+    {
+      "slug": "north-west",
+      "name": "North West",
+      "code": "TLD",
+      "area_id": 3600151261
+    },
+    {
+      "slug": "yorkshire-and-the-humber",
+      "name": "Yorkshire and the Humber",
+      "code": "TLE",
+      "area_id": 3600151012
+    },
+    {
+      "slug": "east-midlands",
+      "name": "East Midlands",
+      "code": "TLF",
+      "area_id": 3600151279
+    },
+    {
+      "slug": "west-midlands",
+      "name": "West Midlands",
+      "code": "TLG",
+      "area_id": 3600151283
+    },
+    {
+      "slug": "east-of-england",
+      "name": "East of England",
+      "code": "TLH",
+      "area_id": 3600151336
+    },
+    {
+      "slug": "london",
+      "name": "London",
+      "code": "TLI",
+      "area_id": 3600175342
+    },
+    {
+      "slug": "south-east",
+      "name": "South East",
+      "code": "TLJ",
+      "area_id": 3600151304
+    },
+    {
+      "slug": "south-west",
+      "name": "South West",
+      "code": "TLK",
+      "area_id": 3600151339
+    },
+    {
+      "slug": "wales",
+      "name": "Wales",
+      "code": "TLL",
+      "area_id": 3600058437
+    },
+    {
+      "slug": "scotland",
+      "name": "Scotland",
+      "code": "TLM",
+      "area_id": 3600058446
+    },
+    {
+      "slug": "northern-ireland",
+      "name": "Northern Ireland",
+      "code": "TLN",
+      "area_id": 3600156393
+    }
+  ],
   "overpass_endpoints": [
     "https://overpass.atownsend.org.uk/api/interpreter",
     "https://ovp.dresel.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
     "https://maps.vk.com/osm/tools/overpass/api/interpreter"
   ],
-  "overpass_timeout_seconds": 180,
-  "query_pause_seconds": 1,
+  "overpass_timeout_seconds": 120,
+  "query_pause_seconds": 2,
   "minimum_expected_elements": 1
 }

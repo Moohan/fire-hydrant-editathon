@@ -1,0 +1,199 @@
+{
+  "schema_version": 2,
+  "generated_at": null,
+  "region_count": 12,
+  "ready_region_count": 0,
+  "summary": {
+    "active_count": 0,
+    "legacy_count": 0,
+    "disused_count": 0,
+    "breakdowns": {
+      "type": {}
+    },
+    "coverage": []
+  },
+  "latest_added_to_active_set": null,
+  "regions": [
+    {
+      "slug": "north-east",
+      "name": "North East",
+      "code": "TLC",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "north-west",
+      "name": "North West",
+      "code": "TLD",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "yorkshire-and-the-humber",
+      "name": "Yorkshire and the Humber",
+      "code": "TLE",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "east-midlands",
+      "name": "East Midlands",
+      "code": "TLF",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "west-midlands",
+      "name": "West Midlands",
+      "code": "TLG",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "east-of-england",
+      "name": "East of England",
+      "code": "TLH",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "london",
+      "name": "London",
+      "code": "TLI",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "south-east",
+      "name": "South East",
+      "code": "TLJ",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "south-west",
+      "name": "South West",
+      "code": "TLK",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "wales",
+      "name": "Wales",
+      "code": "TLL",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "scotland",
+      "name": "Scotland",
+      "code": "TLM",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    },
+    {
+      "slug": "northern-ireland",
+      "name": "Northern Ireland",
+      "code": "TLN",
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "summary": {
+        "active_count": 0,
+        "legacy_count": 0,
+        "disused_count": 0
+      }
+    }
+  ],
+  "history": []
+}

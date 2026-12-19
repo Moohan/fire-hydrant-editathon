@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Collect a daily, privacy-minimised OpenStreetMap fire-hydrant snapshot."""
+"""Collect one regional, privacy-minimised OpenStreetMap fire-hydrant snapshot."""
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from urllib.parse import urlencode
@@ -14,8 +15,9 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "config.json").read_text())
 DATA = ROOT / "site" / "data"
-SNAPSHOT = DATA / "snapshot.json"
-HISTORY = DATA / "history.json"
+REGION_DATA = DATA / "regions"
+OVERVIEW = DATA / "overview.json"
+REFRESH_STATE = DATA / "refresh-state.json"
 ERROR_BODY_LIMIT = 1200
 FIELDS = {
     "type": ["fire_hydrant:type", "fire_hydrant"],
@@ -35,59 +37,26 @@ class EndpointUnavailable(RuntimeError):
     """An Overpass endpoint could not complete a query."""
 
 
-def query_tiles():
-    """Return an overlapping grid covering the configured UK bounding box."""
-    bounds = CONFIG["query_bounds"]
-    south, west = float(bounds["south"]), float(bounds["west"])
-    north, east = float(bounds["north"]), float(bounds["east"])
-    grid = int(CONFIG.get("query_grid_size", 2))
-    overlap = float(CONFIG.get("query_overlap_degrees", 0.02))
-
-    if not (-90 <= south < north <= 90 and -180 <= west < east <= 180):
-        raise ValueError("Invalid query_bounds: expected south < north and west < east.")
-    if grid < 1 or overlap < 0:
-        raise ValueError("query_grid_size must be positive and query_overlap_degrees cannot be negative.")
-
-    lat_step = (north - south) / grid
-    lon_step = (east - west) / grid
-    tiles = []
-    for row in range(grid):
-        tile_south = south + row * lat_step
-        tile_north = south + (row + 1) * lat_step
-        if row > 0:
-            tile_south -= overlap
-        if row < grid - 1:
-            tile_north += overlap
-
-        for column in range(grid):
-            tile_west = west + column * lon_step
-            tile_east = west + (column + 1) * lon_step
-            if column > 0:
-                tile_west -= overlap
-            if column < grid - 1:
-                tile_east += overlap
-            tiles.append((tile_south, tile_west, tile_north, tile_east))
-    return tiles
+def now_utc():
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def query_text(bbox=None):
-    """Build one UK-bounded query for a full area or a smaller bounding box."""
-    area = CONFIG["overpass_area_filter"]
-    timeout = int(CONFIG.get("overpass_timeout_seconds", 180))
-    if bbox is None:
-        bounds = CONFIG["query_bounds"]
-        bbox = (
-            bounds["south"], bounds["west"], bounds["north"], bounds["east"]
-        )
-    south, west, north, east = (float(value) for value in bbox)
-    bbox_filter = f"({south:.6f},{west:.6f},{north:.6f},{east:.6f})"
+def region_paths(region):
+    folder = REGION_DATA / region["slug"]
+    return folder / "snapshot.json", folder / "history.json"
 
+
+def query_text(region):
+    """Query a single ITL1 region using its OpenStreetMap boundary area."""
+    timeout = int(CONFIG.get("overpass_timeout_seconds", 120))
+    area_id = int(region["area_id"])
     return f"""[out:json][timeout:{timeout}];
-{area}->.searchArea;
+area({area_id})->.region;
+.region out;
 (
-  nwr(area.searchArea){bbox_filter}["emergency"="fire_hydrant"];
-  nwr(area.searchArea){bbox_filter}["amenity"="fire_hydrant"];
-  nwr(area.searchArea){bbox_filter}["disused:emergency"="fire_hydrant"];
+  nwr(area.region)["emergency"="fire_hydrant"];
+  nwr(area.region)["amenity"="fire_hydrant"];
+  nwr(area.region)["disused:emergency"="fire_hydrant"];
 );
 out center;"""
 
@@ -96,10 +65,9 @@ def _response_error_body(response):
     return response.decode("utf-8", errors="replace")[:ERROR_BODY_LIMIT] or "<empty response body>"
 
 
-def _request_overpass(endpoint, bbox):
-    """Make one bounded POST and validate the JSON response."""
-    body = urlencode({"data": query_text(bbox)}).encode("ascii")
-    timeout = int(CONFIG.get("overpass_timeout_seconds", 180)) + 30
+def _request_overpass(endpoint, region):
+    body = urlencode({"data": query_text(region)}).encode("ascii")
+    timeout = int(CONFIG.get("overpass_timeout_seconds", 120)) + 30
     request = Request(
         endpoint,
         data=body,
@@ -108,7 +76,6 @@ def _request_overpass(endpoint, bbox):
             "User-Agent": "FireHydrantEditathonDashboard/1.0 (https://github.com/Moohan/fire-hydrant-editathon)",
         },
     )
-
     try:
         with urlopen(request, timeout=timeout) as response:
             response_body = response.read()
@@ -127,67 +94,35 @@ def _request_overpass(endpoint, bbox):
         detail = _response_error_body(response_body)
         if "parse error" in detail.lower() or "syntax error" in detail.lower():
             raise RuntimeError(f"Overpass rejected the query at {endpoint}: {detail}") from exc
-        raise EndpointUnavailable(
-            f"{endpoint}: response was not valid JSON ({exc}); body: {detail}"
-        ) from exc
+        raise EndpointUnavailable(f"{endpoint}: response was not valid JSON ({exc}); body: {detail}") from exc
 
     if not isinstance(payload, dict) or not isinstance(payload.get("elements"), list):
         detail = payload.get("remark", "JSON response did not contain an 'elements' array") if isinstance(payload, dict) else "JSON response was not an object"
         raise EndpointUnavailable(f"{endpoint}: {detail}")
     if payload.get("remark"):
         raise EndpointUnavailable(f"{endpoint}: {payload['remark']}")
+    if not any(item.get("type") == "area" and item.get("id") == int(region["area_id"]) for item in payload["elements"]):
+        raise EndpointUnavailable(f"{endpoint}: configured regional boundary area {region['area_id']} was not returned")
+    if not payload.get("osm3s", {}).get("timestamp_osm_base"):
+        raise EndpointUnavailable(f"{endpoint}: response did not include an OSM data timestamp")
     return payload
 
 
-def fetch():
-    """Fetch every tile from one provider, switching provider on any endpoint failure.
-
-    Partial results are discarded when a provider fails. This prevents a snapshot
-    from silently mixing different providers or data timestamps.
-    """
+def fetch(region):
+    """Fetch one region from one provider, falling back only after a failed request."""
     endpoints = CONFIG.get("overpass_endpoints", [])
     if not endpoints:
         raise RuntimeError("No Overpass endpoints are configured.")
-
-    tiles = query_tiles()
     errors = []
-    pause = float(CONFIG.get("query_pause_seconds", 1))
-
     for endpoint in endpoints:
-        elements_by_id = {}
-        timestamps = []
         try:
-            for index, bbox in enumerate(tiles, start=1):
-                payload = _request_overpass(endpoint, bbox)
-                for element in payload["elements"]:
-                    key = (element.get("type"), element.get("id"))
-                    if None not in key:
-                        elements_by_id.setdefault(key, element)
-                timestamp = payload.get("osm3s", {}).get("timestamp_osm_base")
-                if timestamp:
-                    timestamps.append(timestamp)
-                print(
-                    f"Fetched tile {index}/{len(tiles)} from {endpoint}: "
-                    f"{len(payload['elements'])} returned objects.",
-                    flush=True,
-                )
-                if index < len(tiles) and pause:
-                    time.sleep(pause)
+            payload = _request_overpass(endpoint, region)
+            print(f"Fetched {len(payload['elements'])} objects for {region['name']} from {endpoint}.", flush=True)
+            return payload
         except EndpointUnavailable as exc:
             errors.append(str(exc))
             print(f"Skipping unavailable Overpass endpoint: {exc}", flush=True)
-            continue
-
-        oldest_timestamp = min(timestamps) if timestamps else None
-        return {
-            "elements": list(elements_by_id.values()),
-            "osm3s": {"timestamp_osm_base": oldest_timestamp},
-        }
-
-    raise RuntimeError(
-        f"All Overpass endpoints failed to complete {len(tiles)} bounded queries: "
-        + "; ".join(errors)
-    )
+    raise RuntimeError(f"All Overpass endpoints failed for {region['name']}: " + "; ".join(errors))
 
 
 def normalise(item):
@@ -216,34 +151,180 @@ def summarise(elements):
     for field, keys in FIELDS.items():
         count = sum(any(e["tags"].get(k) for k in keys) for e in active)
         coverage.append({"field": field, "label": field.replace("_", " ").title(), "count": count, "percentage": round(count * 100 / len(active), 1) if active else 0})
-    return {"active_count": len(active), "legacy_count": sum(e["status"] == "legacy" for e in elements), "disused_count": sum(e["status"] == "disused" for e in elements), "breakdowns": {"type": dict(types)}, "coverage": coverage}
+    return {
+        "active_count": len(active),
+        "legacy_count": sum(e["status"] == "legacy" for e in elements),
+        "disused_count": sum(e["status"] == "disused" for e in elements),
+        "breakdowns": {"type": dict(types)},
+        "coverage": coverage,
+    }
+
+
+def read_json(path, default):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
+
+
+def choose_region():
+    """Choose the least recently attempted region; missing attempts come first."""
+    state = read_json(REFRESH_STATE, {"last_attempted_at": {}})
+    attempts = state.get("last_attempted_at", {})
+    regions = CONFIG["regions"]
+    return min(regions, key=lambda r: (attempts.get(r["slug"], ""), regions.index(r)))
+
+
+def aggregate_history(regions):
+    dates = sorted({record["date"] for region in regions for record in region.get("history", [])})
+    output = []
+    for date in dates:
+        active = legacy = disused = 0
+        included = 0
+        for region in regions:
+            prior = [record for record in region.get("history", []) if record["date"] <= date]
+            if prior:
+                latest = prior[-1]
+                active += latest["active_count"]
+                legacy += latest["legacy_count"]
+                disused += latest["disused_count"]
+                included += 1
+        if included:
+            output.append({"date": date, "active_count": active, "legacy_count": legacy, "disused_count": disused, "regions_included": included})
+    return output
+
+
+def build_overview():
+    region_rows = []
+    region_histories = []
+    totals = {"active_count": 0, "legacy_count": 0, "disused_count": 0}
+    type_counts = Counter()
+    coverage_counts = Counter()
+    refresh_state = read_json(REFRESH_STATE, {"last_attempted_at": {}, "status": {}, "last_error": {}})
+    for region in CONFIG["regions"]:
+        snapshot_path, history_path = region_paths(region)
+        snapshot = read_json(snapshot_path, {})
+        history = read_json(history_path, {"records": []})
+        summary = snapshot.get("summary") or {}
+        ready = bool(snapshot.get("generated_at"))
+        for key in totals:
+            totals[key] += int(summary.get(key, 0))
+        type_counts.update(summary.get("breakdowns", {}).get("type", {}))
+        for item in summary.get("coverage", []):
+            coverage_counts[item["field"]] += int(item.get("count", 0))
+        region_rows.append({
+            "slug": region["slug"],
+            "name": region["name"],
+            "code": region["code"],
+            "status": "ready" if ready else "awaiting_first_refresh",
+            "generated_at": snapshot.get("generated_at"),
+            "last_attempted_at": refresh_state.get("last_attempted_at", {}).get(region["slug"]),
+            "refresh_status": refresh_state.get("status", {}).get(region["slug"], "never_attempted"),
+            "last_error": refresh_state.get("last_error", {}).get(region["slug"]),
+            "summary": summary,
+        })
+        region_histories.append(history.get("records", []))
+    active_total = totals["active_count"]
+    coverage = []
+    for field, keys in FIELDS.items():
+        count = coverage_counts[field]
+        coverage.append({"field": field, "label": field.replace("_", " ").title(), "count": count, "percentage": round(count * 100 / active_total, 1) if active_total else 0})
+    history_regions = [{"history": h} for h in region_histories]
+    combined_history = aggregate_history([{"history": h} for h in region_histories])
+    latest_added = 0
+    for history in region_histories:
+        if history:
+            latest_added += int(history[-1].get("added_to_active_set") or 0)
+    overview = {
+        "schema_version": 2,
+        "generated_at": now_utc(),
+        "region_count": len(CONFIG["regions"]),
+        "ready_region_count": sum(r["status"] == "ready" for r in region_rows),
+        "summary": {**totals, "breakdowns": {"type": dict(type_counts)}, "coverage": coverage},
+        "latest_added_to_active_set": latest_added,
+        "regions": region_rows,
+        "history": combined_history,
+    }
+    write_json(OVERVIEW, overview)
+
+
+def collect(region):
+    """Record each attempt and preserve the last good snapshot on failure."""
+    state = read_json(REFRESH_STATE, {"schema_version": 1, "last_attempted_at": {}, "status": {}, "last_error": {}})
+    state.setdefault("last_attempted_at", {})
+    state.setdefault("status", {})
+    state.setdefault("last_error", {})
+    state["last_attempted_at"][region["slug"]] = now_utc()
+    state["status"][region["slug"]] = "running"
+    state["last_error"].pop(region["slug"], None)
+    write_json(REFRESH_STATE, state)
+
+    try:
+        raw = fetch(region)
+        elements = [e for item in raw.get("elements", []) if (e := normalise(item))]
+        elements.sort(key=lambda e: (e["type"], e["id"]))
+        minimum = int(CONFIG.get("minimum_expected_elements", 1))
+        if len(elements) < minimum:
+            raise RuntimeError(f"Regional result contained {len(elements)} hydrants; minimum expected is {minimum}. Previous snapshot retained.")
+        summary = summarise(elements)
+        snapshot_path, history_path = region_paths(region)
+        previous = read_json(snapshot_path, {})
+        history = read_json(history_path, {"schema_version": 1, "records": []})
+        old_ids = {f'{e["type"]}/{e["id"]}' for e in previous.get("elements", []) if e.get("status") == "active"}
+        new_ids = {f'{e["type"]}/{e["id"]}' for e in elements if e["status"] == "active"}
+        baseline = not bool(previous.get("generated_at"))
+        timestamp = now_utc()
+        record = {
+            "date": timestamp[:10],
+            "active_count": summary["active_count"],
+            "legacy_count": summary["legacy_count"],
+            "disused_count": summary["disused_count"],
+            "added_to_active_set": None if baseline else len(new_ids - old_ids),
+            "removed_from_active_set": None if baseline else len(old_ids - new_ids),
+            "is_baseline": baseline,
+        }
+        records = history.get("records", [])
+        if records and records[-1].get("date") == record["date"]:
+            records[-1] = record
+        else:
+            records.append(record)
+        snapshot = {
+            "schema_version": 2,
+            "status": "ready",
+            "region": {"name": region["name"], "slug": region["slug"], "code": region["code"]},
+            "generated_at": timestamp,
+            "osm_data_timestamp": raw["osm3s"]["timestamp_osm_base"],
+            "summary": summary,
+            "elements": elements,
+        }
+        write_json(snapshot_path, snapshot)
+        write_json(history_path, {
+            "schema_version": 1,
+            "baseline_date": records[0]["date"] if records else timestamp[:10],
+            "baseline_active_count": next((r["active_count"] for r in records if r.get("is_baseline")), None),
+            "records": records,
+        })
+        state["status"][region["slug"]] = "success"
+        state["last_error"].pop(region["slug"], None)
+        write_json(REFRESH_STATE, state)
+        build_overview()
+        print(f"Saved {len(elements)} objects for {region['name']}; {summary['active_count']} active hydrants.")
+    except Exception as exc:
+        state["status"][region["slug"]] = "failed"
+        state["last_error"][region["slug"]] = str(exc)[:1000]
+        write_json(REFRESH_STATE, state)
+        raise
 
 
 def main():
-    DATA.mkdir(parents=True, exist_ok=True)
-    raw = fetch()
-    elements = [e for item in raw.get("elements", []) if (e := normalise(item))]
-    minimum = int(CONFIG.get("minimum_expected_elements", 1))
-    if len(elements) < minimum:
-        raise RuntimeError(f"Received only {len(elements)} objects; below safety threshold {minimum}. Existing snapshot retained.")
-    elements.sort(key=lambda e: (e["type"], e["id"]))
-    summary = summarise(elements)
-    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    previous = json.loads(SNAPSHOT.read_text()) if SNAPSHOT.exists() else {}
-    history = json.loads(HISTORY.read_text()) if HISTORY.exists() else {"schema_version": 1, "records": []}
-    old_ids = {f'{e["type"]}/{e["id"]}' for e in previous.get("elements", []) if e.get("status") == "active"}
-    new_ids = {f'{e["type"]}/{e["id"]}' for e in elements if e["status"] == "active"}
-    baseline = not bool(previous.get("generated_at"))
-    record = {"date": now[:10], "active_count": summary["active_count"], "legacy_count": summary["legacy_count"], "disused_count": summary["disused_count"], "added_to_active_set": None if baseline else len(new_ids - old_ids), "removed_from_active_set": None if baseline else len(old_ids - new_ids), "is_baseline": baseline}
-    records = history.get("records", [])
-    if records and records[-1].get("date") == record["date"]:
-        records[-1] = record
-    else:
-        records.append(record)
-    snapshot = {"schema_version": 1, "status": "ready", "region": {"name": CONFIG["region_name"], "iso": CONFIG["region_iso"]}, "generated_at": now, "osm_data_timestamp": raw.get("osm3s", {}).get("timestamp_osm_base"), "summary": summary, "elements": elements}
-    SNAPSHOT.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
-    HISTORY.write_text(json.dumps({"schema_version": 1, "baseline_date": records[0]["date"] if records else now[:10], "baseline_active_count": next((r["active_count"] for r in records if r.get("is_baseline")), None), "records": records}, ensure_ascii=False, indent=2) + "\n")
-    print(f"Saved {len(elements)} objects; {summary['active_count']} active hydrants.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect a specific region instead of the least recently attempted one.")
+    args = parser.parse_args()
+    region = next((r for r in CONFIG["regions"] if r["slug"] == args.region), None) if args.region else choose_region()
+    print(f"Selected region: {region['name']} ({region['slug']})", flush=True)
+    collect(region)
 
 
 if __name__ == "__main__":

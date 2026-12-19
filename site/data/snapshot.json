@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "status": "awaiting_first_refresh",
-  "region": {"name": "United Kingdom", "iso": "GB"},
-  "generated_at": null,
-  "osm_data_timestamp": null,
-  "summary": null,
-  "elements": []
-}

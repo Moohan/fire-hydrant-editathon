@@ -1,10 +1,10 @@
 # Fire Hydrant Editathon Dashboard
 
-A static dashboard for tracking OpenStreetMap fire hydrant mapping across the United Kingdom. It shows the mapped-object count, daily change, tag completeness, hydrant types, a map and an inspectable register.
+A static dashboard for tracking OpenStreetMap fire hydrant mapping across the United Kingdom. It shows regional mapped-object counts, daily change, tag completeness, hydrant types, maps and an inspectable register.
 
 ## Live site
 
-Once GitHub Pages has completed its first deployment: https://moohan.github.io/fire-hydrant-editathon/
+https://moohan.github.io/fire-hydrant-editathon/
 
 ## Data and measures
 
@@ -12,30 +12,42 @@ Once GitHub Pages has completed its first deployment: https://moohan.github.io/f
 - Legacy count: `amenity=fire_hydrant`, kept separate.
 - Disused count: `disused:emergency=fire_hydrant`, kept separate.
 - Tag completeness: the share of active objects with a value for each tracked attribute.
-- History: the first successful collection establishes the baseline. Later daily snapshots report additions and removals from the active OSM object set.
+- Each region has an independent baseline and history. The first successful regional collection establishes that region's baseline.
+- The UK overview adds together the latest successful snapshot from each region. Regional refresh timestamps may differ.
 
-This is a measure of what is mapped in OSM, not an authoritative register of hydrants on the ground. Missing OSM objects do not prove that no hydrant exists. OSM contributors retain copyright in their data; data is available under the ODbL. Map tiles and data attribution are shown on the dashboard.
+This measures what is mapped in OSM; it is not an authoritative hydrant register. Missing OSM objects do not prove that no hydrant exists. Mapper usernames, user IDs and changeset IDs are not retained. OSM data is available under the ODbL; map and data attribution are shown on the dashboard.
+
+## Regional collection
+
+The collector uses the 12 UK ITL1 regions. Each scheduled run requests exactly one region using its OpenStreetMap administrative boundary area. The hourly schedule runs from 05:17 to 16:17 UTC, giving each region one scheduled refresh opportunity per day.
+
+The scheduler chooses the region with the oldest recorded attempt, not simply the next fixed region. A failed region therefore does not prevent the other regions being attempted. A failed request leaves the previous successful snapshot and history untouched. The next cycle retries it.
+
+Public Overpass instances are queried sequentially with fallback between providers. No parallel requests are made. A successful response must include an OSM data timestamp before it can be stored.
+
+Run a specific region manually from **Actions → Refresh regional data and deploy dashboard**, choosing a region input. Leave it blank to let the scheduler choose the least recently attempted region.
 
 ## Hosting and refresh
 
-The site is static and hosted using GitHub Pages. GitHub Actions runs the collector daily at 05:17 UTC and deploys the site. No database, server or API key is required.
+The site is static and hosted using GitHub Pages. GitHub Actions tests the collector, refreshes one region on each hourly scheduled run, commits the regional data and scheduler state, and deploys the site.
 
 1. In **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**.
-2. Open **Actions → Refresh data and deploy dashboard** and run the workflow manually.
-3. The first successful collection establishes the baseline; subsequent runs add history.
-4. The workflow also runs daily.
+2. Open **Actions → Refresh regional data and deploy dashboard** and run the workflow manually.
+3. Each region establishes its own baseline on its first successful collection.
+4. Scheduled refreshes run hourly from 05:17 to 16:17 UTC.
 
-The workflow requires repository permissions `contents: write`, `pages: write` and `id-token: write`, already declared in `.github/workflows/deploy.yml`.
+The workflow requires repository permissions `contents: write`, `pages: write` and `id-token: write`.
 
-## Scope
+## Regional boundaries
 
-The default area is the United Kingdom. Edit `config.json` to change the Overpass area selector and label. The collector uses public Overpass instances, requests a single bounded-area snapshot per run and stores only a limited allow-list of useful tags. Mapper usernames, user IDs and changeset IDs are not retained.
+The regional list follows the 12 UK ITL1 regions. The collector uses the corresponding OpenStreetMap boundary areas as query selectors. Boundary relation identifiers are configuration, not inferred from broad bounding boxes; review them if the regional geography or OSM boundary relations change.
 
 ## Local development
 
 ```bash
 python -m http.server 8000 --directory site
 python scripts/collect_data.py
+python scripts/collect_data.py --region yorkshire-and-the-humber
 python -m unittest discover -s tests -v
 ```
 

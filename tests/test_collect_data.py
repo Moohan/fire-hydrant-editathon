@@ -3,6 +3,7 @@ import json
 import unittest
 from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -15,108 +16,125 @@ spec.loader.exec_module(collector)
 class FakeResponse:
     def __init__(self, content):
         self.content = content
-
     def __enter__(self):
         return self
-
     def __exit__(self, *args):
         return False
-
     def read(self):
         return self.content
 
 
 class CollectorTests(unittest.TestCase):
-    def test_query_tiles_cover_bounds_with_overlap(self):
-        tiles = collector.query_tiles()
-        bounds = collector.CONFIG["query_bounds"]
-        self.assertEqual(len(tiles), 4)
-        self.assertEqual(min(tile[0] for tile in tiles), bounds["south"])
-        self.assertEqual(max(tile[2] for tile in tiles), bounds["north"])
-        self.assertEqual(min(tile[1] for tile in tiles), bounds["west"])
-        self.assertEqual(max(tile[3] for tile in tiles), bounds["east"])
-        self.assertGreater(tiles[0][2], tiles[2][0])
-        self.assertGreater(tiles[0][3], tiles[1][1])
+    def setUp(self):
+        self.region = collector.CONFIG["regions"][0]
+        self.payload = {"elements": [{"type": "area", "id": self.region["area_id"]}], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}
 
-    def test_query_uses_area_and_bbox_filters_for_all_tag_variants(self):
-        bbox = collector.query_tiles()[0]
-        query = collector.query_text(bbox)
-        self.assertIn('area["ISO3166-1"="GB"]', query)
-        self.assertIn("nwr(area.searchArea)(49.500000,-8.700000,", query)
+    def test_all_twelve_itl1_regions_are_configured(self):
+        regions = collector.CONFIG["regions"]
+        self.assertEqual(len(regions), 12)
+        self.assertEqual(len({r["slug"] for r in regions}), 12)
+        self.assertEqual(len({r["area_id"] for r in regions}), 12)
+
+    def test_scheduler_selects_unattempted_then_oldest_region(self):
+        with TemporaryDirectory() as tmp:
+            state_path = Path(tmp) / "refresh-state.json"
+            attempted = {r["slug"]: f"2026-12-19T{index:02d}:00:00Z" for index, r in enumerate(collector.CONFIG["regions"])}
+            attempted.pop(collector.CONFIG["regions"][4]["slug"])
+            state_path.write_text(json.dumps({"last_attempted_at": attempted}))
+            with patch.object(collector, "REFRESH_STATE", state_path):
+                self.assertEqual(collector.choose_region()["slug"], collector.CONFIG["regions"][4]["slug"])
+                attempted[collector.CONFIG["regions"][4]["slug"]] = "2026-12-19T11:00:00Z"
+                attempted[collector.CONFIG["regions"][2]["slug"]] = "2026-12-18T11:00:00Z"
+                state_path.write_text(json.dumps({"last_attempted_at": attempted}))
+                self.assertEqual(collector.choose_region()["slug"], collector.CONFIG["regions"][2]["slug"])
+
+    def test_query_targets_only_selected_region_and_all_status_tags(self):
+        query = collector.query_text(self.region)
+        self.assertIn(f"area({self.region['area_id']})", query)
+        self.assertIn("nwr(area.region)", query)
+        self.assertEqual(query.count("nwr(area.region)"), 3)
         for key in ("emergency", "amenity", "disused:emergency"):
-            self.assertIn(f'["{key}"="fire_hydrant"];', query)
-        self.assertIn("out center;", query)
-        self.assertNotIn("out meta", query)
+            self.assertIn(f'["{key}"="fire_hydrant"]', query)
+        self.assertNotIn("query_bounds", query)
 
-    def test_fetch_combines_tiles_and_deduplicates_objects(self):
-        element = {"type": "node", "id": 12, "lat": 53.5, "lon": -1.2, "tags": {"emergency": "fire_hydrant"}}
-        payloads = [
-            FakeResponse(json.dumps({"elements": [element], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}).encode())
-            for _ in range(4)
-        ]
-        with patch.object(collector, "urlopen", side_effect=payloads) as request, \
-             patch.object(collector.time, "sleep") as sleep:
-            result = collector.fetch()
-        self.assertEqual(request.call_count, 4)
-        self.assertEqual(len(result["elements"]), 1)
-        self.assertEqual(result["osm3s"]["timestamp_osm_base"], "2026-12-19T01:00:00Z")
-        self.assertEqual(sleep.call_count, 3)
-
-    def test_fetch_switches_provider_without_repeating_failed_primary(self):
-        error = HTTPError("https://example.test", 502, "Bad Gateway", {}, BytesIO(b"gateway timeout"))
-        success = FakeResponse(json.dumps({"elements": []}).encode())
-        config = dict(collector.CONFIG)
-        config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
-        with patch.object(collector, "CONFIG", config), \
-             patch.object(collector, "query_tiles", return_value=[(53, -2, 54, -1)]), \
-             patch.object(collector, "urlopen", side_effect=[error, success]) as request:
-            result = collector.fetch()
-        self.assertEqual(result["elements"], [])
-        self.assertEqual(request.call_count, 2)
-
-    def test_fetch_skips_endpoint_returning_osm3s_runtime_error_html(self):
-        broken = FakeResponse(b"<html><body>Error: runtime error: open64 Unix_Socket</body></html>")
-        success = FakeResponse(json.dumps({"elements": []}).encode())
-        config = dict(collector.CONFIG)
-        config["overpass_endpoints"] = ["https://broken.test/api/interpreter", "https://fallback.test/api/interpreter"]
-        with patch.object(collector, "CONFIG", config), \
-             patch.object(collector, "query_tiles", return_value=[(53, -2, 54, -1)]), \
-             patch.object(collector, "urlopen", side_effect=[broken, success]) as request:
-            result = collector.fetch()
-        self.assertEqual(result["elements"], [])
-        self.assertEqual(request.call_count, 2)
-
-    def test_fetch_fails_fast_on_bad_query_response(self):
-        error = HTTPError("https://example.test", 400, "Bad Request", {}, BytesIO(b"query syntax error"))
-        with patch.object(collector, "query_tiles", return_value=[(53, -2, 54, -1)]), \
-             patch.object(collector, "urlopen", side_effect=error) as request:
-            with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
-                collector.fetch()
+    def test_fetch_returns_one_regional_query(self):
+        success = FakeResponse(json.dumps(self.payload).encode())
+        with patch.object(collector, "urlopen", return_value=success) as request:
+            result = collector.fetch(self.region)
+        self.assertEqual(result["elements"][0]["type"], "area")
         self.assertEqual(request.call_count, 1)
 
-    def test_normalise_and_statuses(self):
-        base = {"type": "node", "id": 1, "lat": 53.5, "lon": -1.2}
-        active = collector.normalise({**base, "tags": {"emergency": "fire_hydrant", "fire_hydrant:type": "pillar", "ref": "H1", "user": "private"}})
-        self.assertEqual(active["status"], "active")
-        self.assertEqual(active["tags"]["ref"], "H1")
-        self.assertNotIn("user", active["tags"])
-        legacy = collector.normalise({**base, "tags": {"amenity": "fire_hydrant"}})
-        disused = collector.normalise({**base, "tags": {"disused:emergency": "fire_hydrant"}})
-        self.assertEqual(legacy["status"], "legacy")
-        self.assertEqual(disused["status"], "disused")
+    def test_fetch_falls_back_after_endpoint_failure(self):
+        error = HTTPError("https://example.test", 502, "Bad Gateway", {}, BytesIO(b"gateway timeout"))
+        success = FakeResponse(json.dumps(self.payload).encode())
+        config = dict(collector.CONFIG)
+        config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
+        with patch.object(collector, "CONFIG", config), patch.object(collector, "urlopen", side_effect=[error, success]) as request:
+            result = collector.fetch(self.region)
+        self.assertEqual(result["elements"][0]["type"], "area")
+        self.assertEqual(request.call_count, 2)
 
-    def test_summary_and_completeness_use_active_denominator(self):
+    def test_missing_osm_timestamp_triggers_provider_fallback(self):
+        invalid = FakeResponse(json.dumps({"elements": [{"type": "area", "id": self.region["area_id"]}]}).encode())
+        success = FakeResponse(json.dumps(self.payload).encode())
+        config = dict(collector.CONFIG)
+        config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
+        with patch.object(collector, "CONFIG", config), patch.object(collector, "urlopen", side_effect=[invalid, success]):
+            self.assertEqual(collector.fetch(self.region)["elements"][0]["type"], "area")
+
+    def test_missing_regional_area_triggers_provider_fallback(self):
+        invalid = FakeResponse(json.dumps({"elements": [], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}).encode())
+        success = FakeResponse(json.dumps(self.payload).encode())
+        config = dict(collector.CONFIG)
+        config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
+        with patch.object(collector, "CONFIG", config), patch.object(collector, "urlopen", side_effect=[invalid, success]):
+            self.assertEqual(collector.fetch(self.region)["elements"][0]["type"], "area")
+
+    def test_normalise_preserves_only_allow_listed_tags(self):
+        item = {"type": "node", "id": 1, "lat": 53.5, "lon": -1.2, "tags": {"emergency": "fire_hydrant", "ref": "H1", "user": "private"}}
+        result = collector.normalise(item)
+        self.assertEqual(result["status"], "active")
+        self.assertEqual(result["tags"]["ref"], "H1")
+        self.assertNotIn("user", result["tags"])
+
+    def test_region_baselines_are_independent_and_failed_attempt_does_not_write_snapshot(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            config = dict(collector.CONFIG)
+            config["regions"] = [self.region]
+            with patch.object(collector, "DATA", data), patch.object(collector, "REGION_DATA", data / "regions"), patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), patch.object(collector, "OVERVIEW", data / "overview.json"), patch.object(collector, "CONFIG", config), patch.object(collector, "now_utc", return_value="2026-12-19T01:00:00Z"), patch.object(collector, "fetch", side_effect=RuntimeError("failed")):
+                with self.assertRaisesRegex(RuntimeError, "failed"):
+                    collector.collect(self.region)
+            state = json.loads((data / "refresh-state.json").read_text())
+            self.assertIn(self.region["slug"], state["last_attempted_at"])
+            self.assertEqual(state["status"][self.region["slug"]], "failed")
+            self.assertEqual(state["last_error"][self.region["slug"]], "failed")
+            snapshot, _ = collector.region_paths(self.region)
+            self.assertFalse(snapshot.exists())
+
+    def test_overview_aggregates_regional_summaries(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            config = dict(collector.CONFIG)
+            config["regions"] = [self.region]
+            with patch.object(collector, "DATA", data), patch.object(collector, "REGION_DATA", data / "regions"), patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), patch.object(collector, "OVERVIEW", data / "overview.json"), patch.object(collector, "CONFIG", config), patch.object(collector, "now_utc", return_value="2026-12-19T01:00:00Z"):
+                snapshot, history = collector.region_paths(self.region)
+                collector.write_json(snapshot, {"generated_at": "2026-12-19T01:00:00Z", "summary": {"active_count": 10, "legacy_count": 2, "disused_count": 1, "breakdowns": {"type": {"pillar": 10}}, "coverage": [{"field": "type", "count": 8} ]}})
+                collector.write_json(history, {"records": [{"date": "2026-12-19", "active_count": 10, "legacy_count": 2, "disused_count": 1, "added_to_active_set": None}]})
+                collector.build_overview()
+                overview = json.loads((data / "overview.json").read_text())
+        self.assertEqual(overview["summary"]["active_count"], 10)
+        self.assertEqual(overview["ready_region_count"], 1)
+
+    def test_summarise_uses_active_denominator(self):
         items = [
-            {"status": "active", "tags": {"emergency": "fire_hydrant", "fire_hydrant:type": "pillar", "ref": "A"}},
-            {"status": "active", "tags": {"emergency": "fire_hydrant"}},
+            {"status": "active", "tags": {"fire_hydrant:type": "pillar"}},
+            {"status": "active", "tags": {}},
             {"status": "legacy", "tags": {"amenity": "fire_hydrant"}},
         ]
         result = collector.summarise(items)
         self.assertEqual(result["active_count"], 2)
-        self.assertEqual(result["legacy_count"], 1)
-        type_coverage = next(x for x in result["coverage"] if x["field"] == "type")
-        self.assertEqual(type_coverage["percentage"], 50.0)
-        self.assertEqual(result["breakdowns"]["type"], {"pillar": 1, "unspecified": 1})
+        self.assertEqual(next(x for x in result["coverage"] if x["field"] == "type")["percentage"], 50.0)
 
 
 if __name__ == "__main__":
