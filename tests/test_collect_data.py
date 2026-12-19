@@ -123,7 +123,7 @@ class CollectorTests(unittest.TestCase):
             self.assertIn(self.region["slug"], state["last_attempted_at"])
             self.assertEqual(state["status"][self.region["slug"]], "failed")
             self.assertEqual(state["last_error"][self.region["slug"]], "failed")
-            snapshot, _ = collector.region_paths(self.region)
+            snapshot = data / "regions" / self.region["slug"] / "snapshot.json"
             self.assertFalse(snapshot.exists())
 
     def test_overview_aggregates_regional_summaries(self):
