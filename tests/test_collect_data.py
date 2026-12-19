@@ -142,15 +142,28 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(overview["summary"]["active_count"], 10)
         self.assertEqual(overview["ready_region_count"], 1)
 
+    def test_diameter_units_default_to_mm_and_explicit_inches_are_converted(self):
+        self.assertEqual(collector.diameter_millimetres("100"), 100.0)
+        self.assertEqual(collector.diameter_millimetres("100 mm"), 100.0)
+        self.assertEqual(collector.diameter_millimetres('4"'), 101.6)
+        self.assertEqual(collector.diameter_millimetres("4 in"), 101.6)
+        self.assertEqual(collector.diameter_millimetres("3''"), 76.2)
+        self.assertIsNone(collector.diameter_millimetres("prob 75"))
+        self.assertIsNone(collector.diameter_millimetres("100;75"))
+
     def test_quality_summary_flags_missing_and_unusual_values_and_co_located_objects(self):
         items = [
-            {"type": "node", "id": 1, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant"}},
+            {"type": "node", "id": 1, "lat": None, "lon": None, "status": "active", "tags": {"emergency": "fire_hydrant"}},
             {"type": "node", "id": 2, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant", "fire_hydrant:type": "Nottingham Vertical", "fire_hydrant:position": "street", "fire_hydrant:diameter": "prob 75"}},
-            {"type": "node", "id": 3, "lat": 53.1, "lon": -1.0, "status": "legacy", "tags": {"amenity": "fire_hydrant"}},
+            {"type": "node", "id": 3, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant", "fire_hydrant:diameter:signed": "no"}},
+            {"type": "node", "id": 4, "lat": 53.1, "lon": -1.0, "status": "legacy", "tags": {"amenity": "fire_hydrant"}},
         ]
         result = collector.quality_summary(items)
         self.assertEqual(result["missing_type_count"], 1)
+        self.assertEqual(result["missing_coordinates_count"], 1)
         self.assertEqual(result["missing_position_count"], 1)
+        self.assertEqual(result["missing_diameter_count"], 1)
+        self.assertEqual(result["diameter_unreadable_count"], 1)
         self.assertEqual(result["nonstandard_type_count"], 1)
         self.assertEqual(result["nonstandard_position_count"], 1)
         self.assertEqual(result["ambiguous_diameter_count"], 1)
