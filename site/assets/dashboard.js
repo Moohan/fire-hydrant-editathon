@@ -1,6 +1,75 @@
-const fmt=n=>Number(n||0).toLocaleString("en-GB");let elements=[];let map;
-async function start(){try{const [s,h]=await Promise.all([fetch("data/snapshot.json").then(r=>r.json()),fetch("data/history.json").then(r=>r.json())]);const d=s.summary||{};document.querySelector("#active").textContent=fmt(d.active_count);document.querySelector("#legacy").textContent=fmt(d.legacy_count);document.querySelector("#disused").textContent=fmt(d.disused_count);document.querySelector("#added").textContent=fmt((h.records||[]).slice(-1)[0]?.added_to_active_set);document.querySelector("#updated").textContent=s.generated_at?"Last refreshed "+new Date(s.generated_at).toLocaleString():"Waiting for first successful Overpass collection.";elements=s.elements||[];drawMap();drawCharts(h.records||[],d);renderRows();}catch(e){document.querySelector("#updated").textContent="Data could not be loaded: "+e.message}}
-function drawMap(){map=L.map("map").setView([54.5,-3.2],5);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);const points=[];elements.forEach(e=>{if(!e.lat||!e.lon)return;const marker=L.circleMarker([e.lat,e.lon],{radius:5,color:"#176b87"}).addTo(map);marker.bindPopup("<b>"+(e.tags?.["fire_hydrant:type"]||"Hydrant")+"</b><br>"+(e.tags?.ref||"No reference")+"<br><a target='_blank' href='https://www.openstreetmap.org/"+e.type+"/"+e.id+"'>Open OSM object</a>");points.push([e.lat,e.lon])});if(points.length)map.fitBounds(points,{padding:[20,20]})}
-function drawCharts(records,d){const labels=records.map(x=>x.date);new Chart(document.querySelector("#trend"),{type:"line",data:{labels,datasets:[{label:"Active hydrants",data:records.map(x=>x.active_count),borderColor:"#176b87",tension:.2}]},options:{responsive:true,scales:{y:{beginAtZero:false}}}});const types=d.breakdowns?.type||{};new Chart(document.querySelector("#types"),{type:"doughnut",data:{labels:Object.keys(types),datasets:[{data:Object.values(types)}]}});const q=d.coverage||[];new Chart(document.querySelector("#quality"),{type:"bar",data:{labels:q.map(x=>x.label),datasets:[{label:"Tagged (%)",data:q.map(x=>x.percentage),backgroundColor:"#3b8295"}]},options:{scales:{y:{beginAtZero:true,max:100}}}})}
-function renderRows(){const q=document.querySelector("#search").value.toLowerCase();document.querySelector("#rows").innerHTML=elements.filter(e=>JSON.stringify(e).toLowerCase().includes(q)).slice(0,500).map(e=>{const t=e.tags||{};return "<tr><td><a target='_blank' href='https://www.openstreetmap.org/"+e.type+"/"+e.id+"'>"+e.type+"/"+e.id+"</a></td><td>"+(t["fire_hydrant:type"]||t.fire_hydrant||"—")+"</td><td>"+(t["fire_hydrant:position"]||"—")+"</td><td>"+(t.water_source||"—")+"</td><td>"+(t.ref||"—")+"</td></tr>"}).join("")}
-document.querySelector("#search").addEventListener("input",renderRows);start();
+const fmt=n=>Number(n||0).toLocaleString("en-GB");
+let elements=[], map=null, charts={};
+const byId=id=>document.getElementById(id);
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function chart(id,config){if(charts[id])charts[id].destroy();charts[id]=new Chart(byId(id),config);}
+async function json(path){const response=await fetch(path);if(!response.ok)throw new Error("Could not load "+path+" ("+response.status+")");return response.json();}
+async function start(){
+  try{
+    const overview=await json("data/overview.json");
+    const selector=byId("region");
+    for(const region of overview.regions){const option=document.createElement("option");option.value=region.slug;option.textContent=region.name;selector.append(option);}
+    selector.addEventListener("change",()=>showSelection(overview,selector.value));
+    byId("search").addEventListener("input",renderRows);
+    showSelection(overview,"uk");
+  }catch(error){byId("updated").textContent="Data could not be loaded: "+error.message;}
+}
+function setKpis(summary,added){
+  byId("active").textContent=fmt(summary.active_count);
+  byId("legacy").textContent=fmt(summary.legacy_count);
+  byId("disused").textContent=fmt(summary.disused_count);
+  byId("added").textContent=added===null||added===undefined?"—":fmt(added);
+}
+function showSelection(overview,slug){
+  if(slug==="uk"){
+    byId("uk-overview").hidden=false;byId("region-detail").hidden=true;
+    setKpis(overview.summary,overview.latest_added_to_active_set);
+    byId("updated").textContent="Overview generated "+new Date(overview.generated_at).toLocaleString();
+    byId("coverage-status").textContent=overview.ready_region_count+" of "+overview.region_count+" regions have a successful snapshot.";
+    renderRegionRows(overview.regions);
+    chart("regions",{type:"bar",data:{labels:overview.regions.map(r=>r.name),datasets:[{label:"Active hydrants",data:overview.regions.map(r=>r.summary?.active_count||0),backgroundColor:"#3b8295"}]},options:{indexAxis:"y",responsive:true,scales:{x:{beginAtZero:true}}}});
+    return;
+  }
+  loadRegion(slug);
+}
+async function loadRegion(slug){
+  try{
+    const [snapshot,history]=await Promise.all([json("data/regions/"+slug+"/snapshot.json"),json("data/regions/"+slug+"/history.json")]);
+    byId("uk-overview").hidden=true;byId("region-detail").hidden=false;
+    setKpis(snapshot.summary,history.records?.slice(-1)[0]?.added_to_active_set);
+    byId("updated").textContent=snapshot.region.name+" · Last refreshed "+new Date(snapshot.generated_at).toLocaleString()+" · OSM data "+(snapshot.osm_data_timestamp||"timestamp unavailable");
+    elements=snapshot.elements||[];
+    drawMap();drawCharts(history.records||[],snapshot.summary||{});renderRows();
+  }catch(error){byId("updated").textContent="Regional data could not be loaded: "+error.message;}
+}
+function renderRegionRows(regions){
+  byId("region-rows").innerHTML=regions.map(r=>"<tr><td>"+escapeHtml(r.name)+"</td><td>"+fmt(r.summary?.active_count)+"</td><td>"+(r.generated_at?new Date(r.generated_at).toLocaleString():"—")+"</td><td>"+(r.status==="ready"?"Ready":"Awaiting first refresh")+"</td></tr>").join("");
+}
+function drawMap(){
+  if(map){map.remove();map=null;}
+  map=L.map("map").setView([54.5,-3.2],7);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);
+  const points=[];
+  elements.forEach(e=>{
+    if(e.lat===null||e.lon===null||e.lat===undefined||e.lon===undefined)return;
+    const marker=L.circleMarker([e.lat,e.lon],{radius:5,color:"#176b87"}).addTo(map);
+    marker.bindPopup("<b>"+escapeHtml(e.tags?.["fire_hydrant:type"]||"Hydrant")+"</b><br>"+escapeHtml(e.tags?.ref||"No reference")+"<br><a target='_blank' rel='noopener' href='https://www.openstreetmap.org/"+encodeURIComponent(e.type)+"/"+encodeURIComponent(e.id)+"'>Open OSM object</a>");
+    points.push([e.lat,e.lon]);
+  });
+  if(points.length)map.fitBounds(points,{padding:[20,20]});
+}
+function drawCharts(records,summary){
+  chart("trend",{type:"line",data:{labels:records.map(x=>x.date),datasets:[{label:"Active hydrants",data:records.map(x=>x.active_count),borderColor:"#176b87",tension:.2}]},options:{responsive:true,scales:{y:{beginAtZero:false}}}});
+  const types=summary.breakdowns?.type||{};
+  chart("types",{type:"doughnut",data:{labels:Object.keys(types),datasets:[{data:Object.values(types)}]}});
+  const quality=summary.coverage||[];
+  chart("quality",{type:"bar",data:{labels:quality.map(x=>x.label),datasets:[{label:"Tagged (%)",data:quality.map(x=>x.percentage),backgroundColor:"#3b8295"}]},options:{scales:{y:{beginAtZero:true,max:100}}}});
+}
+function renderRows(){
+  const query=byId("search").value.toLowerCase();
+  byId("rows").innerHTML=elements.filter(e=>JSON.stringify(e).toLowerCase().includes(query)).slice(0,500).map(e=>{
+    const t=e.tags||{};
+    return "<tr><td><a target='_blank' rel='noopener' href='https://www.openstreetmap.org/"+encodeURIComponent(e.type)+"/"+encodeURIComponent(e.id)+"'>"+escapeHtml(e.type+"/"+e.id)+"</a></td><td>"+escapeHtml(t["fire_hydrant:type"]||t.fire_hydrant||"—")+"</td><td>"+escapeHtml(t["fire_hydrant:position"]||"—")+"</td><td>"+escapeHtml(t.water_source||"—")+"</td><td>"+escapeHtml(t.ref||"—")+"</td></tr>";
+  }).join("");
+}
+start();

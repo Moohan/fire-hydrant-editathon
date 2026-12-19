@@ -1,0 +1,10 @@
+{
+  "schema_version": 2,
+  "generated_at": null,
+  "region_count": 12,
+  "ready_region_count": 0,
+  "summary": {"active_count": 0, "legacy_count": 0, "disused_count": 0, "breakdowns": {"type": {}}, "coverage": []},
+  "latest_added_to_active_set": null,
+  "regions": [],
+  "history": []
+}
