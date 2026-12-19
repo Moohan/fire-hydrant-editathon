@@ -81,5 +81,6 @@
   ],
   "overpass_timeout_seconds": 120,
   "query_pause_seconds": 2,
-  "minimum_expected_elements": 1
+  "minimum_expected_elements": 1,
+  "minimum_previous_count_ratio": 0.5
 }

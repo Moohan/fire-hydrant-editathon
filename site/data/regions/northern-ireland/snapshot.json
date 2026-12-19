@@ -42,7 +42,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "diameter",
@@ -54,27 +54,36 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       }
-    ]
+    ],
+    "quality": {
+      "missing_type_count": 4,
+      "missing_position_count": 26,
+      "nonstandard_type_count": 0,
+      "nonstandard_position_count": 0,
+      "ambiguous_diameter_count": 0,
+      "co_located_group_count": 0,
+      "co_located_object_count": 0
+    }
   },
   "elements": [
     {

@@ -123,8 +123,10 @@ class CollectorTests(unittest.TestCase):
             self.assertIn(self.region["slug"], state["last_attempted_at"])
             self.assertEqual(state["status"][self.region["slug"]], "failed")
             self.assertEqual(state["last_error"][self.region["slug"]], "failed")
-            snapshot, _ = collector.region_paths(self.region)
+            snapshot = data / "regions" / self.region["slug"] / "snapshot.json"
             self.assertFalse(snapshot.exists())
+            overview = json.loads((data / "overview.json").read_text())
+            self.assertEqual(overview["regions"][0]["refresh_status"], "failed")
 
     def test_overview_aggregates_regional_summaries(self):
         with TemporaryDirectory() as tmp:
@@ -139,6 +141,65 @@ class CollectorTests(unittest.TestCase):
                 overview = json.loads((data / "overview.json").read_text())
         self.assertEqual(overview["summary"]["active_count"], 10)
         self.assertEqual(overview["ready_region_count"], 1)
+
+    def test_quality_summary_flags_missing_and_unusual_values_and_co_located_objects(self):
+        items = [
+            {"type": "node", "id": 1, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant"}},
+            {"type": "node", "id": 2, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant", "fire_hydrant:type": "Nottingham Vertical", "fire_hydrant:position": "street", "fire_hydrant:diameter": "prob 75"}},
+            {"type": "node", "id": 3, "lat": 53.1, "lon": -1.0, "status": "legacy", "tags": {"amenity": "fire_hydrant"}},
+        ]
+        result = collector.quality_summary(items)
+        self.assertEqual(result["missing_type_count"], 1)
+        self.assertEqual(result["missing_position_count"], 1)
+        self.assertEqual(result["nonstandard_type_count"], 1)
+        self.assertEqual(result["nonstandard_position_count"], 1)
+        self.assertEqual(result["ambiguous_diameter_count"], 1)
+        self.assertEqual(result["co_located_group_count"], 1)
+        self.assertEqual(result["co_located_object_count"], 2)
+
+    def test_update_history_preserves_same_day_baseline(self):
+        history = {"baseline_date": "2026-12-19", "baseline_active_count": 10, "records": [
+            {"date": "2026-12-19", "active_count": 10, "added_to_active_set": None, "removed_from_active_set": None, "is_baseline": True}
+        ]}
+        next_record = {"date": "2026-12-19", "active_count": 12, "added_to_active_set": 2, "removed_from_active_set": 0, "is_baseline": False}
+        result = collector.update_history(history, next_record, False)
+        self.assertEqual(result["baseline_active_count"], 10)
+        self.assertEqual(len(result["records"]), 1)
+        self.assertTrue(result["records"][0]["is_baseline"])
+        self.assertIsNone(result["records"][0]["added_to_active_set"])
+
+    def test_update_history_repairs_missing_baseline_metadata(self):
+        history = {"baseline_date": "2026-12-19", "baseline_active_count": None, "records": [
+            {"date": "2026-12-19", "active_count": 797, "added_to_active_set": 0, "removed_from_active_set": 0, "is_baseline": False}
+        ]}
+        result = collector.update_history(history, {"date": "2026-12-20", "active_count": 800, "added_to_active_set": 3, "removed_from_active_set": 0, "is_baseline": False}, False)
+        self.assertEqual(result["baseline_active_count"], 797)
+        self.assertTrue(result["records"][0]["is_baseline"])
+        self.assertIsNone(result["records"][0]["added_to_active_set"])
+        self.assertEqual(len(result["records"]), 2)
+
+    def test_count_drop_safeguard_keeps_previous_snapshot(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            config = dict(collector.CONFIG)
+            config["regions"] = [self.region]
+            snapshot_path = data / "regions" / self.region["slug"] / "snapshot.json"
+            previous_elements = [
+                {"type": "node", "id": index, "lat": 53.0, "lon": -1.0, "status": "active", "tags": {"emergency": "fire_hydrant"}}
+                for index in range(1, 11)
+            ]
+            collector.write_json(snapshot_path, {"generated_at": "2026-12-18T01:00:00Z", "elements": previous_elements})
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"},
+                "elements": [
+                    {"type": "node", "id": 99, "lat": 53.0, "lon": -1.0, "tags": {"emergency": "fire_hydrant"}}
+                ],
+            }
+            with patch.object(collector, "DATA", data), patch.object(collector, "REGION_DATA", data / "regions"), patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), patch.object(collector, "OVERVIEW", data / "overview.json"), patch.object(collector, "CONFIG", config), patch.object(collector, "now_utc", return_value="2026-12-19T02:00:00Z"), patch.object(collector, "fetch", return_value=raw):
+                with self.assertRaisesRegex(RuntimeError, "previous-count safeguard"):
+                    collector.collect(self.region)
+            saved = json.loads(snapshot_path.read_text())
+            self.assertEqual(len(saved["elements"]), 10)
 
     def test_summarise_uses_active_denominator(self):
         items = [

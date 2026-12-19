@@ -12,20 +12,21 @@ https://moohan.github.io/fire-hydrant-editathon/
 - Legacy count: `amenity=fire_hydrant`, kept separate.
 - Disused count: `disused:emergency=fire_hydrant`, kept separate.
 - Tag completeness: the share of active objects with a value for each tracked attribute.
-- Each region has an independent baseline and history. The first successful regional collection establishes that region's baseline.
+- Each region has an independent baseline and history. The first successful regional collection establishes that region's baseline, which is preserved on repeat collections within the same day.
+- A refresh that returns fewer than half the previously recorded active objects is rejected as a possible incomplete response; the previous successful snapshot is retained.
 - The UK overview adds together the latest successful snapshot from each region. Regional refresh timestamps may differ.
 
 This measures what is mapped in OSM; it is not an authoritative hydrant register. Missing OSM objects do not prove that no hydrant exists. Mapper usernames, user IDs and changeset IDs are not retained. OSM data is available under the ODbL; map and data attribution are shown on the dashboard.
 
 ## Regional collection
 
-The collector uses the 12 UK ITL1 regions. Each scheduled run requests exactly one region using its OpenStreetMap administrative boundary area. The hourly schedule runs from 05:17 to 16:17 UTC, giving each region one scheduled refresh opportunity per day.
+The collector uses the 12 UK ITL1 regions. Each scheduled run requests exactly one region using its OpenStreetMap administrative boundary area. The hourly schedule runs from 05:17 to 16:17 UTC, giving each region one scheduled refresh opportunity per day. A manual all-regions option refreshes all 12 sequentially with a pause between requests.
 
 The scheduler chooses the region with the oldest recorded attempt, not simply the next fixed region. A failed region therefore does not prevent the other regions being attempted. A failed request leaves the previous successful snapshot and history untouched. The next cycle retries it.
 
 Public Overpass instances are queried sequentially with fallback between providers. No parallel requests are made. A successful response must include an OSM data timestamp before it can be stored.
 
-Run a specific region manually from **Actions → Refresh regional data and deploy dashboard**, choosing a region input. Leave it blank to let the scheduler choose the least recently attempted region.
+Run one region manually from **Actions → Refresh regional data and deploy dashboard**, choosing a region input. Leave it blank to let the scheduler choose the least recently attempted region. To refresh the full set, run the same workflow with **all_regions** checked; the 12 regions are queried sequentially.
 
 ## Hosting and refresh
 
@@ -41,6 +42,10 @@ The workflow requires repository permissions `contents: write`, `pages: write` a
 ## Regional boundaries
 
 The regional list follows the 12 UK ITL1 regions. The collector uses the corresponding OpenStreetMap boundary areas as query selectors. Boundary relation identifiers are configuration, not inferred from broad bounding boxes; review them if the regional geography or OSM boundary relations change.
+
+## Dashboard review prompts
+
+The dashboard shows candidates for review, not confirmed tagging errors. It highlights missing or unusual type and position values, comment-like diameter values, and distinct OSM objects with identical coordinates. It does not automatically modify OSM objects. The type and position checks use the commonly documented values in the [OSM fire hydrant tagging guidance](https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant). Missing optional values should only be added when they can be observed or reliably sourced.
 
 ## Local development
 
