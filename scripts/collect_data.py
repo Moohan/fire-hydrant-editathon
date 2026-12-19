@@ -51,10 +51,12 @@ def query_text(region):
     timeout = int(CONFIG.get("overpass_timeout_seconds", 120))
     area_id = int(region["area_id"])
     return f"""[out:json][timeout:{timeout}];
+area({area_id})->.region;
+.region out;
 (
-  nwr(area:{area_id})["emergency"="fire_hydrant"];
-  nwr(area:{area_id})["amenity"="fire_hydrant"];
-  nwr(area:{area_id})["disused:emergency"="fire_hydrant"];
+  nwr(area.region)["emergency"="fire_hydrant"];
+  nwr(area.region)["amenity"="fire_hydrant"];
+  nwr(area.region)["disused:emergency"="fire_hydrant"];
 );
 out center;"""
 
@@ -99,6 +101,8 @@ def _request_overpass(endpoint, region):
         raise EndpointUnavailable(f"{endpoint}: {detail}")
     if payload.get("remark"):
         raise EndpointUnavailable(f"{endpoint}: {payload['remark']}")
+    if not any(item.get("type") == "area" and item.get("id") == int(region["area_id"]) for item in payload["elements"]):
+        raise EndpointUnavailable(f"{endpoint}: configured regional boundary area {region['area_id']} was not returned")
     if not payload.get("osm3s", {}).get("timestamp_osm_base"):
         raise EndpointUnavailable(f"{endpoint}: response did not include an OSM data timestamp")
     return payload
