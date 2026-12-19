@@ -158,13 +158,10 @@ def diameter_millimetres(value):
     """
     text = str(value or "").strip().lower().replace(",", ".")
     match = re.fullmatch(
-        r"(\d+(?:\.\d+)?)\s*(mm|millimetres?|millimeters?|in|inch(?:es)?|\"|″|'' )?",
+        r"""(\d+(?:\.\d+)?)\s*(mm|millimetres?|millimeters?|in|inch(?:es)?|"|″|'')?""",
         text,
         flags=re.IGNORECASE,
     )
-    if not match:
-        # Accept the conventional double-apostrophe spelling without a space.
-        match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(mm|millimetres?|millimeters?|in|inch(?:es)?|\"|″|'')", text, flags=re.IGNORECASE)
     if not match:
         return None
     amount = float(match.group(1))
