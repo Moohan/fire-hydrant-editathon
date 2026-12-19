@@ -48,6 +48,20 @@ class CollectorTests(unittest.TestCase):
                 state_path.write_text(json.dumps({"last_attempted_at": attempted}))
                 self.assertEqual(collector.choose_region()["slug"], collector.CONFIG["regions"][2]["slug"])
 
+    def test_collect_all_regions_runs_sequentially_and_continues_after_failure(self):
+        regions = collector.CONFIG["regions"]
+        visited = []
+        def fake_collect(region):
+            visited.append(region["slug"])
+            if region is regions[1]:
+                raise RuntimeError("temporary provider failure")
+        with patch.object(collector, "collect", side_effect=fake_collect), patch.object(collector.time, "sleep") as pause, patch.object(collector, "build_overview") as overview:
+            with self.assertRaisesRegex(RuntimeError, "1 of 12 regional collections failed"):
+                collector.collect_all_regions()
+        self.assertEqual(visited, [r["slug"] for r in regions])
+        self.assertEqual(pause.call_count, len(regions) - 1)
+        overview.assert_called_once()
+
     def test_query_targets_only_selected_region_and_all_status_tags(self):
         query = collector.query_text(self.region)
         self.assertIn(f"area({self.region['area_id']})", query)
