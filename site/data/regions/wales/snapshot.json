@@ -22,13 +22,13 @@
         "field": "type",
         "label": "Type",
         "count": 96,
-        "percentage": 100.0
+        "percentage": 100
       },
       {
         "field": "position",
         "label": "Position",
         "count": 48,
-        "percentage": 50.0
+        "percentage": 50
       },
       {
         "field": "water_source",
@@ -40,7 +40,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "diameter",
@@ -52,30 +52,33 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       }
     ],
     "quality": {
+      "missing_coordinates_count": 0,
       "missing_type_count": 0,
       "missing_position_count": 48,
+      "missing_diameter_count": 80,
+      "diameter_unreadable_count": 0,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 1,
       "ambiguous_diameter_count": 0,
