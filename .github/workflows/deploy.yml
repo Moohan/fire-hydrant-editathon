@@ -3,6 +3,8 @@ name: Refresh regional data and deploy dashboard
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "17 5-16 * * *"
   workflow_dispatch:
@@ -52,7 +54,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Collect one regional OpenStreetMap snapshot
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           if [ -n "${{ inputs.region }}" ]; then
             python scripts/collect_data.py --region "${{ inputs.region }}"
@@ -61,7 +63,7 @@ jobs:
           fi
 
       - name: Commit regional data and scheduler state
-        if: always() && github.event_name != 'push'
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,11 +74,11 @@ jobs:
           fi
 
       - name: Configure GitHub Pages
-        if: success()
+        if: success() && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload dashboard
-        if: success()
+        if: success() && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
@@ -87,6 +89,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    if: needs.build.result == 'success' && github.event_name != 'pull_request'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
