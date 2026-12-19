@@ -1,51 +1,54 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-19T21:06:46Z",
+  "generated_at": "2026-12-19T21:26:12Z",
   "region_count": 12,
-  "ready_region_count": 1,
+  "ready_region_count": 12,
   "summary": {
-    "active_count": 797,
+    "active_count": 16858,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
-        "underground": 789,
-        "unspecified": 3,
-        "wall": 1,
-        "pillar": 3,
-        "pipe": 1
+        "pillar": 96,
+        "underground": 16049,
+        "unspecified": 683,
+        "Nottingham Vertical": 1,
+        "pipe": 8,
+        "pond": 1,
+        "wall": 19,
+        "12 70": 1
       }
     },
     "coverage": [
       {
         "field": "type",
         "label": "Type",
-        "count": 794,
-        "percentage": 99.6
+        "count": 16175,
+        "percentage": 95.9
       },
       {
         "field": "position",
         "label": "Position",
-        "count": 707,
-        "percentage": 88.7
+        "count": 10904,
+        "percentage": 64.7
       },
       {
         "field": "water_source",
         "label": "Water Source",
-        "count": 64,
-        "percentage": 8.0
+        "count": 2235,
+        "percentage": 13.3
       },
       {
         "field": "pressure",
         "label": "Pressure",
-        "count": 144,
-        "percentage": 18.1
+        "count": 263,
+        "percentage": 1.6
       },
       {
         "field": "diameter",
         "label": "Diameter",
-        "count": 352,
-        "percentage": 44.2
+        "count": 7795,
+        "percentage": 46.2
       },
       {
         "field": "flow_capacity",
@@ -56,19 +59,19 @@
       {
         "field": "ref",
         "label": "Ref",
-        "count": 0,
-        "percentage": 0.0
+        "count": 1574,
+        "percentage": 9.3
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
-        "count": 0,
-        "percentage": 0.0
+        "count": 9,
+        "percentage": 0.1
       },
       {
         "field": "access",
         "label": "Access",
-        "count": 0,
+        "count": 1,
         "percentage": 0.0
       }
     ]
@@ -79,119 +82,794 @@
       "slug": "north-east",
       "name": "North East",
       "code": "TLC",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:23:04Z",
+      "last_attempted_at": "2026-12-19T21:23:03Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 230,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "pillar": 2,
+            "underground": 228
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 230,
+            "percentage": 100.0
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 223,
+            "percentage": 97.0
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 4,
+            "percentage": 1.7
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 191,
+            "percentage": 83.0
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 1,
+            "percentage": 0.4
+          }
+        ]
+      }
     },
     {
       "slug": "north-west",
       "name": "North West",
       "code": "TLD",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:23:18Z",
+      "last_attempted_at": "2026-12-19T21:23:06Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 494,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "unspecified": 34,
+            "underground": 460
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 460,
+            "percentage": 93.1
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 375,
+            "percentage": 75.9
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 26,
+            "percentage": 5.3
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 176,
+            "percentage": 35.6
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 16,
+            "percentage": 3.2
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "yorkshire-and-the-humber",
       "name": "Yorkshire and the Humber",
       "code": "TLE",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:23:40Z",
+      "last_attempted_at": "2026-12-19T21:23:20Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 39,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 34,
+            "pillar": 1,
+            "unspecified": 4
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 35,
+            "percentage": 89.7
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 27,
+            "percentage": 69.2
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 4,
+            "percentage": 10.3
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 11,
+            "percentage": 28.2
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "east-midlands",
       "name": "East Midlands",
       "code": "TLF",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:23:52Z",
+      "last_attempted_at": "2026-12-19T21:23:42Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 842,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "unspecified": 8,
+            "underground": 766,
+            "Nottingham Vertical": 1,
+            "pillar": 67
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 834,
+            "percentage": 99.0
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 579,
+            "percentage": 68.8
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 25,
+            "percentage": 3.0
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 314,
+            "percentage": 37.3
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 58,
+            "percentage": 6.9
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 6,
+            "percentage": 0.7
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "west-midlands",
       "name": "West Midlands",
       "code": "TLG",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:24:01Z",
+      "last_attempted_at": "2026-12-19T21:23:54Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 2792,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 2753,
+            "unspecified": 33,
+            "pipe": 1,
+            "pond": 1,
+            "wall": 4
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 2759,
+            "percentage": 98.8
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 1436,
+            "percentage": 51.4
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 1227,
+            "percentage": 43.9
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 1,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 629,
+            "percentage": 22.5
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "east-of-england",
       "name": "East of England",
       "code": "TLH",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:24:16Z",
+      "last_attempted_at": "2026-12-19T21:24:03Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 721,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 627,
+            "unspecified": 86,
+            "pillar": 7,
+            "12 70": 1
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 635,
+            "percentage": 88.1
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 564,
+            "percentage": 78.2
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 30,
+            "percentage": 4.2
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 579,
+            "percentage": 80.3
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 506,
+            "percentage": 70.2
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "london",
       "name": "London",
       "code": "TLI",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:24:34Z",
+      "last_attempted_at": "2026-12-19T21:24:19Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 684,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 664,
+            "unspecified": 17,
+            "wall": 2,
+            "pillar": 1
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 667,
+            "percentage": 97.5
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 453,
+            "percentage": 66.2
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 142,
+            "percentage": 20.8
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 1,
+            "percentage": 0.1
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 268,
+            "percentage": 39.2
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 1,
+            "percentage": 0.1
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "south-east",
       "name": "South East",
       "code": "TLJ",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:25:03Z",
+      "last_attempted_at": "2026-12-19T21:24:36Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 2007,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 1842,
+            "unspecified": 151,
+            "wall": 2,
+            "pillar": 10,
+            "pipe": 2
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 1856,
+            "percentage": 92.5
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 1374,
+            "percentage": 68.5
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 482,
+            "percentage": 24.0
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 113,
+            "percentage": 5.6
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 1038,
+            "percentage": 51.7
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 15,
+            "percentage": 0.7
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 3,
+            "percentage": 0.1
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "south-west",
       "name": "South West",
       "code": "TLK",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:25:34Z",
+      "last_attempted_at": "2026-12-19T21:25:05Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 8109,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 7748,
+            "unspecified": 343,
+            "pillar": 4,
+            "wall": 10,
+            "pipe": 4
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 7766,
+            "percentage": 95.8
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 5097,
+            "percentage": 62.9
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 164,
+            "percentage": 2.0
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 4,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 4220,
+            "percentage": 52.0
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 978,
+            "percentage": 12.1
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "wales",
       "name": "Wales",
       "code": "TLL",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:25:59Z",
+      "last_attempted_at": "2026-12-19T21:25:36Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 96,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 96
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 96,
+            "percentage": 100.0
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 48,
+            "percentage": 50.0
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 32,
+            "percentage": 33.3
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 16,
+            "percentage": 16.7
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     },
     {
       "slug": "scotland",
       "name": "Scotland",
       "code": "TLM",
       "status": "ready",
-      "generated_at": "2026-12-19T21:06:46Z",
-      "last_attempted_at": "2026-12-19T21:05:58Z",
+      "generated_at": "2026-12-19T21:26:04Z",
+      "last_attempted_at": "2026-12-19T21:26:01Z",
       "refresh_status": "success",
       "last_error": null,
       "summary": {
@@ -269,21 +947,88 @@
       "slug": "northern-ireland",
       "name": "Northern Ireland",
       "code": "TLN",
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
+      "status": "ready",
+      "generated_at": "2026-12-19T21:26:12Z",
+      "last_attempted_at": "2026-12-19T21:26:06Z",
+      "refresh_status": "success",
       "last_error": null,
-      "summary": {}
+      "summary": {
+        "active_count": 47,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 42,
+            "unspecified": 4,
+            "pillar": 1
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 43,
+            "percentage": 91.5
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 21,
+            "percentage": 44.7
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 35,
+            "percentage": 74.5
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 1,
+            "percentage": 2.1
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ]
+      }
     }
   ],
   "history": [
     {
       "date": "2026-12-19",
-      "active_count": 797,
+      "active_count": 16858,
       "legacy_count": 0,
       "disused_count": 0,
-      "regions_included": 1
+      "regions_included": 12
     }
   ]
 }

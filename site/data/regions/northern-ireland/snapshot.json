@@ -1,0 +1,651 @@
+{
+  "schema_version": 2,
+  "status": "ready",
+  "region": {
+    "name": "Northern Ireland",
+    "slug": "northern-ireland",
+    "code": "TLN"
+  },
+  "generated_at": "2026-12-19T21:26:12Z",
+  "osm_data_timestamp": "2026-12-19T21:25:05Z",
+  "summary": {
+    "active_count": 47,
+    "legacy_count": 0,
+    "disused_count": 0,
+    "breakdowns": {
+      "type": {
+        "underground": 42,
+        "unspecified": 4,
+        "pillar": 1
+      }
+    },
+    "coverage": [
+      {
+        "field": "type",
+        "label": "Type",
+        "count": 43,
+        "percentage": 91.5
+      },
+      {
+        "field": "position",
+        "label": "Position",
+        "count": 21,
+        "percentage": 44.7
+      },
+      {
+        "field": "water_source",
+        "label": "Water Source",
+        "count": 35,
+        "percentage": 74.5
+      },
+      {
+        "field": "pressure",
+        "label": "Pressure",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "diameter",
+        "label": "Diameter",
+        "count": 1,
+        "percentage": 2.1
+      },
+      {
+        "field": "flow_capacity",
+        "label": "Flow Capacity",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "ref",
+        "label": "Ref",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "manufacturer",
+        "label": "Manufacturer",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "access",
+        "label": "Access",
+        "count": 0,
+        "percentage": 0.0
+      }
+    ]
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 10114814038,
+      "lat": 54.1779784,
+      "lon": -6.3365965,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10119787633,
+      "lat": 54.1887743,
+      "lon": -6.3479179,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10128125907,
+      "lat": 54.1943314,
+      "lon": -6.3321789,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10132703588,
+      "lat": 54.1880893,
+      "lon": -6.3234748,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10132751906,
+      "lat": 54.1838363,
+      "lon": -6.3305637,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10132786929,
+      "lat": 54.1883878,
+      "lon": -6.3233723,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10159417023,
+      "lat": 54.1750095,
+      "lon": -6.3366594,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10159487614,
+      "lat": 54.176186,
+      "lon": -6.3365293,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10159487615,
+      "lat": 54.1762962,
+      "lon": -6.33651,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10159487616,
+      "lat": 54.1815735,
+      "lon": -6.3270043,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10159498233,
+      "lat": 54.1752107,
+      "lon": -6.3379498,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10167334311,
+      "lat": 54.1694039,
+      "lon": -6.3430381,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10178932967,
+      "lat": 54.1863389,
+      "lon": -6.328947,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10182253527,
+      "lat": 54.1586383,
+      "lon": -6.3253678,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10182253599,
+      "lat": 54.162141,
+      "lon": -6.3271243,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10182280153,
+      "lat": 54.1614893,
+      "lon": -6.3276902,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10182280168,
+      "lat": 54.1580942,
+      "lon": -6.3249521,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029869,
+      "lat": 54.1749427,
+      "lon": -6.3358454,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029870,
+      "lat": 54.1738727,
+      "lon": -6.3383406,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029871,
+      "lat": 54.173816,
+      "lon": -6.3383086,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029872,
+      "lat": 54.173663,
+      "lon": -6.3396846,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029873,
+      "lat": 54.1753596,
+      "lon": -6.3390686,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029874,
+      "lat": 54.1770706,
+      "lon": -6.3382204,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029875,
+      "lat": 54.1764705,
+      "lon": -6.3385559,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029876,
+      "lat": 54.1764046,
+      "lon": -6.3385779,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029879,
+      "lat": 54.1764533,
+      "lon": -6.3374727,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029880,
+      "lat": 54.1763299,
+      "lon": -6.3375434,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029881,
+      "lat": 54.1723861,
+      "lon": -6.3390609,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:diameter": "4\"",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029882,
+      "lat": 54.1722829,
+      "lon": -6.3389822,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029883,
+      "lat": 54.171943,
+      "lon": -6.3374729,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029886,
+      "lat": 54.1715246,
+      "lon": -6.3379925,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10222029887,
+      "lat": 54.1713989,
+      "lon": -6.3385007,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10245110904,
+      "lat": 54.1739427,
+      "lon": -6.337422,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10245110905,
+      "lat": 54.1738424,
+      "lon": -6.3378464,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10245466205,
+      "lat": 54.1954673,
+      "lon": -6.3321384,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10844445233,
+      "lat": 54.6032611,
+      "lon": -5.9144801,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "lane",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10890153509,
+      "lat": 54.0996287,
+      "lon": -6.2555032,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10899017080,
+      "lat": 54.3270351,
+      "lon": -5.9842481,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10958019418,
+      "lat": 54.1781424,
+      "lon": -6.3439932,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11125489872,
+      "lat": 54.163724,
+      "lon": -6.3296847,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "parking_lot",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11125496313,
+      "lat": 54.1867516,
+      "lon": -6.3266779,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12972127337,
+      "lat": 54.3398806,
+      "lon": -6.3368611,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13106080426,
+      "lat": 54.5931172,
+      "lon": -5.9340338,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13183599578,
+      "lat": 54.550446,
+      "lon": -7.1622277,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "pillar"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13274185056,
+      "lat": 54.4891331,
+      "lon": -6.3647473,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "green",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13322746220,
+      "lat": 54.6559634,
+      "lon": -5.9282857,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground",
+        "water_source": "piped"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14473767930,
+      "lat": 54.2012491,
+      "lon": -6.3638182,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "green",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    }
+  ]
+}
