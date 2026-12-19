@@ -85,6 +85,7 @@
       "nonstandard_type_count": 1,
       "nonstandard_position_count": 0,
       "ambiguous_diameter_count": 2,
+      "possible_inch_value_count": 47,
       "co_located_group_count": 1,
       "co_located_object_count": 2
     }
