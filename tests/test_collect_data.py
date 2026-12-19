@@ -27,39 +27,70 @@ class FakeResponse:
 
 
 class CollectorTests(unittest.TestCase):
-    def test_overpass_query_uses_compact_bounded_query_and_supported_filters(self):
-        query = collector.query_text()
+    def test_query_tiles_cover_bounds_with_overlap(self):
+        tiles = collector.query_tiles()
+        bounds = collector.CONFIG["query_bounds"]
+        self.assertEqual(len(tiles), 4)
+        self.assertEqual(min(tile[0] for tile in tiles), bounds["south"])
+        self.assertEqual(max(tile[2] for tile in tiles), bounds["north"])
+        self.assertEqual(min(tile[1] for tile in tiles), bounds["west"])
+        self.assertEqual(max(tile[3] for tile in tiles), bounds["east"])
+        self.assertGreater(tiles[0][2], tiles[2][0])
+        self.assertGreater(tiles[0][3], tiles[1][1])
+
+    def test_query_uses_area_and_bbox_filters_for_all_tag_variants(self):
+        bbox = collector.query_tiles()[0]
+        query = collector.query_text(bbox)
         self.assertIn('area["ISO3166-1"="GB"]', query)
-        self.assertEqual(query.count("nwr(area.searchArea)"), 3)
+        self.assertIn("nwr(area.searchArea)(49.500000,-8.700000,", query)
         for key in ("emergency", "amenity", "disused:emergency"):
-            self.assertIn(f'nwr(area.searchArea)["{key}"="fire_hydrant"];', query)
+            self.assertIn(f'["{key}"="fire_hydrant"];', query)
         self.assertIn("out center;", query)
         self.assertNotIn("out meta", query)
 
-    def test_fetch_retries_502_and_accepts_json_from_fallback(self):
-        error = HTTPError("https://example.test", 502, "Bad Gateway", {}, BytesIO(b"queue full"))
-        response = FakeResponse(json.dumps({"elements": []}).encode())
-        with patch.object(collector, "urlopen", side_effect=[error, response]) as request, \
+    def test_fetch_combines_tiles_and_deduplicates_objects(self):
+        element = {"type": "node", "id": 12, "lat": 53.5, "lon": -1.2, "tags": {"emergency": "fire_hydrant"}}
+        payloads = [
+            FakeResponse(json.dumps({"elements": [element], "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"}}).encode())
+            for _ in range(4)
+        ]
+        with patch.object(collector, "urlopen", side_effect=payloads) as request, \
              patch.object(collector.time, "sleep") as sleep:
             result = collector.fetch()
-        self.assertEqual(result, {"elements": []})
-        self.assertEqual(request.call_count, 2)
-        sleep.assert_not_called()
+        self.assertEqual(request.call_count, 4)
+        self.assertEqual(len(result["elements"]), 1)
+        self.assertEqual(result["osm3s"]["timestamp_osm_base"], "2026-12-19T01:00:00Z")
+        self.assertEqual(sleep.call_count, 3)
 
-    def test_fetch_retries_empty_non_json_response(self):
-        empty = FakeResponse(b"")
-        response = FakeResponse(json.dumps({"elements": []}).encode())
-        with patch.object(collector, "urlopen", side_effect=[empty, response]) as request, \
-             patch.object(collector.time, "sleep") as sleep:
+    def test_fetch_switches_provider_without_repeating_failed_primary(self):
+        error = HTTPError("https://example.test", 502, "Bad Gateway", {}, BytesIO(b"gateway timeout"))
+        success = FakeResponse(json.dumps({"elements": []}).encode())
+        config = dict(collector.CONFIG)
+        config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
+        with patch.object(collector, "CONFIG", config), \
+             patch.object(collector, "query_tiles", return_value=[(53, -2, 54, -1)]), \
+             patch.object(collector, "urlopen", side_effect=[error, success]) as request:
             result = collector.fetch()
-        self.assertEqual(result, {"elements": []})
+        self.assertEqual(result["elements"], [])
         self.assertEqual(request.call_count, 2)
-        sleep.assert_not_called()
 
-    def test_fetch_fails_fast_on_non_retryable_query_error_and_shows_body(self):
+    def test_fetch_skips_endpoint_returning_osm3s_runtime_error_html(self):
+        broken = FakeResponse(b"<html><body>Error: runtime error: open64 Unix_Socket</body></html>")
+        success = FakeResponse(json.dumps({"elements": []}).encode())
+        config = dict(collector.CONFIG)
+        config["overpass_endpoints"] = ["https://broken.test/api/interpreter", "https://fallback.test/api/interpreter"]
+        with patch.object(collector, "CONFIG", config), \
+             patch.object(collector, "query_tiles", return_value=[(53, -2, 54, -1)]), \
+             patch.object(collector, "urlopen", side_effect=[broken, success]) as request:
+            result = collector.fetch()
+        self.assertEqual(result["elements"], [])
+        self.assertEqual(request.call_count, 2)
+
+    def test_fetch_fails_fast_on_bad_query_response(self):
         error = HTTPError("https://example.test", 400, "Bad Request", {}, BytesIO(b"query syntax error"))
-        with patch.object(collector, "urlopen", side_effect=error) as request:
-            with self.assertRaisesRegex(RuntimeError, "query syntax error"):
+        with patch.object(collector, "query_tiles", return_value=[(53, -2, 54, -1)]), \
+             patch.object(collector, "urlopen", side_effect=error) as request:
+            with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
                 collector.fetch()
         self.assertEqual(request.call_count, 1)
 

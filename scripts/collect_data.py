@@ -16,7 +16,6 @@ CONFIG = json.loads((ROOT / "config.json").read_text())
 DATA = ROOT / "site" / "data"
 SNAPSHOT = DATA / "snapshot.json"
 HISTORY = DATA / "history.json"
-RETRYABLE_HTTP_STATUS = {408, 425, 429, 500, 502, 503, 504}
 ERROR_BODY_LIMIT = 1200
 FIELDS = {
     "type": ["fire_hydrant:type", "fire_hydrant"],
@@ -32,16 +31,63 @@ FIELDS = {
 TAG_KEYS = set(sum(FIELDS.values(), [])) | {"emergency", "amenity", "disused:emergency"}
 
 
-def query_text():
-    """Build a compact, UK-bounded query using supported Overpass QL syntax."""
+class EndpointUnavailable(RuntimeError):
+    """An Overpass endpoint could not complete a query."""
+
+
+def query_tiles():
+    """Return an overlapping grid covering the configured UK bounding box."""
+    bounds = CONFIG["query_bounds"]
+    south, west = float(bounds["south"]), float(bounds["west"])
+    north, east = float(bounds["north"]), float(bounds["east"])
+    grid = int(CONFIG.get("query_grid_size", 2))
+    overlap = float(CONFIG.get("query_overlap_degrees", 0.02))
+
+    if not (-90 <= south < north <= 90 and -180 <= west < east <= 180):
+        raise ValueError("Invalid query_bounds: expected south < north and west < east.")
+    if grid < 1 or overlap < 0:
+        raise ValueError("query_grid_size must be positive and query_overlap_degrees cannot be negative.")
+
+    lat_step = (north - south) / grid
+    lon_step = (east - west) / grid
+    tiles = []
+    for row in range(grid):
+        tile_south = south + row * lat_step
+        tile_north = south + (row + 1) * lat_step
+        if row > 0:
+            tile_south -= overlap
+        if row < grid - 1:
+            tile_north += overlap
+
+        for column in range(grid):
+            tile_west = west + column * lon_step
+            tile_east = west + (column + 1) * lon_step
+            if column > 0:
+                tile_west -= overlap
+            if column < grid - 1:
+                tile_east += overlap
+            tiles.append((tile_south, tile_west, tile_north, tile_east))
+    return tiles
+
+
+def query_text(bbox=None):
+    """Build one UK-bounded query for a full area or a smaller bounding box."""
     area = CONFIG["overpass_area_filter"]
     timeout = int(CONFIG.get("overpass_timeout_seconds", 180))
+    if bbox is None:
+        bounds = CONFIG["query_bounds"]
+        bbox = (
+            bounds["south"], bounds["west"], bounds["north"], bounds["east"]
+        )
+    south, west, north, east = (float(value) for value in bbox)
+    bbox_filter = f"({south:.6f},{west:.6f},{north:.6f},{east:.6f})"
+
     return f"""[out:json][timeout:{timeout}];
 {area}->.searchArea;
 (
-  nwr(area.searchArea)["emergency"="fire_hydrant"];
-  nwr(area.searchArea)["amenity"="fire_hydrant"];
-  nwr(area.searchArea)["disused:emergency"="fire_hydrant"];
+  nwr(area.searchArea){bbox_filter}["emergency"="fire_hydrant"];
+  nwr(area.searchArea){bbox_filter}["amenity"="fire_hydrant"];
+  nwr(area.searchArea){bbox_filter}["disused:emergency"="fire_hydrant"];
 );
 out center;"""
 
@@ -50,66 +96,98 @@ def _response_error_body(response):
     return response.decode("utf-8", errors="replace")[:ERROR_BODY_LIMIT] or "<empty response body>"
 
 
-def fetch():
-    """Fetch data, failing over and retrying transient endpoint failures."""
-    body = urlencode({"data": query_text()}).encode("ascii")
+def _request_overpass(endpoint, bbox):
+    """Make one bounded POST and validate the JSON response."""
+    body = urlencode({"data": query_text(bbox)}).encode("ascii")
     timeout = int(CONFIG.get("overpass_timeout_seconds", 180)) + 30
+    request = Request(
+        endpoint,
+        data=body,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "FireHydrantEditathonDashboard/1.0 (https://github.com/Moohan/fire-hydrant-editathon)",
+        },
+    )
+
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            response_body = response.read()
+    except HTTPError as exc:
+        detail = _response_error_body(exc.read())
+        message = f"HTTP {exc.code}: {detail}"
+        if exc.code == 400:
+            raise RuntimeError(f"Overpass rejected the query at {endpoint}: {message}") from exc
+        raise EndpointUnavailable(f"{endpoint}: {message}") from exc
+    except (URLError, TimeoutError) as exc:
+        raise EndpointUnavailable(f"{endpoint}: {exc}") from exc
+
+    try:
+        payload = json.loads(response_body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        detail = _response_error_body(response_body)
+        if "parse error" in detail.lower() or "syntax error" in detail.lower():
+            raise RuntimeError(f"Overpass rejected the query at {endpoint}: {detail}") from exc
+        raise EndpointUnavailable(
+            f"{endpoint}: response was not valid JSON ({exc}); body: {detail}"
+        ) from exc
+
+    if not isinstance(payload, dict) or not isinstance(payload.get("elements"), list):
+        detail = payload.get("remark", "JSON response did not contain an 'elements' array") if isinstance(payload, dict) else "JSON response was not an object"
+        raise EndpointUnavailable(f"{endpoint}: {detail}")
+    if payload.get("remark"):
+        raise EndpointUnavailable(f"{endpoint}: {payload['remark']}")
+    return payload
+
+
+def fetch():
+    """Fetch every tile from one provider, switching provider on any endpoint failure.
+
+    Partial results are discarded when a provider fails. This prevents a snapshot
+    from silently mixing different providers or data timestamps.
+    """
     endpoints = CONFIG.get("overpass_endpoints", [])
-    retry_delays = CONFIG.get("overpass_retry_delays_seconds", [15, 30])
     if not endpoints:
         raise RuntimeError("No Overpass endpoints are configured.")
 
+    tiles = query_tiles()
     errors = []
-    for attempt in range(len(retry_delays) + 1):
-        retry_after = 0
-        for endpoint in endpoints:
-            request = Request(
-                endpoint,
-                data=body,
-                headers={
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    "User-Agent": "FireHydrantEditathonDashboard/1.0 (https://github.com/Moohan/fire-hydrant-editathon)",
-                },
-            )
-            try:
-                with urlopen(request, timeout=timeout) as response:
-                    response_body = response.read()
-                try:
-                    payload = json.loads(response_body.decode("utf-8"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    raise ValueError(
-                        f"HTTP response was not valid UTF-8 JSON ({exc}); "
-                        f"body: {_response_error_body(response_body)}"
-                    ) from exc
-                if not isinstance(payload, dict) or not isinstance(payload.get("elements"), list):
-                    raise ValueError(
-                        "HTTP response JSON did not contain an 'elements' array; "
-                        f"body: {_response_error_body(response_body)}"
-                    )
-                return payload
-            except HTTPError as exc:
-                detail = _response_error_body(exc.read())
-                message = f"{endpoint}: HTTP {exc.code}: {detail}"
-                if exc.code not in RETRYABLE_HTTP_STATUS:
-                    raise RuntimeError(f"Overpass rejected the query. {message}") from exc
-                errors.append(message)
-                try:
-                    retry_after = max(retry_after, int((exc.headers or {}).get("Retry-After", 0)))
-                except (TypeError, ValueError):
-                    pass
-            except (URLError, TimeoutError, ValueError) as exc:
-                errors.append(f"{endpoint}: {exc}")
+    pause = float(CONFIG.get("query_pause_seconds", 1))
 
-        if attempt < len(retry_delays):
-            delay = max(int(retry_delays[attempt]), retry_after)
-            print(
-                f"All Overpass endpoints failed on attempt {attempt + 1}; "
-                f"retrying in {delay} seconds.",
-                flush=True,
-            )
-            time.sleep(delay)
+    for endpoint in endpoints:
+        elements_by_id = {}
+        timestamps = []
+        try:
+            for index, bbox in enumerate(tiles, start=1):
+                payload = _request_overpass(endpoint, bbox)
+                for element in payload["elements"]:
+                    key = (element.get("type"), element.get("id"))
+                    if None not in key:
+                        elements_by_id.setdefault(key, element)
+                timestamp = payload.get("osm3s", {}).get("timestamp_osm_base")
+                if timestamp:
+                    timestamps.append(timestamp)
+                print(
+                    f"Fetched tile {index}/{len(tiles)} from {endpoint}: "
+                    f"{len(payload['elements'])} returned objects.",
+                    flush=True,
+                )
+                if index < len(tiles) and pause:
+                    time.sleep(pause)
+        except EndpointUnavailable as exc:
+            errors.append(str(exc))
+            print(f"Skipping unavailable Overpass endpoint: {exc}", flush=True)
+            continue
 
-    raise RuntimeError("All Overpass endpoints failed after retries: " + "; ".join(errors))
+        oldest_timestamp = min(timestamps) if timestamps else None
+        return {
+            "elements": list(elements_by_id.values()),
+            "osm3s": {"timestamp_osm_base": oldest_timestamp},
+        }
+
+    raise RuntimeError(
+        f"All Overpass endpoints failed to complete {len(tiles)} bounded queries: "
+        + "; ".join(errors)
+    )
 
 
 def normalise(item):

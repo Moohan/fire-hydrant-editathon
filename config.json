@@ -2,11 +2,21 @@
   "region_name": "United Kingdom",
   "region_iso": "GB",
   "overpass_area_filter": "area[\"ISO3166-1\"=\"GB\"][\"admin_level\"=\"2\"]",
+  "query_bounds": {
+    "south": 49.5,
+    "west": -8.7,
+    "north": 60.9,
+    "east": 2.0
+  },
+  "query_grid_size": 2,
+  "query_overlap_degrees": 0.02,
   "overpass_endpoints": [
+    "https://overpass.atownsend.org.uk/api/interpreter",
+    "https://ovp.dresel.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
     "https://maps.vk.com/osm/tools/overpass/api/interpreter"
   ],
   "overpass_timeout_seconds": 180,
-  "overpass_retry_delays_seconds": [15, 30],
+  "query_pause_seconds": 1,
   "minimum_expected_elements": 1
 }
