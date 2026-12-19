@@ -24,7 +24,7 @@ function showSelection(overview,slug){
   if(slug==="uk"){
     byId("uk-overview").hidden=false;byId("region-detail").hidden=true;
     setKpis(overview.summary,overview.latest_added_to_active_set);
-    byId("updated").textContent="Overview generated "+new Date(overview.generated_at).toLocaleString();
+    byId("updated").textContent=overview.generated_at?"Overview generated "+new Date(overview.generated_at).toLocaleString():"Waiting for first regional collection.";
     byId("coverage-status").textContent=overview.ready_region_count+" of "+overview.region_count+" regions have a successful snapshot.";
     renderRegionRows(overview.regions);
     chart("regions",{type:"bar",data:{labels:overview.regions.map(r=>r.name),datasets:[{label:"Active hydrants",data:overview.regions.map(r=>r.summary?.active_count||0),backgroundColor:"#3b8295"}]},options:{indexAxis:"y",responsive:true,scales:{x:{beginAtZero:true}}}});
