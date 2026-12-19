@@ -9,6 +9,11 @@ on:
     - cron: "17 5-16 * * *"
   workflow_dispatch:
     inputs:
+      all_regions:
+        description: "Run every region sequentially (takes several minutes); ignores the single-region selector"
+        required: false
+        type: boolean
+        default: false
       region:
         description: "Optional region to refresh (otherwise the least recently attempted region is selected)"
         required: false
@@ -56,10 +61,13 @@ jobs:
       - name: Check dashboard JavaScript
         run: node --check site/assets/dashboard.js
 
-      - name: Collect one regional OpenStreetMap snapshot
+      - name: Collect regional OpenStreetMap snapshots
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: ${{ inputs.all_regions }}
         run: |
-          if [ -n "${{ inputs.region }}" ]; then
+          if [ "${{ inputs.all_regions }}" = "true" ]; then
+            python scripts/collect_data.py --all-regions
+          elif [ -n "${{ inputs.region }}" ]; then
             python scripts/collect_data.py --region "${{ inputs.region }}"
           else
             python scripts/collect_data.py
