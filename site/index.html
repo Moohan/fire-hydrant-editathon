@@ -137,7 +137,7 @@
         <article class="mini-stat"><span>GPS coordinates present</span><strong id="region-gps">—</strong></article>
         <article class="mini-stat"><span>Ground position recorded</span><strong id="region-position">—</strong></article>
         <article class="mini-stat"><span>Main diameter recorded</span><strong id="region-diameter">—</strong></article>
-        <article class="mini-stat"><span>Marker diameter unreadable</span><strong id="region-sign">—</strong></article>
+        <article class="mini-stat"><span>No diameter recorded on marker</span><strong id="region-sign">—</strong></article>
       </div>
 
       <article class="panel map-panel">
@@ -163,9 +163,9 @@
             <span class="plate-bottom">3</span>
           </div>
           <div class="plate-notes">
-            <p><strong>Above the H:</strong> nominal diameter of the feeding water main. Modern UK plates usually show millimetres. OSM stores a bare number as mm; an inch value should be explicit, for example <code>4"</code>.</p>
+            <p><strong>Above the H:</strong> nominal diameter of the feeding water main, not the hydrant coupling. Modern UK plates usually show millimetres. OSM treats a bare number as mm; an inch value should be explicit, for example <code>4"</code>. <a href="https://wiki.openstreetmap.org/wiki/Key:fire_hydrant:diameter">Diameter tagging guidance</a>.</p>
             <p><strong>Below the H:</strong> distance from the plate to the hydrant cover, usually metres on modern plates. Older plates may use inches for diameter and feet for distance. Check each plate rather than assuming the same unit for both.</p>
-            <p><strong>Arrow:</strong> use it to guide the search from the sign to the cover. Record the hydrant point at the actual cover. If the sign is missing or unreadable, do not guess the diameter.</p>
+            <p><strong>Arrow:</strong> use it to guide the search from the sign to the cover. Record the hydrant point at the actual cover. If no diameter is shown or it cannot be read, use <code>fire_hydrant:diameter:signed=no</code>; do not guess.</p>
           </div>
         </div>
       </article>
