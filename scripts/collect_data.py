@@ -318,10 +318,37 @@ def collect(region):
         raise
 
 
+def collect_all_regions():
+    """Collect every configured region sequentially, preserving successes if some fail."""
+    failures = []
+    regions = CONFIG["regions"]
+    for index, region in enumerate(regions):
+        print(f"\n[{index + 1}/{len(regions)}] Collecting {region['name']} ({region['slug']})", flush=True)
+        try:
+            collect(region)
+        except Exception as exc:
+            failures.append((region["name"], str(exc)))
+            print(f"FAILED: {region['name']}: {exc}", flush=True)
+        if index < len(regions) - 1:
+            time.sleep(float(CONFIG.get("query_pause_seconds", 2)))
+
+    # Rebuild after the final attempt so failures are visible alongside retained snapshots.
+    build_overview()
+    if failures:
+        details = "; ".join(f"{name}: {error}" for name, error in failures)
+        raise RuntimeError(f"{len(failures)} of {len(regions)} regional collections failed. {details}")
+    print(f"All {len(regions)} regions collected successfully.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect a specific region instead of the least recently attempted one.")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect one specific region.")
+    selection.add_argument("--all-regions", action="store_true", help="Collect every configured region sequentially.")
     args = parser.parse_args()
+    if args.all_regions:
+        collect_all_regions()
+        return
     region = next((r for r in CONFIG["regions"] if r["slug"] == args.region), None) if args.region else choose_region()
     print(f"Selected region: {region['name']} ({region['slug']})", flush=True)
     collect(region)
