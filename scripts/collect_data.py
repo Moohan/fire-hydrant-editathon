@@ -30,7 +30,7 @@ TAG_KEYS = set(sum(FIELDS.values(), [])) | {"emergency", "amenity", "disused:eme
 def query_text():
     area = CONFIG["overpass_area_filter"]
     return f"""[out:json][timeout:{int(CONFIG.get('overpass_timeout_seconds', 180))}];
-({area}->.searchArea;);
+{area}->.searchArea;
 (
   node(area.searchArea)[emergency=fire_hydrant];
   way(area.searchArea)[emergency=fire_hydrant];
