@@ -19,7 +19,7 @@ This measures what is mapped in OSM; it is not an authoritative hydrant register
 
 ## Regional collection
 
-The collector uses the 12 UK ITL1 regions. Each scheduled run requests exactly one region using its OpenStreetMap administrative boundary area. The hourly schedule runs from 05:17 to 16:17 UTC, giving each region one scheduled refresh opportunity per day.
+The collector uses the 12 UK ITL1 regions. Each scheduled run requests exactly one region using its OpenStreetMap administrative boundary area. The hourly schedule runs from 05:17 to 16:17 UTC, giving each region one scheduled refresh opportunity per day. A manual all-regions option refreshes all 12 sequentially with a pause between requests.
 
 The scheduler chooses the region with the oldest recorded attempt, not simply the next fixed region. A failed region therefore does not prevent the other regions being attempted. A failed request leaves the previous successful snapshot and history untouched. The next cycle retries it.
 
