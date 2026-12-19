@@ -21,7 +21,7 @@ const ISSUE_NOTES={
   missing_coordinates:"The object has no usable GPS coordinates. Locate the actual cover before moving or adding the point.",
   missing_position:"The hydrant's pavement, roadside, verge or parking position is not recorded.",
   missing_diameter:"No main diameter is recorded. Check a legible hydrant marker or reliable source.",
-  diameter_unreadable:"The marker is recorded as missing or illegible. Do not infer a diameter.",
+  diameter_unreadable:"No signed diameter is recorded. The sign may be missing, damaged or unreadable; do not infer a diameter.",
   nonstandard_type:"The value is outside the commonly documented type values; it may still have local meaning.",
   nonstandard_position:"The value is outside the documented physical-position values. Check for a typo or descriptive note.",
   ambiguous_diameter:"The diameter value or its units are unclear. Verify the original sign before using it.",
@@ -66,7 +66,7 @@ function parseDiameter(value){
 }
 function diameterDisplay(tags){
   const raw=tags["fire_hydrant:diameter"];
-  if(!raw)return tags["fire_hydrant:diameter:signed"]==="no"?"No diameter shown on marker":"Not recorded";
+  if(!raw)return tags["fire_hydrant:diameter:signed"]==="no"?"No diameter recorded on marker":"Not recorded";
   const parsed=parseDiameter(raw);
   if(!parsed)return "Check value: "+raw;
   if(parsed.unit==="in")return raw+" (≈"+Math.round(parsed.mm)+" mm)";
@@ -335,7 +335,7 @@ function drawMap(elements){
     if(!hasCoordinates(element))return;
     const tags=element.tags||{};
     const flags=qualityFlags(element);
-    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,color:flags.length?"#a65c14":"#125c55",weight:1,fillColor:flags.length?"#e8a54a":"#2e8c7f",fillOpacity:.82}).addTo(map);
+    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,color:"#125c55",weight:1,fillColor:"#2e8c7f",fillOpacity:.82}).addTo(map);
     marker.bindPopup("<strong>"+escapeHtml(tags["fire_hydrant:type"]||"Fire hydrant")+"</strong><br>"+
       "Ground position: "+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"<br>"+
       "Main diameter: "+escapeHtml(diameterDisplay(tags))+"<br>"+
