@@ -174,6 +174,7 @@ function renderRegionRows(){
     const detail=region.refresh_status==="failed"&&region.last_error?" title='"+escapeHtml(region.last_error)+"'":"";
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
       "<td>"+fmt(summary.active_count)+"</td><td>"+pct(fieldPercentage(summary,"type"))+"</td><td>"+pct(fieldPercentage(summary,"position"))+"</td>"+
+      "<td>"+formatBaselineChange(region.change_since_baseline,region.history_points)+"</td>"+
       "<td>"+fmt(totalReviewPrompts(region))+"</td><td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
   }).join("");
   byId("region-rows").querySelectorAll("button[data-region]").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
@@ -181,6 +182,11 @@ function renderRegionRows(){
 function totalReviewPrompts(region){
   const q=region.summary?.quality||{};
   return ["missing_type_count","missing_position_count","nonstandard_type_count","nonstandard_position_count","ambiguous_diameter_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
+}
+function formatBaselineChange(value,historyPoints){
+  if(historyPoints<2||value===null||value===undefined)return "Baseline";
+  const amount=Number(value);
+  return (amount>0?"+":"")+fmt(amount);
 }
 function formatDate(value){
   return new Date(value).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
