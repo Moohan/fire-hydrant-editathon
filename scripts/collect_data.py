@@ -429,6 +429,10 @@ def collect(region):
         state["status"][region["slug"]] = "failed"
         state["last_error"][region["slug"]] = str(exc)[:1000]
         write_json(REFRESH_STATE, state)
+        try:
+            build_overview()
+        except Exception as overview_error:
+            print(f"Could not rebuild overview after failed refresh: {overview_error}", flush=True)
         raise
 
 
