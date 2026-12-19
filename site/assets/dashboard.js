@@ -45,7 +45,11 @@ async function loadRegion(slug,regionStatus){
   }catch(error){byId("updated").textContent="Regional data could not be loaded: "+error.message;}
 }
 function renderRegionRows(regions){
-  byId("region-rows").innerHTML=regions.map(r=>"<tr><td>"+escapeHtml(r.name)+"</td><td>"+fmt(r.summary?.active_count)+"</td><td>"+(r.generated_at?new Date(r.generated_at).toLocaleString():"—")+"</td><td>"+(r.status==="ready"?"Ready":"Awaiting first refresh")+"</td></tr>").join("");
+  byId("region-rows").innerHTML=regions.map(r=>{
+    const status=r.refresh_status==="failed"?"Last attempt failed":r.refresh_status==="success"?"Successful":"Awaiting first attempt";
+    const detail=r.refresh_status==="failed"&&r.last_error?" — "+escapeHtml(r.last_error):"";
+    return "<tr><td>"+escapeHtml(r.name)+"</td><td>"+fmt(r.summary?.active_count)+"</td><td>"+(r.generated_at?new Date(r.generated_at).toLocaleString():"—")+"</td><td>"+status+detail+"</td></tr>";
+  }).join("");
 }
 function drawMap(){
   if(map){map.remove();map=null;}
