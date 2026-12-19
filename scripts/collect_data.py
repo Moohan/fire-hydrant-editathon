@@ -167,8 +167,17 @@ def diameter_millimetres(value):
     amount = float(match.group(1))
     unit = (match.group(2) or "mm").strip()
     if unit in {'"', "″", "''", "in", "inch", "inches"}:
-        return amount * 25.4
+        return round(amount * 25.4, 1)
     return amount
+
+
+def possible_legacy_inch_value(value):
+    """Flag small unqualified numbers for review, without assuming inches."""
+    text = str(value or "").strip()
+    if not re.fullmatch(r"\d+(?:\.\d+)?", text):
+        return False
+    amount = float(text)
+    return 1 <= amount <= 12
 
 
 def has_valid_coordinates(element):
@@ -206,6 +215,8 @@ def quality_flags(element):
         flags.append("missing_diameter")
     elif diameter_millimetres(diameter) is None:
         flags.append("ambiguous_diameter")
+    elif possible_legacy_inch_value(diameter):
+        flags.append("possible_inch_value")
     return flags
 
 
@@ -227,6 +238,7 @@ def quality_summary(elements):
         "nonstandard_type_count": counts["nonstandard_type"],
         "nonstandard_position_count": counts["nonstandard_position"],
         "ambiguous_diameter_count": counts["ambiguous_diameter"],
+        "possible_inch_value_count": counts["possible_inch_value"],
         "co_located_group_count": len(duplicate_groups),
         "co_located_object_count": sum(coordinates[point] for point in duplicate_groups),
     }
