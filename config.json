@@ -1,0 +1,11 @@
+{
+  "region_name": "United Kingdom",
+  "region_iso": "GB",
+  "overpass_area_filter": "area[\"ISO3166-1\"=\"GB\"][\"admin_level\"=\"2\"]",
+  "overpass_endpoints": [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter"
+  ],
+  "overpass_timeout_seconds": 180,
+  "minimum_expected_elements": 1
+}
