@@ -66,7 +66,7 @@ function parseDiameter(value){
 }
 function diameterDisplay(tags){
   const raw=tags["fire_hydrant:diameter"];
-  if(!raw)return tags["fire_hydrant:diameter:signed"]==="no"?"Not legible on marker":"Not recorded";
+  if(!raw)return tags["fire_hydrant:diameter:signed"]==="no"?"No diameter shown on marker":"Not recorded";
   const parsed=parseDiameter(raw);
   if(!parsed)return "Check value: "+raw;
   if(parsed.unit==="in")return raw+" (≈"+Math.round(parsed.mm)+" mm)";
@@ -174,7 +174,7 @@ function renderOpportunityCards(quality,regions){
     ["missing_coordinates_count","Missing GPS","Hydrant node has no valid coordinates","missing_coordinates"],
     ["missing_position_count","Missing physical position","Pavement, roadside, verge or parking area not recorded","missing_position"],
     ["missing_diameter_count","Missing main diameter","No readable main diameter recorded","missing_diameter"],
-    ["diameter_unreadable_count","Marker unreadable","Diameter sign reported missing or illegible","diameter_unreadable"],
+    ["diameter_unreadable_count","No diameter shown","Marker is recorded with no signed diameter","diameter_unreadable"],
     ["ambiguous_diameter_count","Unclear diameter","Check units or non-numeric value before using","ambiguous_diameter"],
     ["co_located_group_count","Co-located groups","Locations with multiple mapped objects","co_located"]
   ];
@@ -300,7 +300,7 @@ function renderLocalOpportunities(quality){
     ["missing_coordinates_count","Missing GPS"],
     ["missing_position_count","Missing physical position"],
     ["missing_diameter_count","Missing main diameter"],
-    ["diameter_unreadable_count","Marker unreadable"],
+    ["diameter_unreadable_count","No diameter shown"],
     ["ambiguous_diameter_count","Unclear diameter"],
     ["co_located_group_count","Co-located groups"]
   ];
