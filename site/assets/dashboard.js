@@ -34,7 +34,11 @@ function showSelection(overview,slug){
 }
 async function loadRegion(slug,regionStatus){
   try{
-    const [snapshot,history]=await Promise.all([json("data/regions/"+slug+"/snapshot.json"),json("data/regions/"+slug+"/history.json")]);
+    const emptySnapshot={region:{name:regionStatus?.name||slug},generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[]};
+    const [snapshot,history]=await Promise.all([
+      json("data/regions/"+slug+"/snapshot.json").catch(()=>emptySnapshot),
+      json("data/regions/"+slug+"/history.json").catch(()=>({records:[]}))
+    ]);
     byId("uk-overview").hidden=true;byId("region-detail").hidden=false;
     setKpis(snapshot.summary,history.records?.slice(-1)[0]?.added_to_active_set);
     const refreshed=snapshot.generated_at?"Last successful refresh "+new Date(snapshot.generated_at).toLocaleString():"No successful refresh yet.";
