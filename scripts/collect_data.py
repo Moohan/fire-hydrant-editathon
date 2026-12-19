@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from urllib.parse import urlencode
 from collections import Counter
@@ -30,7 +31,9 @@ FIELDS = {
     "manufacturer": ["manufacturer"],
     "access": ["access"],
 }
-TAG_KEYS = set(sum(FIELDS.values(), [])) | {"emergency", "amenity", "disused:emergency"}
+TAG_KEYS = set(sum(FIELDS.values(), [])) | {
+    "emergency", "amenity", "disused:emergency", "fire_hydrant:diameter:signed"
+}
 STANDARD_TYPES = {"underground", "pillar", "wall", "pipe"}
 STANDARD_POSITIONS = {"green", "sidewalk", "lane", "parking_lot"}
 UNCERTAIN_DIAMETER_MARKERS = ("prob", "unknown", "nn", "fixme", "?", ";")
@@ -147,15 +150,51 @@ def normalise(item):
     return {"type": item["type"], "id": item["id"], "lat": lat, "lon": lon, "status": status, "tags": tags}
 
 
+def diameter_millimetres(value):
+    """Interpret an OSM hydrant diameter without guessing an absent unit.
+
+    Bare numeric values default to millimetres. Inch values need an explicit
+    inch marker, such as 4" or 4 in. Return None for ambiguous free text.
+    """
+    text = str(value or "").strip().lower().replace(",", ".")
+    match = re.fullmatch(
+        r"(\d+(?:\.\d+)?)\s*(mm|millimetres?|millimeters?|in|inch(?:es)?|\"|″|'' )?",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        # Accept the conventional double-apostrophe spelling without a space.
+        match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(mm|millimetres?|millimeters?|in|inch(?:es)?|\"|″|'')", text, flags=re.IGNORECASE)
+    if not match:
+        return None
+    amount = float(match.group(1))
+    unit = (match.group(2) or "mm").strip()
+    if unit in {'"', "″", "''", "in", "inch", "inches"}:
+        return amount * 25.4
+    return amount
+
+
+def has_valid_coordinates(element):
+    lat, lon = element.get("lat"), element.get("lon")
+    return (
+        isinstance(lat, (int, float)) and not isinstance(lat, bool)
+        and isinstance(lon, (int, float)) and not isinstance(lon, bool)
+        and -90 <= lat <= 90 and -180 <= lon <= 180
+    )
+
+
 def quality_flags(element):
-    """Return review prompts without asserting that a mapped value is wrong."""
+    """Return firefighter-relevant review prompts, not definitive errors."""
     if element.get("status") != "active":
         return []
     tags = element.get("tags") or {}
     hydrant_type = tags.get("fire_hydrant:type") or tags.get("fire_hydrant")
     position = tags.get("fire_hydrant:position")
-    diameter = str(tags.get("fire_hydrant:diameter") or "").strip().lower()
+    diameter = str(tags.get("fire_hydrant:diameter") or "").strip()
+    diameter_signed = tags.get("fire_hydrant:diameter:signed")
     flags = []
+    if not has_valid_coordinates(element):
+        flags.append("missing_coordinates")
     if not hydrant_type:
         flags.append("missing_type")
     elif hydrant_type not in STANDARD_TYPES:
@@ -164,7 +203,11 @@ def quality_flags(element):
         flags.append("missing_position")
     elif position not in STANDARD_POSITIONS:
         flags.append("nonstandard_position")
-    if diameter and any(marker in diameter for marker in UNCERTAIN_DIAMETER_MARKERS):
+    if diameter_signed == "no":
+        flags.append("diameter_unreadable")
+    elif not diameter:
+        flags.append("missing_diameter")
+    elif diameter_millimetres(diameter) is None:
         flags.append("ambiguous_diameter")
     return flags
 
@@ -175,12 +218,15 @@ def quality_summary(elements):
     coordinates = Counter(
         (element.get("lat"), element.get("lon"))
         for element in active
-        if element.get("lat") is not None and element.get("lon") is not None
+        if has_valid_coordinates(element)
     )
     duplicate_groups = [point for point, count in coordinates.items() if count > 1]
     return {
+        "missing_coordinates_count": counts["missing_coordinates"],
         "missing_type_count": counts["missing_type"],
         "missing_position_count": counts["missing_position"],
+        "missing_diameter_count": counts["missing_diameter"],
+        "diameter_unreadable_count": counts["diameter_unreadable"],
         "nonstandard_type_count": counts["nonstandard_type"],
         "nonstandard_position_count": counts["nonstandard_position"],
         "ambiguous_diameter_count": counts["ambiguous_diameter"],
