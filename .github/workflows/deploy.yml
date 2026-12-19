@@ -2,6 +2,8 @@ name: Refresh data and deploy dashboard
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "17 5-16 * * *"
   workflow_dispatch:
@@ -30,7 +32,7 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Refresh one region
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
           REGION: \${{ inputs.region }}
@@ -41,7 +43,7 @@ jobs:
             python scripts/collect_data.py
           fi
       - name: Commit regional data and refresh state
-        if: github.event_name != 'push'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -51,10 +53,13 @@ jobs:
             git push
           fi
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: ./site
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: \${{ steps.deployment.outputs.page_url }}
