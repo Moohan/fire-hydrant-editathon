@@ -87,6 +87,7 @@
     "nonstandard_type_count": 3,
     "nonstandard_position_count": 64,
     "ambiguous_diameter_count": 9,
+    "possible_inch_value_count": 93,
     "co_located_group_count": 5,
     "co_located_object_count": 10
   },
@@ -179,6 +180,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 0,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -272,6 +274,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 11,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 5,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -366,6 +369,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 0,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -461,6 +465,7 @@
           "nonstandard_type_count": 1,
           "nonstandard_position_count": 1,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 5,
           "co_located_group_count": 2,
           "co_located_object_count": 4
         }
@@ -557,6 +562,7 @@
           "nonstandard_type_count": 1,
           "nonstandard_position_count": 6,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -652,6 +658,7 @@
           "nonstandard_type_count": 1,
           "nonstandard_position_count": 0,
           "ambiguous_diameter_count": 2,
+          "possible_inch_value_count": 47,
           "co_located_group_count": 1,
           "co_located_object_count": 2
         }
@@ -747,6 +754,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 0,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 1,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -843,6 +851,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 16,
           "ambiguous_diameter_count": 7,
+          "possible_inch_value_count": 32,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -939,6 +948,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 0,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 3,
           "co_located_group_count": 2,
           "co_located_object_count": 4
         }
@@ -1031,6 +1041,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 1,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -1127,6 +1138,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 29,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
@@ -1221,6 +1233,7 @@
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 0,
           "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
