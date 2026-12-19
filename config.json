@@ -3,9 +3,10 @@
   "region_iso": "GB",
   "overpass_area_filter": "area[\"ISO3166-1\"=\"GB\"][\"admin_level\"=\"2\"]",
   "overpass_endpoints": [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter"
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.vk.com/osm/tools/overpass/api/interpreter"
   ],
   "overpass_timeout_seconds": 180,
+  "overpass_retry_delays_seconds": [15, 30],
   "minimum_expected_elements": 1
 }
