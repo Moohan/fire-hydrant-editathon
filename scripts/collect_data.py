@@ -317,6 +317,14 @@ def build_overview():
             "last_attempted_at": refresh_state.get("last_attempted_at", {}).get(region["slug"]),
             "refresh_status": refresh_state.get("status", {}).get(region["slug"], "never_attempted"),
             "last_error": refresh_state.get("last_error", {}).get(region["slug"]),
+            "baseline_date": history.get("baseline_date"),
+            "baseline_active_count": history.get("baseline_active_count"),
+            "history_points": len(history.get("records", [])),
+            "change_since_baseline": (
+                int(summary.get("active_count", 0)) - int(history["baseline_active_count"])
+                if history.get("baseline_active_count") is not None and len(history.get("records", [])) > 1
+                else None
+            ),
             "summary": summary,
         })
         region_histories.append(history.get("records", []))
