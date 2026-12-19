@@ -265,6 +265,9 @@ def collect(region):
         raw = fetch(region)
         elements = [e for item in raw.get("elements", []) if (e := normalise(item))]
         elements.sort(key=lambda e: (e["type"], e["id"]))
+        minimum = int(CONFIG.get("minimum_expected_elements", 1))
+        if len(elements) < minimum:
+            raise RuntimeError(f"Regional result contained {len(elements)} hydrants; minimum expected is {minimum}. Previous snapshot retained.")
         summary = summarise(elements)
         snapshot_path, history_path = region_paths(region)
         previous = read_json(snapshot_path, {})
