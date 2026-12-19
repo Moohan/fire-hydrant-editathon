@@ -68,7 +68,7 @@ function objectKey(element){return element.type+"/"+element.id;}
 function prepareCoLocated(elements){
   const locations=new Map();
   elements.forEach(element=>{
-    if(element.lat===null||element.lon===null||element.lat===undefined||element.lon===undefined)return;
+    if(element.status!=="active"||element.lat===null||element.lon===null||element.lat===undefined||element.lon===undefined)return;
     const key=String(element.lat)+","+String(element.lon);
     if(!locations.has(key))locations.set(key,[]);
     locations.get(key).push(objectKey(element));
