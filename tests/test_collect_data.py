@@ -71,11 +71,11 @@ class CollectorTests(unittest.TestCase):
         config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
         with patch.object(collector, "CONFIG", config), patch.object(collector, "urlopen", side_effect=[error, success]) as request:
             result = collector.fetch(self.region)
-        self.assertEqual(result["elements"], [])
+        self.assertEqual(result["elements"][0]["type"], "area")
         self.assertEqual(request.call_count, 2)
 
     def test_missing_osm_timestamp_triggers_provider_fallback(self):
-        invalid = FakeResponse(json.dumps({"elements": []}).encode())
+        invalid = FakeResponse(json.dumps({"elements": [{"type": "area", "id": self.region["area_id"]}]}).encode())
         success = FakeResponse(json.dumps(self.payload).encode())
         config = dict(collector.CONFIG)
         config["overpass_endpoints"] = ["https://primary.test/api/interpreter", "https://fallback.test/api/interpreter"]
