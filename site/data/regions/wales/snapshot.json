@@ -6,8 +6,8 @@
     "slug": "wales",
     "code": "TLL"
   },
-  "generated_at": "2026-12-19T21:25:59Z",
-  "osm_data_timestamp": "2026-12-19T21:24:06Z",
+  "generated_at": "2026-12-19T22:01:16Z",
+  "osm_data_timestamp": "2026-12-19T21:59:50Z",
   "summary": {
     "active_count": 96,
     "legacy_count": 0,
@@ -22,13 +22,13 @@
         "field": "type",
         "label": "Type",
         "count": 96,
-        "percentage": 100
+        "percentage": 100.0
       },
       {
         "field": "position",
         "label": "Position",
         "count": 48,
-        "percentage": 50
+        "percentage": 50.0
       },
       {
         "field": "water_source",
@@ -40,7 +40,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -52,25 +52,25 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {

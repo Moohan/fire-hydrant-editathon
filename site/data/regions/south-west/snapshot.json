@@ -6,8 +6,8 @@
     "slug": "south-west",
     "code": "TLK"
   },
-  "generated_at": "2026-12-19T21:25:34Z",
-  "osm_data_timestamp": "2026-12-19T21:24:06Z",
+  "generated_at": "2026-12-19T22:00:59Z",
+  "osm_data_timestamp": "2026-12-19T21:58:50Z",
   "summary": {
     "active_count": 8109,
     "legacy_count": 0,
@@ -38,25 +38,25 @@
         "field": "water_source",
         "label": "Water Source",
         "count": 164,
-        "percentage": 2
+        "percentage": 2.0
       },
       {
         "field": "pressure",
         "label": "Pressure",
         "count": 4,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
         "label": "Diameter",
         "count": 4220,
-        "percentage": 52
+        "percentage": 52.0
       },
       {
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
@@ -68,13 +68,13 @@
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {

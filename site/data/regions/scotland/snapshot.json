@@ -6,8 +6,8 @@
     "slug": "scotland",
     "code": "TLM"
   },
-  "generated_at": "2026-12-19T21:26:04Z",
-  "osm_data_timestamp": "2026-12-19T21:25:05Z",
+  "generated_at": "2026-12-19T22:01:22Z",
+  "osm_data_timestamp": "2026-12-19T21:59:50Z",
   "summary": {
     "active_count": 797,
     "legacy_count": 0,
@@ -38,7 +38,7 @@
         "field": "water_source",
         "label": "Water Source",
         "count": 64,
-        "percentage": 8
+        "percentage": 8.0
       },
       {
         "field": "pressure",
@@ -56,25 +56,25 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {

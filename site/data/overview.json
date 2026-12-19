@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-19T21:26:12Z",
+  "generated_at": "2026-12-19T22:01:26Z",
   "region_count": 12,
   "ready_region_count": 12,
   "summary": {
@@ -54,7 +54,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
@@ -72,21 +72,35 @@
         "field": "access",
         "label": "Access",
         "count": 1,
-        "percentage": 0
+        "percentage": 0.0
       }
     ]
   },
   "latest_added_to_active_set": null,
+  "latest_removed_from_active_set": null,
+  "summary_quality": {
+    "missing_type_count": 683,
+    "missing_position_count": 5954,
+    "nonstandard_type_count": 3,
+    "nonstandard_position_count": 64,
+    "ambiguous_diameter_count": 7,
+    "co_located_group_count": 5,
+    "co_located_object_count": 10
+  },
   "regions": [
     {
       "slug": "north-east",
       "name": "North East",
       "code": "TLC",
       "status": "ready",
-      "generated_at": "2026-12-19T21:23:04Z",
-      "last_attempted_at": "2026-12-19T21:23:03Z",
+      "generated_at": "2026-12-19T21:57:09Z",
+      "last_attempted_at": "2026-12-19T21:57:07Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 230,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 230,
         "legacy_count": 0,
@@ -102,13 +116,13 @@
             "field": "type",
             "label": "Type",
             "count": 230,
-            "percentage": 100
+            "percentage": 100.0
           },
           {
             "field": "position",
             "label": "Position",
             "count": 223,
-            "percentage": 97
+            "percentage": 97.0
           },
           {
             "field": "water_source",
@@ -120,31 +134,31 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
             "label": "Diameter",
             "count": 191,
-            "percentage": 83
+            "percentage": 83.0
           },
           {
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
@@ -162,21 +176,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 230,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "north-west",
       "name": "North West",
       "code": "TLD",
       "status": "ready",
-      "generated_at": "2026-12-19T21:23:18Z",
-      "last_attempted_at": "2026-12-19T21:23:06Z",
+      "generated_at": "2026-12-19T21:57:47Z",
+      "last_attempted_at": "2026-12-19T21:57:11Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 494,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 494,
         "legacy_count": 0,
@@ -210,7 +224,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -222,7 +236,7 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -234,13 +248,13 @@
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -252,21 +266,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 494,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "yorkshire-and-the-humber",
       "name": "Yorkshire and the Humber",
       "code": "TLE",
       "status": "ready",
-      "generated_at": "2026-12-19T21:23:40Z",
-      "last_attempted_at": "2026-12-19T21:23:20Z",
+      "generated_at": "2026-12-19T21:58:14Z",
+      "last_attempted_at": "2026-12-19T21:57:49Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 39,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 39,
         "legacy_count": 0,
@@ -301,7 +315,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -313,25 +327,25 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -343,21 +357,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 39,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "east-midlands",
       "name": "East Midlands",
       "code": "TLF",
       "status": "ready",
-      "generated_at": "2026-12-19T21:23:52Z",
-      "last_attempted_at": "2026-12-19T21:23:42Z",
+      "generated_at": "2026-12-19T21:58:42Z",
+      "last_attempted_at": "2026-12-19T21:58:16Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 842,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 842,
         "legacy_count": 0,
@@ -375,7 +389,7 @@
             "field": "type",
             "label": "Type",
             "count": 834,
-            "percentage": 99
+            "percentage": 99.0
           },
           {
             "field": "position",
@@ -387,13 +401,13 @@
             "field": "water_source",
             "label": "Water Source",
             "count": 25,
-            "percentage": 3
+            "percentage": 3.0
           },
           {
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -405,7 +419,7 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -423,7 +437,7 @@
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -435,21 +449,21 @@
           "co_located_group_count": 2,
           "co_located_object_count": 4
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 842,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "west-midlands",
       "name": "West Midlands",
       "code": "TLG",
       "status": "ready",
-      "generated_at": "2026-12-19T21:24:01Z",
-      "last_attempted_at": "2026-12-19T21:23:54Z",
+      "generated_at": "2026-12-19T21:59:13Z",
+      "last_attempted_at": "2026-12-19T21:58:44Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 2792,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 2792,
         "legacy_count": 0,
@@ -486,7 +500,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 1,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -498,25 +512,25 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -528,21 +542,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 2792,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "east-of-england",
       "name": "East of England",
       "code": "TLH",
       "status": "ready",
-      "generated_at": "2026-12-19T21:24:16Z",
-      "last_attempted_at": "2026-12-19T21:24:03Z",
+      "generated_at": "2026-12-19T21:59:54Z",
+      "last_attempted_at": "2026-12-19T21:59:15Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 721,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 721,
         "legacy_count": 0,
@@ -578,7 +592,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -590,7 +604,7 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -602,13 +616,13 @@
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -620,21 +634,21 @@
           "co_located_group_count": 1,
           "co_located_object_count": 2
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 721,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "london",
       "name": "London",
       "code": "TLI",
       "status": "ready",
-      "generated_at": "2026-12-19T21:24:34Z",
-      "last_attempted_at": "2026-12-19T21:24:19Z",
+      "generated_at": "2026-12-19T22:00:08Z",
+      "last_attempted_at": "2026-12-19T21:59:56Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 684,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 684,
         "legacy_count": 0,
@@ -682,7 +696,7 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -694,13 +708,13 @@
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -712,21 +726,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 684,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "south-east",
       "name": "South East",
       "code": "TLJ",
       "status": "ready",
-      "generated_at": "2026-12-19T21:25:03Z",
-      "last_attempted_at": "2026-12-19T21:24:36Z",
+      "generated_at": "2026-12-19T22:00:35Z",
+      "last_attempted_at": "2026-12-19T22:00:10Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 2007,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 2007,
         "legacy_count": 0,
@@ -757,7 +771,7 @@
             "field": "water_source",
             "label": "Water Source",
             "count": 482,
-            "percentage": 24
+            "percentage": 24.0
           },
           {
             "field": "pressure",
@@ -775,7 +789,7 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -793,7 +807,7 @@
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -805,21 +819,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 2007,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "south-west",
       "name": "South West",
       "code": "TLK",
       "status": "ready",
-      "generated_at": "2026-12-19T21:25:34Z",
-      "last_attempted_at": "2026-12-19T21:25:05Z",
+      "generated_at": "2026-12-19T22:00:59Z",
+      "last_attempted_at": "2026-12-19T22:00:37Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 8109,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 8109,
         "legacy_count": 0,
@@ -850,25 +864,25 @@
             "field": "water_source",
             "label": "Water Source",
             "count": 164,
-            "percentage": 2
+            "percentage": 2.0
           },
           {
             "field": "pressure",
             "label": "Pressure",
             "count": 4,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
             "label": "Diameter",
             "count": 4220,
-            "percentage": 52
+            "percentage": 52.0
           },
           {
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -880,13 +894,13 @@
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -898,21 +912,21 @@
           "co_located_group_count": 2,
           "co_located_object_count": 4
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 8109,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "wales",
       "name": "Wales",
       "code": "TLL",
       "status": "ready",
-      "generated_at": "2026-12-19T21:25:59Z",
-      "last_attempted_at": "2026-12-19T21:25:36Z",
+      "generated_at": "2026-12-19T22:01:16Z",
+      "last_attempted_at": "2026-12-19T22:01:02Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 96,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 96,
         "legacy_count": 0,
@@ -927,13 +941,13 @@
             "field": "type",
             "label": "Type",
             "count": 96,
-            "percentage": 100
+            "percentage": 100.0
           },
           {
             "field": "position",
             "label": "Position",
             "count": 48,
-            "percentage": 50
+            "percentage": 50.0
           },
           {
             "field": "water_source",
@@ -945,7 +959,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -957,25 +971,25 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -987,21 +1001,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 96,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "scotland",
       "name": "Scotland",
       "code": "TLM",
       "status": "ready",
-      "generated_at": "2026-12-19T21:26:04Z",
-      "last_attempted_at": "2026-12-19T21:26:01Z",
+      "generated_at": "2026-12-19T22:01:22Z",
+      "last_attempted_at": "2026-12-19T22:01:18Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 797,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 797,
         "legacy_count": 0,
@@ -1032,7 +1046,7 @@
             "field": "water_source",
             "label": "Water Source",
             "count": 64,
-            "percentage": 8
+            "percentage": 8.0
           },
           {
             "field": "pressure",
@@ -1050,25 +1064,25 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -1080,21 +1094,21 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 797,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     },
     {
       "slug": "northern-ireland",
       "name": "Northern Ireland",
       "code": "TLN",
       "status": "ready",
-      "generated_at": "2026-12-19T21:26:12Z",
-      "last_attempted_at": "2026-12-19T21:26:06Z",
+      "generated_at": "2026-12-19T22:01:26Z",
+      "last_attempted_at": "2026-12-19T22:01:24Z",
       "refresh_status": "success",
       "last_error": null,
+      "baseline_date": "2026-12-19",
+      "baseline_active_count": 47,
+      "history_points": 1,
+      "change_since_baseline": null,
       "summary": {
         "active_count": 47,
         "legacy_count": 0,
@@ -1129,7 +1143,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -1141,25 +1155,25 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
@@ -1171,11 +1185,7 @@
           "co_located_group_count": 0,
           "co_located_object_count": 0
         }
-      },
-      "baseline_date": "2026-12-19",
-      "baseline_active_count": 47,
-      "history_points": 1,
-      "change_since_baseline": null
+      }
     }
   ],
   "history": [
@@ -1186,15 +1196,5 @@
       "disused_count": 0,
       "regions_included": 12
     }
-  ],
-  "summary_quality": {
-    "missing_type_count": 683,
-    "missing_position_count": 5954,
-    "nonstandard_type_count": 3,
-    "nonstandard_position_count": 64,
-    "ambiguous_diameter_count": 7,
-    "co_located_group_count": 5,
-    "co_located_object_count": 10
-  },
-  "latest_removed_from_active_set": null
+  ]
 }

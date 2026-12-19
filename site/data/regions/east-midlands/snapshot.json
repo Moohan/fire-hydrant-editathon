@@ -6,8 +6,8 @@
     "slug": "east-midlands",
     "code": "TLF"
   },
-  "generated_at": "2026-12-19T21:23:52Z",
-  "osm_data_timestamp": "2026-12-19T21:21:57Z",
+  "generated_at": "2026-12-19T21:58:42Z",
+  "osm_data_timestamp": "2026-12-19T21:56:50Z",
   "summary": {
     "active_count": 842,
     "legacy_count": 0,
@@ -25,7 +25,7 @@
         "field": "type",
         "label": "Type",
         "count": 834,
-        "percentage": 99
+        "percentage": 99.0
       },
       {
         "field": "position",
@@ -37,13 +37,13 @@
         "field": "water_source",
         "label": "Water Source",
         "count": 25,
-        "percentage": 3
+        "percentage": 3.0
       },
       {
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -55,7 +55,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
@@ -73,7 +73,7 @@
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {

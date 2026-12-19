@@ -6,8 +6,8 @@
     "slug": "london",
     "code": "TLI"
   },
-  "generated_at": "2026-12-19T21:24:34Z",
-  "osm_data_timestamp": "2026-12-19T21:23:02Z",
+  "generated_at": "2026-12-19T22:00:08Z",
+  "osm_data_timestamp": "2026-12-19T21:58:50Z",
   "summary": {
     "active_count": 684,
     "legacy_count": 0,
@@ -55,7 +55,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
@@ -67,13 +67,13 @@
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {
@@ -6152,7 +6152,7 @@
       "type": "node",
       "id": 12378385303,
       "lat": 51.5494117,
-      "lon": 0.0000962,
+      "lon": 9.62e-05,
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",

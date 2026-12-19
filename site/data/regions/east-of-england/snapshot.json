@@ -6,8 +6,8 @@
     "slug": "east-of-england",
     "code": "TLH"
   },
-  "generated_at": "2026-12-19T21:24:16Z",
-  "osm_data_timestamp": "2026-12-19T21:23:02Z",
+  "generated_at": "2026-12-19T21:59:54Z",
+  "osm_data_timestamp": "2026-12-19T21:57:47Z",
   "summary": {
     "active_count": 721,
     "legacy_count": 0,
@@ -43,7 +43,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -55,7 +55,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
@@ -67,13 +67,13 @@
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {

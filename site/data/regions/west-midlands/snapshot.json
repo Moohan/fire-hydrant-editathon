@@ -6,8 +6,8 @@
     "slug": "west-midlands",
     "code": "TLG"
   },
-  "generated_at": "2026-12-19T21:24:01Z",
-  "osm_data_timestamp": "2026-12-19T21:21:57Z",
+  "generated_at": "2026-12-19T21:59:13Z",
+  "osm_data_timestamp": "2026-12-19T21:56:50Z",
   "summary": {
     "active_count": 2792,
     "legacy_count": 0,
@@ -44,7 +44,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 1,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -56,25 +56,25 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {

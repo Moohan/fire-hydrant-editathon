@@ -6,8 +6,8 @@
     "slug": "yorkshire-and-the-humber",
     "code": "TLE"
   },
-  "generated_at": "2026-12-19T21:23:40Z",
-  "osm_data_timestamp": "2026-12-19T21:21:57Z",
+  "generated_at": "2026-12-19T21:58:14Z",
+  "osm_data_timestamp": "2026-12-19T21:56:50Z",
   "summary": {
     "active_count": 39,
     "legacy_count": 0,
@@ -42,7 +42,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -54,25 +54,25 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {
