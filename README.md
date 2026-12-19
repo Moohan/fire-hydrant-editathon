@@ -26,7 +26,7 @@ The scheduler chooses the region with the oldest recorded attempt, not simply th
 
 Public Overpass instances are queried sequentially with fallback between providers. No parallel requests are made. A successful response must include an OSM data timestamp before it can be stored.
 
-Run a specific region manually from **Actions → Refresh regional data and deploy dashboard**, choosing a region input. Leave it blank to let the scheduler choose the least recently attempted region.
+Run one region manually from **Actions → Refresh regional data and deploy dashboard**, choosing a region input. Leave it blank to let the scheduler choose the least recently attempted region. To refresh the full set, run the same workflow with **all_regions** checked; the 12 regions are queried sequentially.
 
 ## Hosting and refresh
 
