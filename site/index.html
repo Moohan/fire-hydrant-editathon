@@ -111,11 +111,12 @@
               <th scope="col">Active</th>
               <th scope="col">Type</th>
               <th scope="col">Position</th>
+              <th scope="col">Since baseline</th>
               <th scope="col">Review prompts</th>
               <th scope="col">Last successful refresh</th>
               <th scope="col">Refresh status</th>
             </tr></thead>
-            <tbody id="region-rows"><tr><td colspan="7">Loading regions…</td></tr></tbody>
+            <tbody id="region-rows"><tr><td colspan="8">Loading regions…</td></tr></tbody>
           </table>
         </div>
       </article>
@@ -213,6 +214,11 @@
           </table>
         </div>
         <p class="method-note">A missing value is only an opportunity when it can be established from observation or a reliable source. Do not guess. The review list does not change OSM data.</p>
+        <details class="method-details">
+          <summary>How review prompts are defined</summary>
+          <p>Type values are compared with the commonly documented values <code>underground</code>, <code>pillar</code>, <code>wall</code> and <code>pipe</code>. Position values are compared with <code>green</code>, <code>sidewalk</code>, <code>lane</code> and <code>parking_lot</code>. See the <a href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">OpenStreetMap tagging guidance</a>.</p>
+          <p>Uncertain diameter values are flagged only when they contain obvious comment markers such as “prob”, “unknown”, “nn”, “fixme”, a question mark or a semicolon. Co-located objects have exactly matching coordinates. Neither check proves an error.</p>
+        </details>
       </article>
     </section>
 
