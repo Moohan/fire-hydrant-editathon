@@ -350,6 +350,25 @@ test("a missing snapshot marked ready in the overview is reported as a data erro
   assert.match(dashboard.document.getElementById("stat-one").textContent, /—/);
 });
 
+test("a ready snapshot with missing history is reported as a data error", async () => {
+  const dashboard = await bootDashboard({
+    overview: overviewFor(),
+    snapshot: {
+      scope: "region",
+      generated_at: "2026-12-20T12:00:00Z",
+      osm_data_timestamp: "2026-12-20T11:59:00Z",
+      summary: summary(1),
+      elements: [element(1, "active", { emergency: "fire_hydrant", "fire_hydrant:type": "underground" })],
+      signs: [],
+    },
+    failures: { "data/regions/scotland/history.json": 404 },
+  });
+  await dashboard.selectScotland();
+
+  assert.match(dashboard.document.getElementById("region-refresh").textContent, /Could not load the expected snapshot or history/);
+  assert.match(dashboard.document.getElementById("rows").innerHTML, /Data could not be loaded/);
+});
+
 test("regions with no active hydrants show not applicable rather than zero-percent completeness", async () => {
   const overview = overviewFor({
     summary: { ...summary(0), quality: {} },
