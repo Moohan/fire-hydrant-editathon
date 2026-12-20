@@ -55,7 +55,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "ref",
@@ -67,21 +67,25 @@
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       }
     ],
     "quality": {
+      "missing_coordinates_count": 0,
       "missing_type_count": 17,
       "missing_position_count": 231,
+      "missing_diameter_count": 416,
+      "diameter_unreadable_count": 0,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 0,
       "ambiguous_diameter_count": 0,
+      "possible_inch_value_count": 1,
       "co_located_group_count": 0,
       "co_located_object_count": 0
     }
@@ -6152,7 +6156,7 @@
       "type": "node",
       "id": 12378385303,
       "lat": 51.5494117,
-      "lon": 9.62e-05,
+      "lon": 0.0000962,
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",

@@ -38,7 +38,7 @@
         "field": "water_source",
         "label": "Water Source",
         "count": 482,
-        "percentage": 24.0
+        "percentage": 24
       },
       {
         "field": "pressure",
@@ -56,7 +56,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       },
       {
         "field": "ref",
@@ -74,15 +74,19 @@
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0.0
+        "percentage": 0
       }
     ],
     "quality": {
+      "missing_coordinates_count": 0,
       "missing_type_count": 151,
       "missing_position_count": 633,
+      "missing_diameter_count": 969,
+      "diameter_unreadable_count": 0,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 16,
-      "ambiguous_diameter_count": 6,
+      "ambiguous_diameter_count": 7,
+      "possible_inch_value_count": 32,
       "co_located_group_count": 0,
       "co_located_object_count": 0
     }
@@ -22695,7 +22699,7 @@
       "type": "node",
       "id": 13474031584,
       "lat": 50.7971897,
-      "lon": -6.37e-05,
+      "lon": -0.0000637,
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",

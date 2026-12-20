@@ -5,20 +5,29 @@ const byId=id=>document.getElementById(id);
 const STANDARD_TYPES=new Set(["underground","pillar","wall","pipe"]);
 const STANDARD_POSITIONS=new Set(["green","sidewalk","lane","parking_lot"]);
 const UNCERTAIN_DIAMETER_MARKERS=["prob","unknown","nn","fixme","?",";"];
+const POSITION_LABELS={sidewalk:"Pavement",lane:"Roadside",green:"Verge / green space",parking_lot:"Parking area"};
 const ISSUE_LABELS={
-  missing_type:"Missing type",
-  missing_position:"Missing position",
-  nonstandard_type:"Unusual type value",
-  nonstandard_position:"Unusual position value",
-  ambiguous_diameter:"Uncertain diameter value",
+  missing_coordinates:"Missing GPS position",
+  missing_position:"Missing physical position",
+  missing_diameter:"Missing main diameter",
+  diameter_unreadable:"No diameter marked on plate",
+  nonstandard_type:"Unusual hydrant type",
+  nonstandard_position:"Unusual physical position",
+  ambiguous_diameter:"Unclear diameter units or value",
+  possible_inch_value:"Check possible old-inch value",
+  missing_type:"Missing hydrant type",
   co_located:"Same coordinates as another object"
 };
 const ISSUE_NOTES={
-  missing_type:"No hydrant type is recorded. Add one only when it can be established.",
-  missing_position:"No position is recorded. Check the visible location before adding a value.",
+  missing_coordinates:"The object has no usable GPS coordinates. Locate the actual cover before moving or adding the point.",
+  missing_position:"The hydrant's pavement, roadside, verge or parking position is not recorded.",
+  missing_diameter:"No main diameter is recorded. Check a legible hydrant marker or reliable source.",
+  diameter_unreadable:"No signed diameter is recorded. The sign may be missing, damaged or unreadable; do not infer a diameter.",
   nonstandard_type:"The value is outside the commonly documented type values; it may still have local meaning.",
-  nonstandard_position:"The value is outside the documented position values. Check for a typo or descriptive note.",
-  ambiguous_diameter:"The diameter contains a comment-like or uncertain value. Verify the source before changing it.",
+  nonstandard_position:"The value is outside the documented physical-position values. Check for a typo or descriptive note.",
+  ambiguous_diameter:"The diameter value or its units are unclear. Verify the original sign before using it.",
+  possible_inch_value:"This bare number is interpreted as millimetres by OSM, but a small value may have come from an older inch-marked sign. Check the original plate before editing.",
+  missing_type:"No hydrant type is recorded. Add one only when it can be established.",
   co_located:"Another mapped hydrant has exactly the same coordinates. Check whether both objects represent separate features."
 };
 let overview=null;
@@ -47,18 +56,62 @@ function fieldCount(summary,field){
 function fieldPercentage(summary,field){
   return (summary.coverage||[]).find(item=>item.field===field)?.percentage||0;
 }
+function parseDiameter(value){
+  const raw=String(value??"").trim();
+  if(!raw||UNCERTAIN_DIAMETER_MARKERS.some(marker=>raw.toLowerCase().includes(marker)))return null;
+  const match=raw.match(/^(\d+(?:[.,]\d+)?)\s*(mm|millimetres?|millimeters?|in|inch(?:es)?|"|″|'')?$/i);
+  if(!match)return null;
+  const amount=Number(match[1].replace(",","."));
+  const unit=(match[2]||"mm").toLowerCase();
+  const inches=["in","inch","inches",'"',"″","''"].includes(unit);
+  return {raw,amount,unit:inches?"in":"mm",hasUnit:Boolean(match[2]),mm:inches?amount*25.4:amount};
+}
+function possibleInchValue(value){
+  const raw=String(value??"").trim();
+  const normalised=raw.replace(",",".");
+  if(!/^\d+(?:\.\d+)?$/.test(normalised))return false;
+  const amount=Number(normalised);
+  return amount>=1&&amount<=12;
+}
+function diameterDisplay(tags){
+  const raw=tags["fire_hydrant:diameter"];
+  if(!raw)return tags["fire_hydrant:diameter:signed"]==="no"?"No diameter recorded on marker":"Not recorded";
+  const parsed=parseDiameter(raw);
+  if(!parsed)return "Check value: "+raw;
+  if(parsed.unit==="in")return raw+" (≈"+Number(parsed.mm.toFixed(1))+" mm)";
+  const mm=parsed.mm;
+  const cm=mm/10;
+  const display=String(mm).replace(/\.0$/,"")+" mm ("+Number(cm.toFixed(1))+" cm)";
+  return !parsed.hasUnit&&possibleInchValue(raw)?display+" · check possible old-inch value":display;
+}
+function positionDisplay(value){
+  if(!value)return "Not recorded";
+  return Object.prototype.hasOwnProperty.call(POSITION_LABELS,value)?POSITION_LABELS[value]:value+" (check tag)";
+}
+function hasCoordinates(element){
+  return typeof element.lat==="number"&&Number.isFinite(element.lat)&&element.lat>=-90&&element.lat<=90&&
+    typeof element.lon==="number"&&Number.isFinite(element.lon)&&element.lon>=-180&&element.lon<=180;
+}
+function coordinateDisplay(element){
+  return hasCoordinates(element)?element.lat.toFixed(6)+", "+element.lon.toFixed(6):"Not recorded";
+}
 function qualityFlags(element){
   if(element.status!=="active")return [];
   const tags=element.tags||{};
   const type=tags["fire_hydrant:type"]||tags.fire_hydrant||"";
   const position=tags["fire_hydrant:position"]||"";
-  const diameter=String(tags["fire_hydrant:diameter"]||"").trim().toLowerCase();
+  const diameter=String(tags["fire_hydrant:diameter"]||"").trim();
+  const signed=tags["fire_hydrant:diameter:signed"];
   const flags=[];
+  if(!hasCoordinates(element))flags.push("missing_coordinates");
   if(!type)flags.push("missing_type");
   else if(!STANDARD_TYPES.has(type))flags.push("nonstandard_type");
   if(!position)flags.push("missing_position");
   else if(!STANDARD_POSITIONS.has(position))flags.push("nonstandard_position");
-  if(diameter&&UNCERTAIN_DIAMETER_MARKERS.some(marker=>diameter.includes(marker)))flags.push("ambiguous_diameter");
+  if(signed==="no")flags.push("diameter_unreadable");
+  else if(!diameter)flags.push("missing_diameter");
+  else if(!parseDiameter(diameter))flags.push("ambiguous_diameter");
+  else if(possibleInchValue(diameter)&&!/[a-zA-Z"″']/.test(diameter))flags.push("possible_inch_value");
   if(coLocatedKeys.has(objectKey(element)))flags.push("co_located");
   return flags;
 }
@@ -75,7 +128,7 @@ function prepareCoLocated(elements){
 }
 function qualitySummary(elements){
   prepareCoLocated(elements);
-  const totals={missing_type_count:0,missing_position_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,co_located_group_count:0,co_located_object_count:coLocatedKeys.size};
+  const totals={missing_coordinates_count:0,missing_type_count:0,missing_position_count:0,missing_diameter_count:0,diameter_unreadable_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,co_located_group_count:0,possible_inch_value_count:0,co_located_object_count:coLocatedKeys.size};
   const groups=new Set();
   elements.forEach(element=>{
     qualityFlags(element).forEach(flag=>{
@@ -94,7 +147,7 @@ function flaggedObjectCount(elements){
   return elements.filter(element=>qualityFlags(element).length>0).length;
 }
 function aggregateQuality(regions){
-  const totals={missing_type_count:0,missing_position_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,co_located_group_count:0,co_located_object_count:0};
+  const totals={missing_coordinates_count:0,missing_type_count:0,missing_position_count:0,missing_diameter_count:0,diameter_unreadable_count:0,nonstandard_type_count:0,nonstandard_position_count:0,ambiguous_diameter_count:0,possible_inch_value_count:0,co_located_group_count:0,co_located_object_count:0};
   regions.forEach(region=>{
     const quality=region.summary?.quality||{};
     Object.keys(totals).forEach(key=>totals[key]+=Number(quality[key]||0));
@@ -108,28 +161,33 @@ function setStat(index,label,value,note){
 }
 function setOverviewStats(){
   const summary=overview.summary;
-  setStat("one","Mapped active hydrants",fmt(summary.active_count),"Objects tagged emergency=fire_hydrant");
-  setStat("two","Regions with data",overview.ready_region_count+" / "+overview.region_count,"Successful regional snapshots");
-  setStat("three","Type recorded",pct(fieldPercentage(summary,"type")),"Of mapped active hydrants");
-  setStat("four","Position recorded",pct(fieldPercentage(summary,"position")),"Of mapped active hydrants");
+  const quality=overview.summary_quality||{};
+  const active=Number(summary.active_count||0);
+  const coordinates=active-Number(quality.missing_coordinates_count||0);
+  setStat("one","Mapped active hydrants",fmt(active),"Objects tagged emergency=fire_hydrant");
+  setStat("two","GPS coordinates present",pct(active?coordinates/active*100:0),fmt(coordinates)+" of "+fmt(active)+" mapped hydrants");
+  setStat("three","Physical position recorded",pct(fieldPercentage(summary,"position")),"Pavement, roadside, verge or parking area");
+  setStat("four","Main diameter recorded",pct(fieldPercentage(summary,"diameter")),"Water-main nominal diameter");
 }
 function setRegionStats(snapshot,quality){
   const summary=snapshot.summary||{};
   const active=Number(summary.active_count||0);
-  const typePct=active?fieldCount(summary,"type")/active*100:0;
-  const positionPct=active?fieldCount(summary,"position")/active*100:0;
+  const coordinates=active-Number(quality.missing_coordinates_count||0);
+  const positionCount=fieldCount(summary,"position");
+  const diameterCount=fieldCount(summary,"diameter");
   setStat("one","Mapped active hydrants",snapshot.generated_at?fmt(active):"—",snapshot.generated_at?"Current regional snapshot":"No successful collection yet");
-  setStat("two","Type recorded",snapshot.generated_at?pct(typePct):"—","Of mapped active hydrants");
-  setStat("three","Position recorded",snapshot.generated_at?pct(positionPct):"—","Of mapped active hydrants");
-  setStat("four","Objects flagged for review",snapshot.generated_at?fmt(flaggedObjectCount(snapshot.elements||[])):"—","One or more review prompts");
+  setStat("two","GPS coordinates present",snapshot.generated_at?pct(active?coordinates/active*100:0):"—",fmt(coordinates)+" of "+fmt(active)+" hydrants");
+  setStat("three","Physical position recorded",snapshot.generated_at?pct(active?positionCount/active*100:0):"—","Pavement, roadside, verge or parking area");
+  setStat("four","Main diameter recorded",snapshot.generated_at?pct(active?diameterCount/active*100:0):"—","Nominal water-main diameter");
 }
 function renderOpportunityCards(quality,regions){
   const definitions=[
-    ["missing_type_count","Missing type","Objects without a type value","missing_type"],
-    ["missing_position_count","Missing position","Objects without a position value","missing_position"],
-    ["nonstandard_type_count","Unusual type","Values to check against tagging guidance","nonstandard_type"],
-    ["nonstandard_position_count","Unusual position","Values to check for typos or notes","nonstandard_position"],
-    ["ambiguous_diameter_count","Uncertain diameter","Comment-like values to verify","ambiguous_diameter"],
+    ["missing_coordinates_count","Missing GPS","Hydrant node has no valid coordinates","missing_coordinates"],
+    ["missing_position_count","Missing physical position","Pavement, roadside, verge or parking area not recorded","missing_position"],
+    ["missing_diameter_count","Missing main diameter","No readable main diameter recorded","missing_diameter"],
+    ["diameter_unreadable_count","No diameter shown","Marker is recorded with no signed diameter","diameter_unreadable"],
+    ["ambiguous_diameter_count","Unclear diameter","Check units or non-numeric value before using","ambiguous_diameter"],
+    ["possible_inch_value_count","Possible old-inch value","Small bare values default to mm; check original plate","possible_inch_value"],
     ["co_located_group_count","Co-located groups","Locations with multiple mapped objects","co_located"]
   ];
   byId("opportunity-cards").innerHTML=definitions.map(([key,label,note,issue])=>{
@@ -143,10 +201,12 @@ function renderOpportunityCards(quality,regions){
 function renderRegionRows(){
   const sort=byId("region-sort").value;
   const rows=[...overview.regions];
+  const missing=(region,key)=>Number(region.summary?.quality?.[key]||0);
   rows.sort((a,b)=>{
     if(sort==="name")return a.name.localeCompare(b.name);
-    if(sort==="type")return (b.summary.active_count-fieldCount(b.summary,"type"))-(a.summary.active_count-fieldCount(a.summary,"type"));
-    if(sort==="position")return (b.summary.active_count-fieldCount(b.summary,"position"))-(a.summary.active_count-fieldCount(a.summary,"position"));
+    if(sort==="coordinates")return missing(b,"missing_coordinates_count")-missing(a,"missing_coordinates_count");
+    if(sort==="position")return missing(b,"missing_position_count")-missing(a,"missing_position_count");
+    if(sort==="diameter")return missing(b,"missing_diameter_count")-missing(a,"missing_diameter_count");
     if(sort==="quality")return totalReviewPrompts(b)-totalReviewPrompts(a);
     return (b.summary?.active_count||0)-(a.summary?.active_count||0);
   });
@@ -159,16 +219,18 @@ function renderRegionRows(){
     const statusClass=region.refresh_status==="failed"?"failed":stale?"stale":region.status==="ready"?"":"waiting";
     const refreshed=region.generated_at?formatDate(region.generated_at):"—";
     const detail=region.refresh_status==="failed"&&region.last_error?" title='"+escapeHtml(region.last_error)+"'":"";
+    const active=Number(summary.active_count||0);
+    const gpsPct=active?(active-Number(q.missing_coordinates_count||0))/active*100:0;
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
-      "<td>"+fmt(summary.active_count)+"</td><td>"+pct(fieldPercentage(summary,"type"))+"</td><td>"+pct(fieldPercentage(summary,"position"))+"</td>"+
-      "<td>"+formatBaselineChange(region.change_since_baseline,region.history_points)+"</td>"+
-      "<td>"+fmt(totalReviewPrompts(region))+"</td><td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
+      "<td>"+fmt(active)+"</td><td>"+pct(gpsPct)+"</td><td>"+pct(fieldPercentage(summary,"position"))+"</td>"+
+      "<td>"+pct(fieldPercentage(summary,"diameter"))+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
+      "<td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
   }).join("");
   byId("region-rows").querySelectorAll("button[data-region]").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
 }
 function totalReviewPrompts(region){
   const q=region.summary?.quality||{};
-  return ["missing_type_count","missing_position_count","nonstandard_type_count","nonstandard_position_count","ambiguous_diameter_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
+  return ["missing_coordinates_count","missing_type_count","nonstandard_type_count","missing_position_count","missing_diameter_count","diameter_unreadable_count","ambiguous_diameter_count","possible_inch_value_count","nonstandard_position_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
 }
 function formatBaselineChange(value,historyPoints){
   if(historyPoints<2||value===null||value===undefined)return "Baseline";
@@ -195,7 +257,7 @@ function renderOverview(){
   });
 }
 function openOpportunity(issue,regions){
-  const fieldMap={missing_type:"missing_type_count",missing_position:"missing_position_count",nonstandard_type:"nonstandard_type_count",nonstandard_position:"nonstandard_position_count",ambiguous_diameter:"ambiguous_diameter_count",co_located:"co_located_group_count"};
+  const fieldMap={missing_coordinates:"missing_coordinates_count",missing_position:"missing_position_count",missing_diameter:"missing_diameter_count",diameter_unreadable:"diameter_unreadable_count",ambiguous_diameter:"ambiguous_diameter_count",possible_inch_value:"possible_inch_value_count",co_located:"co_located_group_count"};
   const key=fieldMap[issue];
   const ranked=[...regions].sort((a,b)=>Number(b.summary?.quality?.[key]||0)-Number(a.summary?.quality?.[key]||0));
   const target=ranked.find(region=>Number(region.summary?.quality?.[key]||0)>0);
@@ -221,10 +283,12 @@ async function selectRegion(slug){
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
     setRegionStats(snapshot,quality);
-    byId("legacy-count").textContent=fmt(snapshot.summary?.legacy_count);
-    byId("disused-count").textContent=fmt(snapshot.summary?.disused_count);
-    byId("flagged-count").textContent=fmt(flaggedObjectCount(currentElements));
-    byId("duplicate-count").textContent=fmt(quality.co_located_group_count);
+    const active=Number(snapshot.summary?.active_count||0);
+    const gpsPresent=active-Number(quality.missing_coordinates_count||0);
+    byId("region-gps").textContent=active?pct(gpsPresent/active*100):"—";
+    byId("region-position").textContent=active?pct(fieldCount(snapshot.summary||{},"position")/active*100):"—";
+    byId("region-diameter").textContent=active?pct(fieldCount(snapshot.summary||{},"diameter")/active*100):"—";
+    byId("region-sign").textContent=fmt(quality.diameter_unreadable_count||0);
     const lastSuccess=snapshot.generated_at?"Last successful snapshot "+formatDate(snapshot.generated_at):"No successful snapshot yet.";
     const lastAttempt=region.last_attempted_at?" Last attempt "+formatDate(region.last_attempted_at)+".":"";
     const failed=region.refresh_status==="failed"?" The latest attempt failed; this view retains the previous successful snapshot. "+(region.last_error||""):"";
@@ -245,11 +309,12 @@ async function selectRegion(slug){
 }
 function renderLocalOpportunities(quality){
   const definitions=[
-    ["missing_type_count","Missing type"],
-    ["missing_position_count","Missing position"],
-    ["nonstandard_type_count","Unusual type"],
-    ["nonstandard_position_count","Unusual position"],
-    ["ambiguous_diameter_count","Uncertain diameter"],
+    ["missing_coordinates_count","Missing GPS"],
+    ["missing_position_count","Missing physical position"],
+    ["missing_diameter_count","Missing main diameter"],
+    ["diameter_unreadable_count","No diameter shown"],
+    ["ambiguous_diameter_count","Unclear diameter"],
+    ["possible_inch_value_count","Possible old-inch value"],
     ["co_located_group_count","Co-located groups"]
   ];
   byId("region-opportunities").innerHTML=definitions.filter(([key])=>quality[key]>0).map(([key,label])=>'<span class="local-opportunity">'+fmt(quality[key])+" "+label+"</span>").join("")||'<span class="local-opportunity">No review prompts from these checks</span>';
@@ -280,12 +345,14 @@ function drawMap(elements){
   const renderer=L.canvas({padding:.5});
   const points=[];
   elements.forEach(element=>{
-    if(element.lat===null||element.lon===null||element.lat===undefined||element.lon===undefined)return;
-    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,color:"#125c55",weight:1,fillColor:"#2e8c7f",fillOpacity:.75}).addTo(map);
+    if(!hasCoordinates(element))return;
     const tags=element.tags||{};
+    const flags=qualityFlags(element);
+    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,color:"#125c55",weight:1,fillColor:"#2e8c7f",fillOpacity:.82}).addTo(map);
     marker.bindPopup("<strong>"+escapeHtml(tags["fire_hydrant:type"]||"Fire hydrant")+"</strong><br>"+
-      "Position: "+escapeHtml(tags["fire_hydrant:position"]||"Not recorded")+"<br>"+
-      "Reference: "+escapeHtml(tags.ref||"Not recorded")+"<br>"+
+      "Ground position: "+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"<br>"+
+      "Main diameter: "+escapeHtml(diameterDisplay(tags))+"<br>"+
+      "GPS: "+escapeHtml(coordinateDisplay(element))+"<br>"+
       "<a target='_blank' rel='noopener' href='https://www.openstreetmap.org/"+encodeURIComponent(element.type)+"/"+encodeURIComponent(element.id)+"'>Open OSM object</a>");
     points.push([element.lat,element.lon]);
   });
@@ -326,9 +393,9 @@ function renderRows(){
     const flagHtml=flags.length?flags.map(flag=>'<span class="flag '+(flag==="co_located"?"co-located":"")+'" title="'+escapeHtml(ISSUE_NOTES[flag])+'">'+escapeHtml(ISSUE_LABELS[flag])+"</span>").join(" "):'<span class="muted">No review prompt</span>';
     const url="https://www.openstreetmap.org/"+encodeURIComponent(element.type)+"/"+encodeURIComponent(element.id);
     return "<tr><td><a class='object-link' target='_blank' rel='noopener' href='"+url+"'>"+escapeHtml(element.type+"/"+element.id)+" ↗</a></td>"+
-      "<td>"+escapeHtml(tags["fire_hydrant:type"]||tags.fire_hydrant||"—")+"</td>"+
-      "<td>"+escapeHtml(tags["fire_hydrant:position"]||"—")+"</td>"+
-      "<td>"+escapeHtml(tags["fire_hydrant:diameter"]||"—")+"</td>"+
+      "<td>"+escapeHtml(coordinateDisplay(element))+"</td>"+
+      "<td>"+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"</td>"+
+      "<td title='Recorded OSM value: "+escapeHtml(tags["fire_hydrant:diameter"]||"not recorded")+"'>"+escapeHtml(diameterDisplay(tags))+"</td>"+
       "<td><div class='flag-list'>"+flagHtml+"</div></td></tr>";
   }).join("");
 }
