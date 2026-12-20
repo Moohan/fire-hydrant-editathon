@@ -163,7 +163,6 @@ function setOverviewStats(){
   const summary=overview.summary;
   const quality=overview.summary_quality||{};
   const active=Number(summary.active_count||0);
-  const coordinates=active-Number(quality.missing_coordinates_count||0);
   setStat("one","Mapped active hydrants",fmt(active),"Objects tagged emergency=fire_hydrant");
   setStat("two","Hydrants not yet mapped","Unknown","No complete independent inventory to compare against");
   setStat("three","Physical position recorded",pct(fieldPercentage(summary,"position")),"Pavement, roadside, verge or parking area");
