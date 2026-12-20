@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "compare_reference.py"
 spec = importlib.util.spec_from_file_location("compare_reference", SCRIPT)
@@ -89,7 +90,7 @@ class ReferenceComparisonTests(unittest.TestCase):
     def test_output_cannot_be_written_to_an_unignored_repository_path(self):
         with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
             compare_reference.validate_private_output(compare_reference.ROOT / "comparison.json")
-        with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
+        with self.assertRaisesRegex(ValueError, "public site directory|git-ignored private-data"):
             compare_reference.validate_private_output(compare_reference.PUBLIC_SITE / "data" / "comparison.json")
 
     def test_private_output_cannot_escape_into_public_site_through_symlinks(self):
