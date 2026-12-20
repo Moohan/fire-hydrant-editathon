@@ -1,0 +1,132 @@
+{
+  "schema_version": 3,
+  "status": "ready",
+  "scope": "subregion",
+  "region": {
+    "name": "North Ayrshire",
+    "slug": "north-ayrshire",
+    "code": "S12000021",
+    "parent_region_slug": "scotland",
+    "admin_type": "council_area",
+    "osm_relation_id": 1910014
+  },
+  "generated_at": "2026-12-20T10:03:46Z",
+  "osm_data_timestamp": "2026-12-20T10:02:21Z",
+  "summary": {
+    "active_count": 3,
+    "legacy_count": 0,
+    "disused_count": 0,
+    "breakdowns": {
+      "type": {
+        "underground": 3
+      }
+    },
+    "coverage": [
+      {
+        "field": "type",
+        "label": "Type",
+        "count": 3,
+        "percentage": 100.0
+      },
+      {
+        "field": "position",
+        "label": "Position",
+        "count": 2,
+        "percentage": 66.7
+      },
+      {
+        "field": "water_source",
+        "label": "Water Source",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "pressure",
+        "label": "Pressure",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "diameter",
+        "label": "Diameter",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "flow_capacity",
+        "label": "Flow Capacity",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "ref",
+        "label": "Ref",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "manufacturer",
+        "label": "Manufacturer",
+        "count": 0,
+        "percentage": 0.0
+      },
+      {
+        "field": "access",
+        "label": "Access",
+        "count": 0,
+        "percentage": 0.0
+      }
+    ],
+    "quality": {
+      "missing_coordinates_count": 0,
+      "missing_type_count": 0,
+      "missing_position_count": 1,
+      "missing_diameter_count": 3,
+      "diameter_unreadable_count": 0,
+      "nonstandard_type_count": 0,
+      "nonstandard_position_count": 0,
+      "ambiguous_diameter_count": 0,
+      "possible_inch_value_count": 0,
+      "co_located_group_count": 0,
+      "co_located_object_count": 0
+    }
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 3017491622,
+      "lat": 55.722755,
+      "lon": -4.8788741,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3017492204,
+      "lat": 55.7229619,
+      "lon": -4.8789761,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "green",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3017492483,
+      "lat": 55.725358,
+      "lon": -4.8801409,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "green",
+        "fire_hydrant:type": "underground"
+      }
+    }
+  ],
+  "signs": []
+}

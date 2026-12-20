@@ -1,8 +1,108 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-19T22:23:03Z",
+  "generated_at": "2026-12-20T10:03:46Z",
   "region_count": 12,
   "ready_region_count": 12,
+  "subregion_count": 1,
+  "ready_subregion_count": 1,
+  "subregions": [
+    {
+      "slug": "north-ayrshire",
+      "name": "North Ayrshire",
+      "code": "S12000021",
+      "region_slug": "scotland",
+      "admin_type": "council_area",
+      "admin_level": 6,
+      "osm_relation_id": 1910014,
+      "status": "ready",
+      "generated_at": "2026-12-20T10:03:46Z",
+      "last_attempted_at": "2026-12-20T10:03:45Z",
+      "refresh_status": "success",
+      "last_error": null,
+      "baseline_date": "2026-12-20",
+      "baseline_active_count": 3,
+      "history_points": 1,
+      "summary": {
+        "active_count": 3,
+        "legacy_count": 0,
+        "disused_count": 0,
+        "breakdowns": {
+          "type": {
+            "underground": 3
+          }
+        },
+        "coverage": [
+          {
+            "field": "type",
+            "label": "Type",
+            "count": 3,
+            "percentage": 100.0
+          },
+          {
+            "field": "position",
+            "label": "Position",
+            "count": 2,
+            "percentage": 66.7
+          },
+          {
+            "field": "water_source",
+            "label": "Water Source",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "pressure",
+            "label": "Pressure",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "diameter",
+            "label": "Diameter",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "flow_capacity",
+            "label": "Flow Capacity",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "ref",
+            "label": "Ref",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "manufacturer",
+            "label": "Manufacturer",
+            "count": 0,
+            "percentage": 0.0
+          },
+          {
+            "field": "access",
+            "label": "Access",
+            "count": 0,
+            "percentage": 0.0
+          }
+        ],
+        "quality": {
+          "missing_coordinates_count": 0,
+          "missing_type_count": 0,
+          "missing_position_count": 1,
+          "missing_diameter_count": 3,
+          "diameter_unreadable_count": 0,
+          "nonstandard_type_count": 0,
+          "nonstandard_position_count": 0,
+          "ambiguous_diameter_count": 0,
+          "possible_inch_value_count": 0,
+          "co_located_group_count": 0,
+          "co_located_object_count": 0
+        }
+      }
+    }
+  ],
   "summary": {
     "active_count": 16858,
     "legacy_count": 0,
@@ -54,7 +154,7 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
@@ -72,7 +172,7 @@
         "field": "access",
         "label": "Access",
         "count": 1,
-        "percentage": 0
+        "percentage": 0.0
       }
     ]
   },
@@ -1247,28 +1347,6 @@
       "legacy_count": 0,
       "disused_count": 0,
       "regions_included": 12
-    }
-  ],
-  "subregion_count": 1,
-  "ready_subregion_count": 0,
-  "subregions": [
-    {
-      "slug": "north-ayrshire",
-      "name": "North Ayrshire",
-      "code": "S12000021",
-      "region_slug": "scotland",
-      "admin_type": "council_area",
-      "admin_level": 6,
-      "osm_relation_id": 1910014,
-      "status": "awaiting_first_refresh",
-      "generated_at": null,
-      "last_attempted_at": null,
-      "refresh_status": "never_attempted",
-      "last_error": null,
-      "baseline_date": null,
-      "baseline_active_count": null,
-      "history_points": 0,
-      "summary": {}
     }
   ]
 }

@@ -12,7 +12,8 @@
     "south-east": "2026-12-19T22:00:10Z",
     "south-west": "2026-12-19T22:00:37Z",
     "wales": "2026-12-19T22:01:02Z",
-    "northern-ireland": "2026-12-19T22:01:24Z"
+    "northern-ireland": "2026-12-19T22:01:24Z",
+    "subregion:north-ayrshire": "2026-12-20T10:03:45Z"
   },
   "status": {
     "scotland": "success",
@@ -26,7 +27,8 @@
     "south-east": "success",
     "south-west": "success",
     "wales": "success",
-    "northern-ireland": "success"
+    "northern-ireland": "success",
+    "subregion:north-ayrshire": "success"
   },
   "last_error": {}
 }
