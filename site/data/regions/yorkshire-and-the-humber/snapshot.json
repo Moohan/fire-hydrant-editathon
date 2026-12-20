@@ -1,13 +1,17 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "ready",
+  "scope": "region",
   "region": {
     "name": "Yorkshire and the Humber",
     "slug": "yorkshire-and-the-humber",
-    "code": "TLE"
+    "code": "TLE",
+    "parent_region_slug": null,
+    "admin_type": null,
+    "osm_relation_id": null
   },
-  "generated_at": "2026-12-19T21:58:14Z",
-  "osm_data_timestamp": "2026-12-19T21:56:50Z",
+  "generated_at": "2026-12-20T17:41:10Z",
+  "osm_data_timestamp": "2026-12-20T17:39:20Z",
   "summary": {
     "active_count": 39,
     "legacy_count": 0,
@@ -42,7 +46,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -54,33 +58,33 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {
       "missing_coordinates_count": 0,
       "missing_type_count": 4,
       "missing_position_count": 12,
-      "missing_diameter_count": 28,
-      "diameter_unreadable_count": 0,
+      "missing_diameter_count": 22,
+      "diameter_unreadable_count": 6,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 0,
       "ambiguous_diameter_count": 0,
@@ -98,6 +102,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -244,6 +249,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -346,6 +352,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -390,6 +397,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -412,6 +420,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -495,6 +504,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -557,5 +567,6 @@
         "fire_hydrant:type": "underground"
       }
     }
-  ]
+  ],
+  "signs": []
 }

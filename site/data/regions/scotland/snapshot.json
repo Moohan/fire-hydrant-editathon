@@ -1,13 +1,17 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "ready",
+  "scope": "region",
   "region": {
     "name": "Scotland",
     "slug": "scotland",
-    "code": "TLM"
+    "code": "TLM",
+    "parent_region_slug": null,
+    "admin_type": null,
+    "osm_relation_id": null
   },
-  "generated_at": "2026-12-19T22:01:22Z",
-  "osm_data_timestamp": "2026-12-19T21:59:50Z",
+  "generated_at": "2026-12-20T17:46:20Z",
+  "osm_data_timestamp": "2026-12-20T17:43:17Z",
   "summary": {
     "active_count": 797,
     "legacy_count": 0,
@@ -38,7 +42,7 @@
         "field": "water_source",
         "label": "Water Source",
         "count": 64,
-        "percentage": 8
+        "percentage": 8.0
       },
       {
         "field": "pressure",
@@ -56,33 +60,33 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {
       "missing_coordinates_count": 0,
       "missing_type_count": 3,
       "missing_position_count": 90,
-      "missing_diameter_count": 445,
-      "diameter_unreadable_count": 0,
+      "missing_diameter_count": 355,
+      "diameter_unreadable_count": 90,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 29,
       "ambiguous_diameter_count": 0,
@@ -350,6 +354,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -413,6 +418,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -426,6 +432,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -453,6 +460,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -466,6 +474,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -479,6 +488,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -504,6 +514,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -555,6 +566,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -595,6 +607,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -620,6 +633,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -671,6 +685,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -710,6 +725,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1551,6 +1567,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1564,6 +1581,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1589,6 +1607,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1704,6 +1723,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1717,6 +1737,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1730,6 +1751,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -1896,6 +1918,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:pressure": "yes",
         "fire_hydrant:type": "underground"
@@ -2000,6 +2023,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -2075,6 +2099,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -2101,6 +2126,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -2178,6 +2204,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -2203,6 +2230,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2228,6 +2256,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2292,6 +2321,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -2330,6 +2360,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -2430,6 +2461,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2467,6 +2499,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -2531,6 +2564,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2709,6 +2743,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2721,6 +2756,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2745,6 +2781,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -2966,6 +3003,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "pavement",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -2993,6 +3031,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "pavement",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3104,6 +3143,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "road",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3159,6 +3199,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "pavement",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3172,6 +3213,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "pavement",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3185,6 +3227,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "pavement",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3198,6 +3241,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "road",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3294,6 +3338,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "pavement",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -3425,6 +3470,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3437,6 +3483,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3449,6 +3496,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3461,6 +3509,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3473,6 +3522,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3485,6 +3535,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3497,6 +3548,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3509,6 +3561,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3521,6 +3574,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3533,6 +3587,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3545,6 +3600,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3557,6 +3613,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3595,6 +3652,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3607,6 +3665,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3619,6 +3678,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3631,6 +3691,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3643,6 +3704,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3655,6 +3717,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3680,6 +3743,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -3705,6 +3769,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "green",
         "fire_hydrant:type": "underground"
       }
@@ -3742,6 +3807,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3754,6 +3820,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3817,6 +3884,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3842,6 +3910,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -3906,6 +3975,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -4033,6 +4103,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -4227,6 +4298,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -4329,6 +4401,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -4353,6 +4426,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -4391,6 +4465,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -4637,6 +4712,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -4674,6 +4750,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -5025,6 +5102,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -5063,6 +5141,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -5496,6 +5575,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -5746,6 +5826,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -5832,6 +5913,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -5844,6 +5926,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -6924,6 +7007,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -7048,6 +7132,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -7073,6 +7158,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -7817,6 +7903,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -8688,6 +8775,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -8700,6 +8788,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
@@ -9493,6 +9582,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
@@ -9720,6 +9810,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -9733,6 +9824,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground",
         "water_source": "main"
@@ -9746,6 +9838,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
@@ -10119,9 +10212,11 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:diameter:signed": "no",
         "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
     }
-  ]
+  ],
+  "signs": []
 }

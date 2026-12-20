@@ -1,13 +1,17 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "ready",
+  "scope": "region",
   "region": {
     "name": "Northern Ireland",
     "slug": "northern-ireland",
-    "code": "TLN"
+    "code": "TLN",
+    "parent_region_slug": null,
+    "admin_type": null,
+    "osm_relation_id": null
   },
-  "generated_at": "2026-12-19T22:01:26Z",
-  "osm_data_timestamp": "2026-12-19T21:59:50Z",
+  "generated_at": "2026-12-20T17:46:39Z",
+  "osm_data_timestamp": "2026-12-20T17:43:17Z",
   "summary": {
     "active_count": 47,
     "legacy_count": 0,
@@ -42,7 +46,7 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
@@ -54,25 +58,25 @@
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
         "label": "Access",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       }
     ],
     "quality": {
@@ -660,5 +664,6 @@
         "water_source": "main"
       }
     }
-  ]
+  ],
+  "signs": []
 }

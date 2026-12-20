@@ -11,6 +11,15 @@
       "added_to_active_set": null,
       "removed_from_active_set": null,
       "is_baseline": true
+    },
+    {
+      "date": "2026-12-20",
+      "active_count": 8109,
+      "legacy_count": 0,
+      "disused_count": 0,
+      "added_to_active_set": 0,
+      "removed_from_active_set": 0,
+      "is_baseline": false
     }
   ]
 }
