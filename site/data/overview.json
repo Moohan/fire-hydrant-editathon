@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-20T17:46:39Z",
+  "generated_at": "2026-12-20T20:07:02Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -8139,8 +8139,8 @@
       "name": "North East",
       "code": "TLC",
       "status": "ready",
-      "generated_at": "2026-12-20T17:40:39Z",
-      "last_attempted_at": "2026-12-20T17:40:37Z",
+      "generated_at": "2026-12-20T20:07:02Z",
+      "last_attempted_at": "2026-12-20T20:06:51Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
