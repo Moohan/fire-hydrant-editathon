@@ -496,13 +496,21 @@ def collect(area, scope="region"):
         signs = [e for item in raw.get("elements", []) if (e := normalise_sign(item))]
         elements.sort(key=lambda e: (e["type"], e["id"]))
         signs.sort(key=lambda e: (e["type"], e["id"]))
-        minimum = int(CONFIG.get("minimum_expected_elements", 1))
-        if len(elements) < minimum:
-            raise RuntimeError(f"{scope.title()} result contained {len(elements)} hydrants; minimum expected is {minimum}. Previous snapshot retained.")
-        summary = summarise(elements)
         snapshot_path, history_path = scope_paths(area, scope)
         previous = read_json(snapshot_path, {})
         history = read_json(history_path, {"schema_version": 1, "records": []})
+        minimum = int(CONFIG.get("minimum_expected_elements", 1))
+        allow_empty_first_subregion = (
+            scope == "subregion"
+            and not elements
+            and not previous.get("generated_at")
+        )
+        if len(elements) < minimum and not allow_empty_first_subregion:
+            raise RuntimeError(
+                f"{scope.title()} result contained {len(elements)} hydrants; "
+                f"minimum expected is {minimum}. Previous snapshot retained."
+            )
+        summary = summarise(elements)
         previous_active_count = sum(e.get("status") == "active" for e in previous.get("elements", []))
         minimum_ratio = float(CONFIG.get("minimum_previous_count_ratio", 0.5))
         if previous.get("generated_at") and previous_active_count:
@@ -650,10 +658,10 @@ def main():
     if args.subregions_for_region:
         collect_subregions_for_region(args.subregions_for_region)
         return
-    if args.subregion:
+    if args.subregion is not None:
         area = next((r for r in CONFIG["subregions"] if r["slug"] == args.subregion), None)
         if area is None:
-            parser.error(f"Unknown local-authority area slug: {args.subregion}")
+            parser.error(f"Unknown local-authority area slug: {args.subregion!r}")
         print(f"Selected local-authority area: {area['name']} ({area['slug']})", flush=True)
         collect(area, scope="subregion")
         return
