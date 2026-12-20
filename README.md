@@ -67,6 +67,10 @@ The approved `fire_hydrant:diameter` tag describes the nominal diameter of the u
 
 On UK yellow H plates, the upper figure is the main diameter in millimetres and the lower figure is the distance to the hydrant in metres, often with a direction arrow. Older plates may use inches and feet. The separate `emergency=fire_hydrant_sign` scheme for mapping sign locations has undefined status in OSM, so the dashboard does not treat it as an established core convention.
 
+## Nearest-hydrant sorting
+
+In a regional register, select **Sort nearest to me** and allow the browser to use your current location. The register sorts its filtered hydrants by straight-line distance, with objects that have no usable coordinates at the end. The distance is calculated locally in the browser; the location is not sent to the project or saved. The feature requires a secure browser context (the GitHub Pages site uses HTTPS) and location permission.
+
 ## Local development
 
 ```bash
