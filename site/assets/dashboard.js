@@ -409,6 +409,7 @@ function renderSubregionRows(regionSlug){
 }
 async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
   const requestSequence=++latestScopeRequest;
+  currentPage=0;
   byId("uk-overview").hidden=true;
   byId("region-detail").hidden=false;
   byId("region-title").textContent=name;
@@ -487,8 +488,11 @@ async function selectSubregion(slug){
 }
 function renderLocalOpportunities(quality){
   const definitions=[
-    ["missing_coordinates_count","Missing GPS"],
+    ["missing_coordinates_count","Missing coordinates"],
+    ["missing_type_count","Missing hydrant type"],
+    ["nonstandard_type_count","Unusual hydrant type"],
     ["missing_position_count","Missing physical position"],
+    ["nonstandard_position_count","Unusual physical position"],
     ["missing_diameter_count","Missing main diameter"],
     ["diameter_unreadable_count","No diameter shown"],
     ["ambiguous_diameter_count","Unclear diameter"],
@@ -522,12 +526,22 @@ function drawMap(elements){
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);
   const renderer=L.canvas({padding:.5});
   const points=[];
+  const styles={
+    active:{color:"#125c55",fillColor:"#2e8c7f"},
+    legacy:{color:"#98540c",fillColor:"#e5a642"},
+    disused:{color:"#626b70",fillColor:"#aeb6ba"}
+  };
+  const labels={active:"Active",legacy:"Legacy",disused:"Disused"};
   elements.forEach(element=>{
     if(!hasCoordinates(element))return;
     const tags=element.tags||{};
-    const flags=qualityFlags(element);
-    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,color:"#125c55",weight:1,fillColor:"#2e8c7f",fillOpacity:.82}).addTo(map);
+    const status=labels[element.status]?element.status:"active";
+    const style=styles[status];
+    const marker=L.circleMarker([element.lat,element.lon],{
+      renderer,radius:4,color:style.color,weight:1,fillColor:style.fillColor,fillOpacity:.82
+    }).addTo(map);
     marker.bindPopup("<strong>"+escapeHtml(tags["fire_hydrant:type"]||"Fire hydrant")+"</strong><br>"+
+      "Status: "+escapeHtml(labels[status])+"<br>"+
       "Ground position: "+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"<br>"+
       "Main diameter: "+escapeHtml(diameterDisplay(tags))+"<br>"+
       "GPS: "+escapeHtml(coordinateDisplay(element))+"<br>"+
@@ -560,21 +574,38 @@ function renderRows(){
     return issueMatch&&(!query||JSON.stringify(element).toLowerCase().includes(query));
   });
   if(currentLocation){
-    matches.sort((a,b)=>distanceMetres(a)-distanceMetres(b));
+    matches.sort((a,b)=>{
+      const difference=distanceMetres(a)-distanceMetres(b);
+      return difference||objectKey(a).localeCompare(objectKey(b));
+    });
   }
-  const shown=matches.slice(0,250);
+  const pageCount=Math.max(1,Math.ceil(matches.length/PAGE_SIZE));
+  currentPage=Math.min(Math.max(currentPage,0),pageCount-1);
+  const start=currentPage*PAGE_SIZE;
+  const shown=matches.slice(start,start+PAGE_SIZE);
+  const first=matches.length?start+1:0;
+  const last=Math.min(start+PAGE_SIZE,matches.length);
   const orderNote=currentLocation?" Nearest hydrants first (straight-line distance).":"";
-  byId("queue-status").textContent="Showing "+fmt(shown.length)+" of "+fmt(matches.length)+" matching hydrants"+(matches.length>250?" (first 250 shown; refine the search to narrow the list).":".")+orderNote;
+  byId("queue-status").textContent="Showing "+fmt(first)+"–"+fmt(last)+" of "+fmt(matches.length)+" matching hydrants."+
+    (matches.length>PAGE_SIZE?" Use the page controls to continue.":"")+orderNote;
+  byId("rows-pagination").hidden=pageCount<=1;
+  byId("pagination-status").textContent="Page "+(currentPage+1)+" of "+pageCount+" · Showing "+fmt(first)+"–"+fmt(last);
+  byId("previous-page").disabled=currentPage===0;
+  byId("next-page").disabled=currentPage>=pageCount-1;
   if(!shown.length){
-    byId("rows").innerHTML='<tr><td colspan="6">No hydrants match this filter in the current snapshot.</td></tr>';
+    byId("rows").innerHTML='<tr><td colspan="7">No hydrants match this filter in the current snapshot.</td></tr>';
     return;
   }
+  const statusLabels={active:"Active",legacy:"Legacy",disused:"Disused"};
   byId("rows").innerHTML=shown.map(element=>{
     const tags=element.tags||{};
     const flags=qualityFlags(element);
     const flagHtml=flags.length?flags.map(flag=>'<span class="flag '+(flag==="co_located"?"co-located":"")+'" title="'+escapeHtml(ISSUE_NOTES[flag])+'">'+escapeHtml(ISSUE_LABELS[flag])+"</span>").join(" "):'<span class="muted">No review prompt</span>';
     const url="https://www.openstreetmap.org/"+encodeURIComponent(element.type)+"/"+encodeURIComponent(element.id);
+    const status=element.status||"active";
+    const statusLabel=statusLabels[status]||"Unknown";
     return "<tr><td><a class='object-link' target='_blank' rel='noopener' href='"+url+"'>"+escapeHtml(element.type+"/"+element.id)+" ↗</a></td>"+
+      "<td><span class='status "+escapeHtml(status)+"'>"+statusLabel+"</span></td>"+
       "<td>"+escapeHtml(coordinateDisplay(element))+"</td>"+
       "<td>"+escapeHtml(distanceDisplay(element))+"</td>"+
       "<td>"+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"</td>"+
@@ -596,8 +627,10 @@ async function start(){
     selector.addEventListener("change",()=>selector.value==="uk"?renderOverview():selectRegion(selector.value));
     byId("subregion").addEventListener("change",()=>byId("subregion").value==="all"?selectRegion(byId("region").value):selectSubregion(byId("subregion").value));
     byId("region-sort").addEventListener("change",renderRegionRows);
-    byId("issue-filter").addEventListener("change",renderRows);
-    byId("search").addEventListener("input",renderRows);
+    byId("issue-filter").addEventListener("change",()=>{currentPage=0;renderRows();});
+    byId("search").addEventListener("input",()=>{currentPage=0;renderRows();});
+    byId("previous-page").addEventListener("click",()=>{if(currentPage>0){currentPage-=1;renderRows();}});
+    byId("next-page").addEventListener("click",()=>{currentPage+=1;renderRows();});
     byId("nearest-location").addEventListener("click",toggleLocationSort);
     renderOverview();
   }catch(error){
