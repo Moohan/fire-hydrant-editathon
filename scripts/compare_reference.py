@@ -13,8 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = ROOT.resolve()
 PUBLIC_SITE = (ROOT / "site").resolve()
-DEFAULT_OUTPUT = ROOT / "private-data" / "north-ayrshire" / "comparison.json"
+PRIVATE_DATA = (ROOT / "private-data").resolve()
+DEFAULT_OUTPUT = PRIVATE_DATA / "north-ayrshire" / "comparison.json"
 EARTH_RADIUS_M = 6_371_008.8
 MAX_MATCH_DISTANCE_M = 30.0
 NEAR_DUPLICATE_DISTANCE_M = 2.0
@@ -30,8 +32,12 @@ def read_json(path: Path):
 
 def validate_private_output(path: Path) -> Path:
     output = path.resolve()
-    if output == PUBLIC_SITE or PUBLIC_SITE in output.parents:
-        raise ValueError("Reference comparison output must not be written inside the public site directory.")
+    inside_repository = output == REPOSITORY_ROOT or REPOSITORY_ROOT in output.parents
+    inside_private_data = output == PRIVATE_DATA or PRIVATE_DATA in output.parents
+    if inside_repository and not inside_private_data:
+        raise ValueError(
+            "Repository-local reference comparison output must be inside the git-ignored private-data/ directory."
+        )
     return output
 
 
