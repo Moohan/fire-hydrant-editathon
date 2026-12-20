@@ -386,6 +386,54 @@ class CollectorTests(unittest.TestCase):
             saved = json.loads(snapshot_path.read_text())
             self.assertEqual(len(saved["elements"]), 10)
 
+    def test_count_drop_safeguard_rounds_half_threshold_up_for_small_baselines(self):
+        cases = ((1, 0, 1), (3, 1, 2), (5, 2, 3))
+        for previous_count, rejected_count, expected_minimum in cases:
+            with self.subTest(previous_count=previous_count):
+                with TemporaryDirectory() as tmp:
+                    data = Path(tmp)
+                    snapshot_path = data / "regions" / self.region["slug"] / "snapshot.json"
+                    previous_elements = [
+                        {"type": "node", "id": index, "lat": 53.0, "lon": -1.0,
+                         "status": "active", "tags": {"emergency": "fire_hydrant"}}
+                        for index in range(1, previous_count + 1)
+                    ]
+                    collector.write_json(snapshot_path, {
+                        "generated_at": "2026-12-18T01:00:00Z",
+                        "elements": previous_elements,
+                    })
+                    raw_elements = [
+                        {"type": "node", "id": 100 + index, "lat": 53.0, "lon": -1.0,
+                         "tags": {"emergency": "fire_hydrant"}}
+                        for index in range(rejected_count)
+                    ]
+                    # Keep the normalised response above the one-object minimum when
+                    # testing a zero-active result against a one-object baseline.
+                    while len(raw_elements) < 1:
+                        raw_elements.append({
+                            "type": "node", "id": 200, "lat": 53.0, "lon": -1.0,
+                            "tags": {"amenity": "fire_hydrant"},
+                        })
+                    raw = {
+                        "osm3s": {"timestamp_osm_base": "2026-12-19T01:00:00Z"},
+                        "elements": [{"type": "area", "id": self.region["area_id"]}, *raw_elements],
+                    }
+                    config = {**collector.CONFIG, "regions": [self.region]}
+                    with patch.object(collector, "DATA", data), \\
+                         patch.object(collector, "REGION_DATA", data / "regions"), \\
+                         patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \\
+                         patch.object(collector, "OVERVIEW", data / "overview.json"), \\
+                         patch.object(collector, "CONFIG", config), \\
+                         patch.object(collector, "now_utc", return_value="2026-12-19T02:00:00Z"), \\
+                         patch.object(collector, "fetch", return_value=raw):
+                        with self.assertRaisesRegex(
+                            RuntimeError,
+                            f"previous-count safeguard \\({expected_minimum} of {previous_count}\\)",
+                        ):
+                            collector.collect(self.region)
+                    saved = json.loads(snapshot_path.read_text())
+                    self.assertEqual(len(saved["elements"]), previous_count)
+
     def test_summarise_uses_active_denominator(self):
         items = [
             {"status": "active", "tags": {"fire_hydrant:type": "pillar"}},
