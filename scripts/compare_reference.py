@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_SITE = (ROOT / "site").resolve()
-DEFAULT_OUTPUT = ROOT / "private-data" / "north-ayrshire" / "comparison.json"
+PRIVATE_DATA = (ROOT / "private-data").resolve()
+DEFAULT_OUTPUT = PRIVATE_DATA / "north-ayrshire" / "comparison.json"
 EARTH_RADIUS_M = 6_371_008.8
 MAX_MATCH_DISTANCE_M = 30.0
 NEAR_DUPLICATE_DISTANCE_M = 2.0
@@ -32,8 +33,16 @@ def validate_private_output(path: Path) -> Path:
     output = path.resolve()
     if output == PUBLIC_SITE or PUBLIC_SITE in output.parents:
         raise ValueError("Reference comparison output must not be written inside the public site directory.")
+    try:
+        output.relative_to(ROOT)
+    except ValueError:
+        # Explicit output outside the repository is not published by Git.
+        return output
+    if output != PRIVATE_DATA and PRIVATE_DATA not in output.parents:
+        raise ValueError(
+            "Repository-local comparison output must be written under the git-ignored private-data/ directory."
+        )
     return output
-
 
 def _validate_wgs84_crs(payload: dict):
     crs = payload.get("crs")
