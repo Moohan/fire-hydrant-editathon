@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-20T10:03:46Z",
+  "generated_at": "2026-12-20T10:52:38Z",
   "region_count": 12,
   "ready_region_count": 12,
   "subregion_count": 1,
@@ -176,8 +176,8 @@
       }
     ]
   },
-  "latest_added_to_active_set": null,
-  "latest_removed_from_active_set": null,
+  "latest_added_to_active_set": 0,
+  "latest_removed_from_active_set": 0,
   "summary_quality": {
     "missing_coordinates_count": 0,
     "missing_type_count": 683,
@@ -197,14 +197,14 @@
       "name": "North East",
       "code": "TLC",
       "status": "ready",
-      "generated_at": "2026-12-19T21:57:09Z",
-      "last_attempted_at": "2026-12-19T21:57:07Z",
+      "generated_at": "2026-12-20T10:52:38Z",
+      "last_attempted_at": "2026-12-20T10:52:20Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 230,
-      "history_points": 1,
-      "change_since_baseline": null,
+      "history_points": 2,
+      "change_since_baseline": 0,
       "summary": {
         "active_count": 230,
         "legacy_count": 0,
@@ -220,13 +220,13 @@
             "field": "type",
             "label": "Type",
             "count": 230,
-            "percentage": 100
+            "percentage": 100.0
           },
           {
             "field": "position",
             "label": "Position",
             "count": 223,
-            "percentage": 97
+            "percentage": 97.0
           },
           {
             "field": "water_source",
@@ -238,31 +238,31 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
             "label": "Diameter",
             "count": 191,
-            "percentage": 83
+            "percentage": 83.0
           },
           {
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
             "label": "Ref",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
@@ -1343,6 +1343,13 @@
   "history": [
     {
       "date": "2026-12-19",
+      "active_count": 16858,
+      "legacy_count": 0,
+      "disused_count": 0,
+      "regions_included": 12
+    },
+    {
+      "date": "2026-12-20",
       "active_count": 16858,
       "legacy_count": 0,
       "disused_count": 0,

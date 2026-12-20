@@ -1,13 +1,17 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "status": "ready",
+  "scope": "region",
   "region": {
     "name": "North East",
     "slug": "north-east",
-    "code": "TLC"
+    "code": "TLC",
+    "parent_region_slug": null,
+    "admin_type": null,
+    "osm_relation_id": null
   },
-  "generated_at": "2026-12-19T21:57:09Z",
-  "osm_data_timestamp": "2026-12-19T21:55:49Z",
+  "generated_at": "2026-12-20T10:52:38Z",
+  "osm_data_timestamp": "2026-12-20T10:50:57Z",
   "summary": {
     "active_count": 230,
     "legacy_count": 0,
@@ -23,13 +27,13 @@
         "field": "type",
         "label": "Type",
         "count": 230,
-        "percentage": 100
+        "percentage": 100.0
       },
       {
         "field": "position",
         "label": "Position",
         "count": 223,
-        "percentage": 97
+        "percentage": 97.0
       },
       {
         "field": "water_source",
@@ -41,31 +45,31 @@
         "field": "pressure",
         "label": "Pressure",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "diameter",
         "label": "Diameter",
         "count": 191,
-        "percentage": 83
+        "percentage": 83.0
       },
       {
         "field": "flow_capacity",
         "label": "Flow Capacity",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "ref",
         "label": "Ref",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "manufacturer",
         "label": "Manufacturer",
         "count": 0,
-        "percentage": 0
+        "percentage": 0.0
       },
       {
         "field": "access",
@@ -3038,5 +3042,6 @@
         "fire_hydrant:type": "underground"
       }
     }
-  ]
+  ],
+  "signs": []
 }
