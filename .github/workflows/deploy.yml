@@ -87,7 +87,7 @@ jobs:
       - name: Check dashboard JavaScript
         run: node --check site/assets/dashboard.js
 
-      - name: Collect regional OpenStreetMap snapshots
+      - name: Collect regional or local-authority OpenStreetMap snapshots
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: ${{ inputs.all_regions || inputs.all_subregions || inputs.subregions_region != '' }}
         run: |
