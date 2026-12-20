@@ -90,6 +90,21 @@ class ReferenceComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "public site"):
             compare_reference.validate_private_output(compare_reference.PUBLIC_SITE / "data" / "comparison.json")
 
+    def test_custom_repository_output_must_be_under_ignored_private_data(self):
+        with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
+            compare_reference.validate_private_output(compare_reference.ROOT / "comparison.json")
+
+    def test_private_data_directory_is_an_allowed_repository_output(self):
+        path = compare_reference.validate_private_output(
+            compare_reference.PRIVATE_DATA / "north-ayrshire" / "custom.json"
+        )
+        self.assertEqual(path, compare_reference.PRIVATE_DATA / "north-ayrshire" / "custom.json")
+
+    def test_output_outside_repository_is_allowed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = compare_reference.validate_private_output(Path(folder) / "comparison.json")
+        self.assertEqual(path.name, "comparison.json")
+
 
 if __name__ == "__main__":
     unittest.main()
