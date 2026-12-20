@@ -23,7 +23,9 @@ on:
         description: "Refresh all local-authority areas within one ITL1 region"
         required: false
         type: choice
+        default: none
         options:
+          - none
           - north-east
           - north-west
           - yorkshire-and-the-humber
@@ -41,10 +43,12 @@ on:
         required: false
         type: string
       region:
-        description: "Optional region to refresh (otherwise the least recently attempted region is selected)"
+        description: "Select an ITL1 region, or auto to select the least recently attempted"
         required: false
         type: choice
+        default: auto
         options:
+          - auto
           - north-east
           - north-west
           - yorkshire-and-the-humber
@@ -89,18 +93,24 @@ jobs:
 
       - name: Collect regional or local-authority OpenStreetMap snapshots
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        continue-on-error: ${{ inputs.all_regions || inputs.all_subregions || inputs.subregions_region != '' }}
+        continue-on-error: ${{ inputs.all_regions }}
+        env:
+          ALL_REGIONS: ${{ inputs.all_regions }}
+          ALL_SUBREGIONS: ${{ inputs.all_subregions }}
+          SUBREGIONS_REGION: ${{ inputs.subregions_region }}
+          SUBREGION: ${{ inputs.subregion }}
+          REGION: ${{ inputs.region }}
         run: |
-          if [ "${{ inputs.all_regions }}" = "true" ]; then
+          if [ "$ALL_REGIONS" = "true" ]; then
             python scripts/collect_data.py --all-regions
-          elif [ "${{ inputs.all_subregions }}" = "true" ]; then
+          elif [ "$ALL_SUBREGIONS" = "true" ]; then
             python scripts/collect_data.py --all-subregions
-          elif [ -n "${{ inputs.subregions_region }}" ]; then
-            python scripts/collect_data.py --subregions-for-region "${{ inputs.subregions_region }}"
-          elif [ -n "${{ inputs.subregion }}" ]; then
-            python scripts/collect_data.py --subregion "${{ inputs.subregion }}"
-          elif [ -n "${{ inputs.region }}" ]; then
-            python scripts/collect_data.py --region "${{ inputs.region }}"
+          elif [ -n "$SUBREGIONS_REGION" ] && [ "$SUBREGIONS_REGION" != "none" ]; then
+            python scripts/collect_data.py --subregions-for-region "$SUBREGIONS_REGION"
+          elif [ -n "$SUBREGION" ]; then
+            python scripts/collect_data.py --subregion "$SUBREGION"
+          elif [ -n "$REGION" ] && [ "$REGION" != "auto" ]; then
+            python scripts/collect_data.py --region "$REGION"
           else
             python scripts/collect_data.py
           fi
