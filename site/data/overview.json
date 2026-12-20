@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-20T10:52:38Z",
+  "generated_at": "2026-12-20T16:11:54Z",
   "region_count": 12,
   "ready_region_count": 12,
   "subregion_count": 1,
@@ -182,8 +182,8 @@
     "missing_coordinates_count": 0,
     "missing_type_count": 683,
     "missing_position_count": 5954,
-    "missing_diameter_count": 9063,
-    "diameter_unreadable_count": 0,
+    "missing_diameter_count": 8977,
+    "diameter_unreadable_count": 86,
     "nonstandard_type_count": 3,
     "nonstandard_position_count": 64,
     "ambiguous_diameter_count": 9,
@@ -291,14 +291,14 @@
       "name": "North West",
       "code": "TLD",
       "status": "ready",
-      "generated_at": "2026-12-19T21:57:47Z",
-      "last_attempted_at": "2026-12-19T21:57:11Z",
+      "generated_at": "2026-12-20T16:11:54Z",
+      "last_attempted_at": "2026-12-20T16:11:09Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 494,
-      "history_points": 1,
-      "change_since_baseline": null,
+      "history_points": 2,
+      "change_since_baseline": 0,
       "summary": {
         "active_count": 494,
         "legacy_count": 0,
@@ -332,7 +332,7 @@
             "field": "pressure",
             "label": "Pressure",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "diameter",
@@ -344,7 +344,7 @@
             "field": "flow_capacity",
             "label": "Flow Capacity",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "ref",
@@ -356,21 +356,21 @@
             "field": "manufacturer",
             "label": "Manufacturer",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           },
           {
             "field": "access",
             "label": "Access",
             "count": 0,
-            "percentage": 0
+            "percentage": 0.0
           }
         ],
         "quality": {
           "missing_coordinates_count": 0,
           "missing_type_count": 34,
           "missing_position_count": 119,
-          "missing_diameter_count": 318,
-          "diameter_unreadable_count": 0,
+          "missing_diameter_count": 232,
+          "diameter_unreadable_count": 86,
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 11,
           "ambiguous_diameter_count": 0,
