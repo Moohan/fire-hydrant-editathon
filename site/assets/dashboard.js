@@ -333,6 +333,20 @@ function openOpportunity(issue,regions){
     selectRegion(target.slug);
   }
 }
+function subregionTypeLabel(item){
+  const labels={
+    council_area:"Council area",
+    principal_area:"Principal area",
+    local_government_district:"Local government district",
+    unitary_authority:"Unitary authority",
+    non_metropolitan_district:"District",
+    metropolitan_district:"Metropolitan district",
+    inner_london_borough:"Inner London borough",
+    outer_london_borough:"Outer London borough",
+    sui_generis:"City of London"
+  };
+  return labels[item?.admin_type]||"Local-authority area";
+}
 function updateSubregionControl(regionSlug, selected="all"){
   const region=overview.regions.find(item=>item.slug===regionSlug);
   const available=subregions.filter(item=>item.region_slug===regionSlug);
@@ -340,7 +354,7 @@ function updateSubregionControl(regionSlug, selected="all"){
   const select=byId("subregion");
   control.hidden=available.length===0;
   select.innerHTML='<option value="all">All of '+escapeHtml(region?.name||"this region")+'</option>'+
-    available.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(item.admin_type||"local authority")+'</option>').join("");
+    available.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(subregionTypeLabel(item))+'</option>').join("");
   select.value=available.some(item=>item.slug===selected)?selected:"all";
 }
 function renderSubregionRows(regionSlug){
@@ -426,7 +440,7 @@ async function selectSubregion(slug){
   renderSubregionRows(parent.slug);
   await loadScope({
     slug:subregion.slug,
-    name:subregion.name+" council area",
+    name:subregion.name+" · "+subregionTypeLabel(subregion),
     scope:"subregion",
     metadata:subregion,
     parentRegionSlug:parent.slug
