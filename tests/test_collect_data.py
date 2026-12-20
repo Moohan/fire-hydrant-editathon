@@ -35,6 +35,15 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len({r["slug"] for r in regions}), 12)
         self.assertEqual(len({r["area_id"] for r in regions}), 12)
 
+    def test_north_ayrshire_is_configured_as_a_scotland_council_subregion(self):
+        subregions = collector.CONFIG["subregions"]
+        self.assertEqual(len(subregions), 1)
+        subregion = subregions[0]
+        self.assertEqual(subregion["slug"], "north-ayrshire")
+        self.assertEqual(subregion["region_slug"], "scotland")
+        self.assertEqual(subregion["admin_type"], "council_area")
+        self.assertEqual(subregion["area_id"], 3600000000 + subregion["osm_relation_id"])
+
     def test_scheduler_selects_unattempted_then_oldest_region(self):
         with TemporaryDirectory() as tmp:
             state_path = Path(tmp) / "refresh-state.json"
@@ -66,10 +75,55 @@ class CollectorTests(unittest.TestCase):
         query = collector.query_text(self.region)
         self.assertIn(f"area({self.region['area_id']})", query)
         self.assertIn("nwr(area.region)", query)
-        self.assertEqual(query.count("nwr(area.region)"), 3)
+        self.assertEqual(query.count("nwr(area.region)"), 5)
         for key in ("emergency", "amenity", "disused:emergency"):
             self.assertIn(f'["{key}"="fire_hydrant"]', query)
+        self.assertIn('["emergency"="fire_hydrant_sign"]', query)
+        self.assertIn('["indication:emergency"="fire_hydrant"]', query)
         self.assertNotIn("query_bounds", query)
+
+    def test_subregion_collection_writes_separate_snapshot_and_signs(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            subregion = collector.CONFIG["subregions"][0]
+            config = dict(collector.CONFIG)
+            config["regions"] = [collector.CONFIG["regions"][0]]
+            config["subregions"] = [subregion]
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-20T10:00:00Z"},
+                "elements": [
+                    {"type": "area", "id": subregion["area_id"]},
+                    {"type": "node", "id": 1, "lat": 55.6, "lon": -4.7, "tags": {"emergency": "fire_hydrant", "fire_hydrant:type": "underground"}},
+                    {"type": "node", "id": 2, "lat": 55.6001, "lon": -4.7, "tags": {"emergency": "fire_hydrant_sign"}},
+                ],
+            }
+            with patch.object(collector, "DATA", data), \
+                 patch.object(collector, "REGION_DATA", data / "regions"), \
+                 patch.object(collector, "SUBREGION_DATA", data / "subregions"), \
+                 patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                 patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                 patch.object(collector, "CONFIG", config), \
+                 patch.object(collector, "now_utc", return_value="2026-12-20T10:01:00Z"), \
+                 patch.object(collector, "fetch", return_value=raw):
+                collector.collect(subregion, scope="subregion")
+            snapshot_path, history_path = collector.subregion_paths(subregion)
+            snapshot = json.loads(snapshot_path.read_text())
+            state = json.loads((data / "refresh-state.json").read_text())
+            overview = json.loads((data / "overview.json").read_text())
+        self.assertEqual(snapshot["scope"], "subregion")
+        self.assertEqual(snapshot["region"]["parent_region_slug"], "scotland")
+        self.assertEqual(len(snapshot["elements"]), 1)
+        self.assertEqual(snapshot["signs"][0]["type"], "node")
+        self.assertEqual(state["status"]["subregion:north-ayrshire"], "success")
+        self.assertEqual(overview["subregions"][0]["summary"]["active_count"], 1)
+        self.assertTrue(history_path.exists())
+
+    def test_normalise_sign_keeps_signs_out_of_the_hydrant_register(self):
+        item = {"type": "node", "id": 4, "lat": 55.6, "lon": -4.7, "tags": {"emergency": "fire_hydrant_sign", "user": "private"}}
+        sign = collector.normalise_sign(item)
+        self.assertEqual(sign["tags"]["emergency"], "fire_hydrant_sign")
+        self.assertNotIn("user", sign["tags"])
+        self.assertIsNone(collector.normalise(item))
 
     def test_fetch_returns_one_regional_query(self):
         success = FakeResponse(json.dumps(self.payload).encode())

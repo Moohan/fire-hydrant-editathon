@@ -10,10 +10,21 @@ on:
   workflow_dispatch:
     inputs:
       all_regions:
-        description: "Run every region sequentially (takes several minutes); ignores the single-region selector"
+        description: "Run every ITL1 region sequentially"
         required: false
         type: boolean
         default: false
+      all_subregions:
+        description: "Run every configured council-area subregion sequentially"
+        required: false
+        type: boolean
+        default: false
+      subregion:
+        description: "Optional council-area subregion to refresh"
+        required: false
+        type: choice
+        options:
+          - north-ayrshire
       region:
         description: "Optional region to refresh (otherwise the least recently attempted region is selected)"
         required: false
@@ -67,6 +78,10 @@ jobs:
         run: |
           if [ "${{ inputs.all_regions }}" = "true" ]; then
             python scripts/collect_data.py --all-regions
+          elif [ "${{ inputs.all_subregions }}" = "true" ]; then
+            python scripts/collect_data.py --all-subregions
+          elif [ -n "${{ inputs.subregion }}" ]; then
+            python scripts/collect_data.py --subregion "${{ inputs.subregion }}"
           elif [ -n "${{ inputs.region }}" ]; then
             python scripts/collect_data.py --region "${{ inputs.region }}"
           else

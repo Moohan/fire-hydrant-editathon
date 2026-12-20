@@ -29,9 +29,15 @@
   <main>
     <section class="control-bar" aria-label="Dashboard controls">
       <div>
-        <label for="region">Explore an area</label>
+        <label for="region">Explore a region</label>
         <select id="region">
           <option value="uk">United Kingdom overview</option>
+        </select>
+      </div>
+      <div id="subregion-control" hidden>
+        <label for="subregion">Council / local-authority area</label>
+        <select id="subregion">
+          <option value="all">All of this region</option>
         </select>
       </div>
       <p id="updated" class="updated" aria-live="polite">Loading mapping data…</p>
@@ -157,6 +163,38 @@
         </div>
         <p id="region-refresh" class="section-aside"></p>
       </div>
+
+      <article id="subregion-panel" class="panel region-table-panel" hidden>
+        <div class="panel-heading">
+          <div>
+            <h3>Council and local-authority areas</h3>
+            <p>Configured subregions within this ITL1 region. The catalogue is being populated incrementally; it is not yet a complete UK list.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th scope="col">Council / local authority</th>
+              <th scope="col">Mapped active hydrants</th>
+              <th scope="col">Last successful refresh</th>
+              <th scope="col">Refresh status</th>
+            </tr></thead>
+            <tbody id="subregion-rows"><tr><td colspan="4">No configured subregions.</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article id="reference-source-panel" class="panel reference-source-panel" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Reference-source pilot</p>
+            <h3>North Ayrshire Council hydrant inventory</h3>
+            <p>Candidate source: <a href="https://data.spatialhub.scot/dataset/street_furniture-na" target="_blank" rel="noopener">Street Furniture – North Ayrshire (Spatial Hub)</a>, which lists a Fire Hydrants 2026 resource.</p>
+          </div>
+          <span class="status waiting">Licence review</span>
+        </div>
+        <p class="method-note">No council reference features are loaded into this public dashboard. The exact resource version, schema, licence, attribution and upstream provenance still need written confirmation. Reference counts, unmatched-point markers and source-based OSM prefill are therefore disabled. The older Safety Features dataset is a separate source and should not be treated as the 2026 resource.</p>
+      </article>
 
       <div class="region-summary-grid">
         <article class="mini-stat"><span>GPS coordinates present</span><strong id="region-gps">—</strong></article>

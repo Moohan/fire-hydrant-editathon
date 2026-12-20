@@ -73,6 +73,18 @@
       "area_id": 3600156393
     }
   ],
+  "subregions": [
+    {
+      "slug": "north-ayrshire",
+      "name": "North Ayrshire",
+      "code": "S12000021",
+      "region_slug": "scotland",
+      "admin_type": "council_area",
+      "admin_level": 6,
+      "osm_relation_id": 1910014,
+      "area_id": 3601910014
+    }
+  ],
   "overpass_endpoints": [
     "https://overpass.atownsend.org.uk/api/interpreter",
     "https://ovp.dresel.systems/api/interpreter",

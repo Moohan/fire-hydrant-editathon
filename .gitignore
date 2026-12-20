@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# Reference datasets and conflation outputs must remain local until reuse is cleared.
+private-data/
