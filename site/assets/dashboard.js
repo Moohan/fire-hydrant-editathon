@@ -37,6 +37,7 @@ let currentHistory=[];
 let map=null;
 let charts={};
 let coLocatedKeys=new Set();
+let currentLocation=null;
 
 async function json(path){
   const response=await fetch(path,{cache:"no-store"});
@@ -94,6 +95,56 @@ function hasCoordinates(element){
 }
 function coordinateDisplay(element){
   return hasCoordinates(element)?element.lat.toFixed(6)+", "+element.lon.toFixed(6):"Not recorded";
+}
+function distanceMetres(element){
+  if(!currentLocation||!hasCoordinates(element))return Infinity;
+  const radians=degrees=>degrees*Math.PI/180;
+  const lat1=radians(currentLocation.latitude);
+  const lat2=radians(element.lat);
+  const deltaLat=lat2-lat1;
+  const deltaLon=radians(element.lon-currentLocation.longitude);
+  const a=Math.sin(deltaLat/2)**2+
+    Math.cos(lat1)*Math.cos(lat2)*Math.sin(deltaLon/2)**2;
+  return 6371008.8*2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)));
+}
+function distanceDisplay(element){
+  const distance=distanceMetres(element);
+  if(!Number.isFinite(distance))return "—";
+  if(distance<1000)return Math.round(distance/10)*10+" m";
+  return (distance/1000).toFixed(1)+" km";
+}
+function requestCurrentLocation(){
+  const button=byId("nearest-location");
+  const status=byId("location-status");
+  if(!navigator.geolocation){
+    status.textContent="This browser does not support location access.";
+    return;
+  }
+  button.disabled=true;
+  button.textContent="Getting location…";
+  status.textContent="Requesting your location from the browser…";
+  navigator.geolocation.getCurrentPosition(position=>{
+    currentLocation={
+      latitude:position.coords.latitude,
+      longitude:position.coords.longitude
+    };
+    button.disabled=false;
+    button.textContent="Update my location";
+    status.textContent="Sorted by straight-line distance within this region. Your location stays in this browser and is not sent to the project.";
+    renderRows();
+  },error=>{
+    button.disabled=false;
+    button.textContent=currentLocation?"Update my location":"Sort nearest to me";
+    if(error.code===1){
+      status.textContent="Location permission was denied. Allow location access in your browser settings and try again.";
+    }else if(error.code===2){
+      status.textContent="Your current location is unavailable. Check your device location settings and try again.";
+    }else if(error.code===3){
+      status.textContent="The location request timed out. Try again.";
+    }else{
+      status.textContent="The browser could not get your location. Try again.";
+    }
+  },{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
 }
 function qualityFlags(element){
   if(element.status!=="active")return [];
@@ -380,10 +431,14 @@ function renderRows(){
     const issueMatch=selected==="all"||(selected==="flagged"?flags.length>0:flags.includes(selected));
     return issueMatch&&(!query||JSON.stringify(element).toLowerCase().includes(query));
   });
+  if(currentLocation){
+    matches.sort((a,b)=>distanceMetres(a)-distanceMetres(b));
+  }
   const shown=matches.slice(0,250);
-  byId("queue-status").textContent="Showing "+fmt(shown.length)+" of "+fmt(matches.length)+" matching hydrants"+(matches.length>250?" (first 250 shown; refine the search to narrow the list).":".");
+  const orderNote=currentLocation?" Nearest hydrants first (straight-line distance).":"";
+  byId("queue-status").textContent="Showing "+fmt(shown.length)+" of "+fmt(matches.length)+" matching hydrants"+(matches.length>250?" (first 250 shown; refine the search to narrow the list).":".")+orderNote;
   if(!shown.length){
-    byId("rows").innerHTML='<tr><td colspan="5">No hydrants match this filter in the current snapshot.</td></tr>';
+    byId("rows").innerHTML='<tr><td colspan="6">No hydrants match this filter in the current snapshot.</td></tr>';
     return;
   }
   byId("rows").innerHTML=shown.map(element=>{
@@ -393,6 +448,7 @@ function renderRows(){
     const url="https://www.openstreetmap.org/"+encodeURIComponent(element.type)+"/"+encodeURIComponent(element.id);
     return "<tr><td><a class='object-link' target='_blank' rel='noopener' href='"+url+"'>"+escapeHtml(element.type+"/"+element.id)+" ↗</a></td>"+
       "<td>"+escapeHtml(coordinateDisplay(element))+"</td>"+
+      "<td>"+escapeHtml(distanceDisplay(element))+"</td>"+
       "<td>"+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"</td>"+
       "<td title='Recorded OSM value: "+escapeHtml(tags["fire_hydrant:diameter"]||"not recorded")+"'>"+escapeHtml(diameterDisplay(tags))+"</td>"+
       "<td><div class='flag-list'>"+flagHtml+"</div></td></tr>";
@@ -412,6 +468,7 @@ async function start(){
     byId("region-sort").addEventListener("change",renderRegionRows);
     byId("issue-filter").addEventListener("change",renderRows);
     byId("search").addEventListener("input",renderRows);
+    byId("nearest-location").addEventListener("click",requestCurrentLocation);
     renderOverview();
   }catch(error){
     byId("updated").textContent="Data could not be loaded: "+error.message;
