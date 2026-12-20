@@ -386,6 +386,48 @@ class CollectorTests(unittest.TestCase):
             saved = json.loads(snapshot_path.read_text())
             self.assertEqual(len(saved["elements"]), 10)
 
+    def test_previous_count_safeguard_rounds_up_for_small_and_odd_counts(self):
+        cases = [(1, 0, True), (1, 1, False), (3, 1, True), (3, 2, False), (5, 2, True), (5, 3, False)]
+        for previous_count, returned_count, should_fail in cases:
+            with self.subTest(previous_count=previous_count, returned_count=returned_count):
+                with TemporaryDirectory() as tmp:
+                    data = Path(tmp)
+                    config = dict(collector.CONFIG)
+                    config["regions"] = [self.region]
+                    previous_elements = [
+                        {"type": "node", "id": index, "lat": 53.0, "lon": -1.0,
+                         "status": "active", "tags": {"emergency": "fire_hydrant"}}
+                        for index in range(1, previous_count + 1)
+                    ]
+                    snapshot_path = data / "regions" / self.region["slug"] / "snapshot.json"
+                    collector.write_json(snapshot_path, {
+                        "generated_at": "2026-12-19T01:00:00Z", "elements": previous_elements
+                    })
+                    raw = {
+                        "osm3s": {"timestamp_osm_base": "2026-12-20T01:00:00Z"},
+                        "elements": [
+                            {"type": "node", "id": 100 + index, "lat": 53.0, "lon": -1.0,
+                             "tags": {"emergency": "fire_hydrant"}}
+                            for index in range(returned_count)
+                        ],
+                    }
+                    with patch.object(collector, "DATA", data), \
+                         patch.object(collector, "REGION_DATA", data / "regions"), \
+                         patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                         patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                         patch.object(collector, "CONFIG", config), \
+                         patch.object(collector, "now_utc", return_value="2026-12-20T01:01:00Z"), \
+                         patch.object(collector, "fetch", return_value=raw):
+                        if should_fail:
+                            with self.assertRaisesRegex(RuntimeError, "previous-count safeguard"):
+                                collector.collect(self.region)
+                            saved = json.loads(snapshot_path.read_text())
+                            self.assertEqual(len(saved["elements"]), previous_count)
+                        else:
+                            collector.collect(self.region)
+                            saved = json.loads(snapshot_path.read_text())
+                            self.assertEqual(len(saved["elements"]), returned_count)
+
     def test_summarise_uses_active_denominator(self):
         items = [
             {"status": "active", "tags": {"fire_hydrant:type": "pillar"}},
