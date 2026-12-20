@@ -134,10 +134,12 @@ class ReferenceComparisonTests(unittest.TestCase):
             actual.mkdir(parents=True)
             (private / "alias").symlink_to(actual, target_is_directory=True)
             requested = private / "alias" / ".." / "comparison.json"
-            with patch.object(compare_reference, "ROOT", root), \\
-                 patch.object(compare_reference, "REPOSITORY_ROOT", root), \\
-                 patch.object(compare_reference, "PUBLIC_SITE", site), \\
-                 patch.object(compare_reference, "PRIVATE_DATA", private):
+            with (
+                patch.object(compare_reference, "ROOT", root),
+                patch.object(compare_reference, "REPOSITORY_ROOT", root),
+                patch.object(compare_reference, "PUBLIC_SITE", site),
+                patch.object(compare_reference, "PRIVATE_DATA", private),
+            ):
                 output = compare_reference.validate_private_output(requested)
             self.assertEqual(output, actual.parent / "comparison.json")
 
