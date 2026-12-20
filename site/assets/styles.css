@@ -85,6 +85,8 @@ td:first-child{font-weight:650}
 .reference-source-panel .status{white-space:nowrap}
 .status{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;border-radius:20px;font-size:.73rem;font-weight:700;background:var(--teal-soft);color:var(--teal-dark)}
 .status.failed{background:var(--red-soft);color:var(--red)}
+.status.legacy{background:var(--amber-soft);color:#794b17}
+.status.disused{background:#edf0f1;color:#59666c}
 .status.stale{background:var(--amber-soft);color:var(--amber)}
 .status.waiting{background:#eef1f1;color:#596970}
 .status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -118,6 +120,12 @@ td:first-child{font-weight:650}
 .location-button{min-height:42px;padding:.6rem .9rem;border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .location-button:hover{background:var(--teal-dark)}
 .location-button:disabled{opacity:.65;cursor:wait}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem .1rem;border-bottom:1px solid var(--line)}
+.pagination p{margin:0;color:var(--muted);font-size:.82rem}
+.pagination>div{display:flex;gap:.5rem}
+.pagination button{min-height:38px;padding:.45rem .8rem;border:1px solid #b9c9c4;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.pagination button:hover:not(:disabled){border-color:var(--teal);background:var(--teal-soft)}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}
 .location-status{color:var(--muted);font-size:.8rem;margin:.1rem 0 .65rem}
 .queue-status{color:var(--muted);font-size:.82rem;margin:.15rem 0 .7rem}
 .flag-list{display:flex;gap:.25rem;flex-wrap:wrap;white-space:normal}
@@ -152,6 +160,8 @@ footer p{margin:.25rem 0}
   .plate-visual{min-height:160px;width:138px}
   .plate-h{font-size:4rem}
   .opportunity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pagination{align-items:stretch;flex-direction:column}
+  .pagination>div{justify-content:space-between}
   .control-bar{align-items:stretch}
   #region,#subregion{width:100%}
   #subregion-control{width:100%}
