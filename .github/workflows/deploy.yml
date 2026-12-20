@@ -1,3 +1,147 @@
+name: Refresh regional data and deploy dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 5-16 * * *"
+  workflow_dispatch:
+    inputs:
+      all_regions:
+        description: "Run every ITL1 region sequentially"
+        required: false
+        type: boolean
+        default: false
+      all_subregions:
+        description: "Run all 361 local-authority areas sequentially"
+        required: false
+        type: boolean
+        default: false
+      subregions_region:
+        description: "Refresh all local-authority areas within one ITL1 region"
+        required: false
+        type: choice
+        default: none
+        options:
+          - none
+          - north-east
+          - north-west
+          - yorkshire-and-the-humber
+          - east-midlands
+          - west-midlands
+          - east-of-england
+          - london
+          - south-east
+          - south-west
+          - wales
+          - scotland
+          - northern-ireland
+      subregion:
+        description: "Optional local-authority area slug (for example, north-ayrshire)"
+        required: false
+        type: string
+      region:
+        description: "Select an ITL1 region, or auto to select the least recently attempted"
+        required: false
+        type: choice
+        default: auto
+        options:
+          - auto
+          - north-east
+          - north-west
+          - yorkshire-and-the-humber
+          - east-midlands
+          - west-midlands
+          - east-of-england
+          - london
+          - south-east
+          - south-west
+          - wales
+          - scotland
+          - northern-ireland
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      collection_outcome: ${{ steps.collect.outcome }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Check dashboard JavaScript
+        run: node --check site/assets/dashboard.js
+
+      - name: Test dashboard interactions
+        run: node --test tests/test_dashboard.js
+
+      - name: Collect regional or local-authority OpenStreetMap snapshots
+        id: collect
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          ALL_REGIONS: ${{ inputs.all_regions }}
+          ALL_SUBREGIONS: ${{ inputs.all_subregions }}
+          SUBREGIONS_REGION: ${{ inputs.subregions_region }}
+          SUBREGION: ${{ inputs.subregion }}
+          REGION: ${{ inputs.region }}
+        run: |
+          if [ "$ALL_REGIONS" = "true" ]; then
+            python scripts/collect_data.py --all-regions
+          elif [ "$ALL_SUBREGIONS" = "true" ]; then
+            python scripts/collect_data.py --all-subregions
+          elif [ -n "$SUBREGIONS_REGION" ] && [ "$SUBREGIONS_REGION" != "none" ]; then
+            python scripts/collect_data.py --subregions-for-region "$SUBREGIONS_REGION"
+          elif [ -n "$SUBREGION" ]; then
+            python scripts/collect_data.py --subregion "$SUBREGION"
+          elif [ -n "$REGION" ] && [ "$REGION" != "auto" ]; then
+            python scripts/collect_data.py --region "$REGION"
+          else
+            python scripts/collect_data.py
+          fi
+
+      - name: Commit regional data and scheduler state
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh regional hydrant data"
+            git push
+          fi
+
+      - name: Configure GitHub Pages
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload dashboard
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
   deploy:
     environment:
       name: github-pages
