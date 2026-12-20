@@ -247,7 +247,7 @@ function setRegionStats(snapshot,quality){
   const positionCount=fieldCount(summary,"position");
   const diameterCount=fieldCount(summary,"diameter");
   setStat("one","Mapped active hydrants",snapshot.generated_at?fmt(active):"—",snapshot.generated_at?"Current regional snapshot":"No successful collection yet");
-  setStat("two","Coordinates present",snapshot.generated_at&&active?pct(coordinates/active*100):"—",
+  setStat("two","Valid coordinates present",snapshot.generated_at&&active?pct(coordinates/active*100):"—",
     active?fmt(coordinates)+" of "+fmt(active)+" have valid coordinates; cover-position accuracy is not verified.":"No active mapped hydrants");
   setStat("three","Physical position recorded",snapshot.generated_at&&active?pct(positionCount/active*100):"—",
     active?"Pavement, roadside, verge or parking area":"No active mapped hydrants");
@@ -465,7 +465,7 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     Object.values(charts).forEach(chart=>chart.destroy());
     charts={};
     setStat("one","Mapped active hydrants","—","Snapshot unavailable");
-    setStat("two","Coordinates present","—","Snapshot unavailable");
+    setStat("two","Valid coordinates present","—","Snapshot unavailable");
     setStat("three","Physical position recorded","—","Snapshot unavailable");
     setStat("four","Main diameter recorded","—","Snapshot unavailable");
     byId("region-gps").textContent="—";
