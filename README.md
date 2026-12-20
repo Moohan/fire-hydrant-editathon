@@ -56,25 +56,40 @@ The workflow requires repository permissions `contents: write`, `pages: write` a
 The geographic hierarchy is:
 
 1. **UK ITL1 region** — the existing 12-region overview and scheduled collection.
-2. **Council / local-authority subregion** — configured within a parent ITL1 region. North Ayrshire is the first pilot subregion within Scotland. The list is intentionally incomplete while the council-area boundary catalogue is built; it must not be presented as a full UK local-authority list.
+2. **Local-authority area** — 361 ONS local-authority areas within their parent ITL1 region.
 3. **Hydrant and sign objects** — OSM hydrants remain the primary mapped dataset. Hydrant signs are collected separately and are not counted as hydrants.
 
-Subregions use their own OSM administrative boundary relation and receive independent snapshots, histories and refresh status. The North Ayrshire relation is 1910014 (Overpass area ID 3601910014). Region and subregion snapshots are kept separate to avoid presenting a whole-country/ITL1 count as if it belonged to one council area.
+The third level uses the terminology and boundaries appropriate to each UK nation: 296 English districts and equivalent authorities (including unitary and metropolitan authorities and London boroughs), 32 Scottish council areas, 22 Welsh principal areas, and 11 Northern Ireland local government districts. English county councils and combined authorities are not additional subregions because they overlap or group the district-level areas.
 
-The scheduled hourly cycle continues to refresh only the 12 ITL1 regions. Refresh a pilot subregion manually using **Actions → Refresh regional data and deploy dashboard → subregion**, or use the local command below. This avoids increasing scheduled Overpass load while the council-area catalogue is small. As more subregions are added, decide whether they need a separate schedule or batched refresh window.
+The catalogue uses the ONS December 2025 Local Authority District geography (361 GSS codes and names) and the ONS LAD-to-ITL1 lookup for parent assignments. ONS boundary geometry is not copied into this repository. OSM administrative relation IDs are matched using `ref:gss` tags where available; the remaining relations are separately identified and recorded with their lookup method. Actual OSM `admin_level` values are retained, rather than assuming one level applies throughout the UK. Some OSM relations carry an `end_date` tag; this is exposed in the catalogue so upcoming boundary changes can be reviewed.
 
-Boundary relation identifiers are configuration, not inferred from broad bounding boxes; review them if OSM administrative relations change.
+Subregions use their own OSM administrative boundary relation and receive independent snapshots, histories and refresh status. The North Ayrshire relation is 1910014 (Overpass area ID 3601910014). Region and subregion snapshots are kept separate to avoid presenting a whole-country/ITL1 count as if it belonged to one local-authority area.
 
-## Council-area subregions
+The scheduled hourly cycle continues to refresh only the 12 ITL1 regions. Local-authority collection is manual and opt-in, so a push or scheduled run does not trigger hundreds of extra Overpass requests. Refresh a single area, all local-authority areas within one ITL1 region, or all 361 areas using the workflow options below.
 
-North Ayrshire is the first configured local-authority subregion in Scotland. It is collected independently from the Scotland ITL1 snapshot and has its own baseline and history. Other UK council, unitary authority, district and local-government areas can be added to the same configuration model. Their official names and boundary hierarchy differ across the UK, so do not assume one admin_level value describes every authority type. The current configured subregion list is a pilot, not a complete catalogue.
+Boundary relation identifiers are configuration, not inferred from broad bounding boxes. Review them when OSM administrative relations or national boundary definitions change.
 
-Refresh North Ayrshire manually:
+## Local-authority subregions
+
+The catalogue includes all 361 ONS local-authority areas. The UK-wide category is **local-authority area**; the more precise type is shown for each entry. The `admin_level` field records the level used by its OSM boundary relation and varies by jurisdiction and authority type.
+
+Recommended first collection: refresh Scotland's 32 council areas as a batch. This will create separate baselines and histories for each council area without conflating them with the Scotland ITL1 snapshot.
+
+From **Actions → Refresh regional data and deploy dashboard**:
+
+- Choose a value for **subregions_region** to refresh all local-authority areas within one ITL1 region.
+- Enter a slug in **subregion** to refresh one local-authority area (for example, `north-ayrshire`).
+- Check **all_subregions** only to run all 361 areas sequentially.
+
+Equivalent local commands:
 
 ```bash
 python scripts/collect_data.py --subregion north-ayrshire
+python scripts/collect_data.py --subregions-for-region scotland
 python scripts/collect_data.py --all-subregions
 ```
+
+Each batch is sequential, pauses between requests, continues after an individual area's failure, rebuilds the overview and reports failures at the end. The previous successful snapshot for a failed area is retained. A full UK run is 361 separate Overpass requests; use a regional batch unless there is a specific reason to refresh the entire catalogue. No local-authority batches are added to the automatic hourly schedule.
 
 ## North Ayrshire reference-source pilot
 
