@@ -38,7 +38,7 @@ def _is_within(path: Path, parent: Path) -> bool:
 def validate_private_output(path: Path) -> Path:
     requested = path if path.is_absolute() else ROOT / path
     lexical_output = Path(os.path.abspath(requested))
-    resolved_output = lexical_output.resolve()
+    resolved_output = requested.resolve()
     repository_root = REPOSITORY_ROOT.resolve()
     public_site = PUBLIC_SITE
     resolved_site = public_site.resolve()
