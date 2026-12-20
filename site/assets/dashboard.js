@@ -1,6 +1,7 @@
 "use strict";
 const fmt=value=>Number(value||0).toLocaleString("en-GB");
 const pct=value=>Number(value||0).toFixed(1)+"%";
+const ROWS_PAGE_SIZE=250;
 const byId=id=>document.getElementById(id);
 const STANDARD_TYPES=new Set(["underground","pillar","wall","pipe"]);
 const STANDARD_POSITIONS=new Set(["green","sidewalk","lane","parking_lot"]);
@@ -41,10 +42,16 @@ let map=null;
 let charts={};
 let coLocatedKeys=new Set();
 let currentLocation=null;
+let visibleRows=ROWS_PAGE_SIZE;
 
 async function json(path){
   const response=await fetch(path,{cache:"no-store"});
-  if(!response.ok)throw new Error("Could not load "+path+" ("+response.status+")");
+  if(!response.ok){
+    const error=new Error("Could not load "+path+" ("+response.status+")");
+    error.status=response.status;
+    error.path=path;
+    throw error;
+  }
   return response.json();
 }
 function escapeHtml(value){
@@ -240,13 +247,19 @@ function setRegionStats(snapshot,quality){
   const positionCount=fieldCount(summary,"position");
   const diameterCount=fieldCount(summary,"diameter");
   setStat("one","Mapped active hydrants",snapshot.generated_at?fmt(active):"—",snapshot.generated_at?"Current regional snapshot":"No successful collection yet");
-  setStat("two","GPS coordinates present",snapshot.generated_at?pct(active?coordinates/active*100:0):"—",fmt(coordinates)+" of "+fmt(active)+" hydrants");
-  setStat("three","Physical position recorded",snapshot.generated_at?pct(active?positionCount/active*100:0):"—","Pavement, roadside, verge or parking area");
-  setStat("four","Main diameter recorded",snapshot.generated_at?pct(active?diameterCount/active*100:0):"—","Nominal water-main diameter");
+  setStat("two","Coordinates present",snapshot.generated_at&&active?pct(coordinates/active*100):"—",
+    active?fmt(coordinates)+" of "+fmt(active)+" have valid coordinates; cover-position accuracy is not verified.":"No active mapped hydrants");
+  setStat("three","Physical position recorded",snapshot.generated_at&&active?pct(positionCount/active*100):"—",
+    active?"Pavement, roadside, verge or parking area":"No active mapped hydrants");
+  setStat("four","Main diameter recorded",snapshot.generated_at&&active?pct(diameterCount/active*100):"—",
+    active?"Nominal water-main diameter":"No active mapped hydrants");
 }
 function renderOpportunityCards(quality,regions){
   const definitions=[
     ["missing_coordinates_count","Missing GPS","Hydrant node has no valid coordinates","missing_coordinates"],
+    ["missing_type_count","Missing hydrant type","No hydrant type is recorded","missing_type"],
+    ["nonstandard_type_count","Unusual hydrant type","Check values outside commonly documented types","nonstandard_type"],
+    ["nonstandard_position_count","Unusual physical position","Check values outside documented physical positions","nonstandard_position"],
     ["missing_position_count","Missing physical position","Pavement, roadside, verge or parking area not recorded","missing_position"],
     ["missing_diameter_count","Missing main diameter","No readable main diameter recorded","missing_diameter"],
     ["diameter_unreadable_count","No diameter shown","Marker is recorded with no signed diameter","diameter_unreadable"],
@@ -286,8 +299,8 @@ function renderRegionRows(){
     const active=Number(summary.active_count||0);
     const gpsPct=active?(active-Number(q.missing_coordinates_count||0))/active*100:0;
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
-      "<td>"+fmt(active)+"</td><td>"+pct(gpsPct)+"</td><td>"+pct(fieldPercentage(summary,"position"))+"</td>"+
-      "<td>"+pct(fieldPercentage(summary,"diameter"))+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
+      "<td>"+fmt(active)+"</td><td>"+pct(gpsPct)+"</td><td>"+(active?pct(fieldPercentage(summary,"position")):"—")+"</td>"+
+      "<td>"+(active?pct(fieldPercentage(summary,"diameter")):"—")+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
       "<td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
   }).join("");
   byId("region-rows").querySelectorAll("button[data-region]").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
@@ -326,7 +339,7 @@ function renderOverview(){
   });
 }
 function openOpportunity(issue,regions){
-  const fieldMap={missing_coordinates:"missing_coordinates_count",missing_position:"missing_position_count",missing_diameter:"missing_diameter_count",diameter_unreadable:"diameter_unreadable_count",ambiguous_diameter:"ambiguous_diameter_count",possible_inch_value:"possible_inch_value_count",co_located:"co_located_group_count"};
+  const fieldMap={missing_coordinates:"missing_coordinates_count",missing_type:"missing_type_count",nonstandard_type:"nonstandard_type_count",nonstandard_position:"nonstandard_position_count",missing_position:"missing_position_count",missing_diameter:"missing_diameter_count",diameter_unreadable:"diameter_unreadable_count",ambiguous_diameter:"ambiguous_diameter_count",possible_inch_value:"possible_inch_value_count",co_located:"co_located_group_count"};
   const key=fieldMap[issue];
   const ranked=[...regions].sort((a,b)=>Number(b.summary?.quality?.[key]||0)-Number(a.summary?.quality?.[key]||0));
   const target=ranked.find(region=>Number(region.summary?.quality?.[key]||0)>0);
@@ -387,16 +400,39 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
   byId("region-title").textContent=name;
   byId("reference-source-panel").hidden=!(scope==="subregion"&&slug==="north-ayrshire");
   byId("updated").textContent="Loading "+name+"…";
+  byId("region-refresh").textContent="";
+  currentElements=[];
+  currentHistory=[];
+  visibleRows=ROWS_PAGE_SIZE;
+  byId("queue-status").textContent="Loading mapped hydrants…";
+  byId("rows").innerHTML='<tr><td colspan="7">Loading mapped hydrants…</td></tr>';
+  byId("load-more").hidden=true;
   try{
     const cacheKey=scope+":"+slug;
     const cache=scope==="subregion"?subregionSnapshots:regionSnapshots;
     const basePath=scope==="subregion"?"data/subregions/":"data/regions/";
     const emptySnapshot={region:{name,slug},scope,generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[],signs:[]};
-    const snapshot=cache[slug]||await json(basePath+slug+"/snapshot.json").catch(()=>emptySnapshot);
+    let snapshot=cache[slug];
+    if(!snapshot){
+      try{
+        snapshot=await json(basePath+slug+"/snapshot.json");
+      }catch(error){
+        const expectedFirstCollection=error.status===404&&metadata?.status!=="ready"&&!metadata?.generated_at;
+        if(!expectedFirstCollection)throw error;
+        snapshot=emptySnapshot;
+      }
+    }
+    if(requestSequence!==latestScopeRequest)return;
+    let history;
+    try{
+      history=await json(basePath+slug+"/history.json");
+    }catch(error){
+      const noHistoryExpected=error.status===404&&!Number(metadata?.history_points||0);
+      if(!noHistoryExpected)throw error;
+      history={records:[]};
+    }
     if(requestSequence!==latestScopeRequest)return;
     cache[slug]=snapshot;
-    const history=await json(basePath+slug+"/history.json").catch(()=>({records:[]}));
-    if(requestSequence!==latestScopeRequest)return;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
@@ -424,8 +460,26 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     renderRows();
   }catch(error){
     if(requestSequence!==latestScopeRequest)return;
-    byId("region-refresh").textContent="Snapshot could not be loaded.";
-    byId("updated").textContent=error.message;
+    currentElements=[];
+    currentHistory=[];
+    setStat("one","Mapped active hydrants","—","Snapshot unavailable");
+    setStat("two","Coordinates present","—","Snapshot unavailable");
+    setStat("three","Physical position recorded","—","Snapshot unavailable");
+    setStat("four","Main diameter recorded","—","Snapshot unavailable");
+    byId("region-gps").textContent="—";
+    byId("region-position").textContent="—";
+    byId("region-diameter").textContent="—";
+    byId("region-sign").textContent="—";
+    byId("region-opportunities").textContent="Data unavailable.";
+    byId("region-refresh").textContent="Could not load the expected snapshot or history. "+error.message;
+    byId("updated").textContent="Data loading failed. Check the connection and reload this area.";
+    byId("queue-status").textContent="No register rows are shown because the data could not be loaded.";
+    byId("rows").innerHTML='<tr><td colspan="7">Data could not be loaded. '+escapeHtml(error.message)+'</td></tr>';
+    byId("load-more").hidden=true;
+    byId("history-empty").hidden=false;
+    byId("history-chart-wrap").hidden=true;
+    byId("history-empty").textContent="History is unavailable because the dashboard could not load the data.";
+    try{drawMap([]);}catch(_){}
   }
 }
 async function selectRegion(slug){
@@ -455,6 +509,9 @@ async function selectSubregion(slug){
 function renderLocalOpportunities(quality){
   const definitions=[
     ["missing_coordinates_count","Missing GPS"],
+    ["missing_type_count","Missing hydrant type"],
+    ["nonstandard_type_count","Unusual hydrant type"],
+    ["nonstandard_position_count","Unusual physical position"],
     ["missing_position_count","Missing physical position"],
     ["missing_diameter_count","Missing main diameter"],
     ["diameter_unreadable_count","No diameter shown"],
@@ -483,6 +540,12 @@ function renderHistory(records,snapshot){
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,grid:{color:"#edf1ef"}},x:{grid:{display:false}}}}
   });
 }
+function lifecycleStatus(status){
+  return ({active:"Active",legacy:"Legacy tag",disused:"Disused"})[status]||"Unknown";
+}
+function lifecycleClass(status){
+  return ({active:"active",legacy:"legacy",disused:"disused"})[status]||"unknown";
+}
 function drawMap(elements){
   if(map){map.remove();map=null;}
   map=L.map("map",{preferCanvas:true}).setView([54.5,-3.2],7);
@@ -492,9 +555,14 @@ function drawMap(elements){
   elements.forEach(element=>{
     if(!hasCoordinates(element))return;
     const tags=element.tags||{};
-    const flags=qualityFlags(element);
-    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,color:"#125c55",weight:1,fillColor:"#2e8c7f",fillOpacity:.82}).addTo(map);
-    marker.bindPopup("<strong>"+escapeHtml(tags["fire_hydrant:type"]||"Fire hydrant")+"</strong><br>"+
+    const status=element.status||"unknown";
+    const markerStyle=status==="legacy"
+      ?{color:"#98601c",fillColor:"#d59a43",fillOpacity:.9,weight:1}
+      :status==="disused"
+        ?{color:"#69767b",fillColor:"#aeb9bd",fillOpacity:.55,weight:1,dashArray:"3 2"}
+        :{color:"#125c55",fillColor:"#2e8c7f",fillOpacity:.82,weight:1};
+    const marker=L.circleMarker([element.lat,element.lon],{renderer,radius:4,...markerStyle}).addTo(map);
+    marker.bindPopup("<strong>"+escapeHtml(lifecycleStatus(status))+"</strong> · "+escapeHtml(tags["fire_hydrant:type"]||"Fire hydrant")+"<br>"+
       "Ground position: "+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"<br>"+
       "Main diameter: "+escapeHtml(diameterDisplay(tags))+"<br>"+
       "GPS: "+escapeHtml(coordinateDisplay(element))+"<br>"+
@@ -527,13 +595,18 @@ function renderRows(){
     return issueMatch&&(!query||JSON.stringify(element).toLowerCase().includes(query));
   });
   if(currentLocation){
-    matches.sort((a,b)=>distanceMetres(a)-distanceMetres(b));
+    matches.sort((a,b)=>distanceMetres(a)-distanceMetres(b)||objectKey(a).localeCompare(objectKey(b)));
   }
-  const shown=matches.slice(0,250);
+  const shown=matches.slice(0,visibleRows);
+  const remaining=matches.length-shown.length;
   const orderNote=currentLocation?" Nearest hydrants first (straight-line distance).":"";
-  byId("queue-status").textContent="Showing "+fmt(shown.length)+" of "+fmt(matches.length)+" matching hydrants"+(matches.length>250?" (first 250 shown; refine the search to narrow the list).":".")+orderNote;
+  byId("queue-status").textContent="Showing "+fmt(shown.length)+" of "+fmt(matches.length)+" matching hydrants"+
+    (remaining>0?" ("+fmt(remaining)+" remaining).":".")+orderNote;
+  const loadMore=byId("load-more");
+  loadMore.hidden=remaining<=0;
+  if(remaining>0)loadMore.textContent="Show next "+fmt(Math.min(ROWS_PAGE_SIZE,remaining))+" hydrants ("+fmt(remaining)+" remaining)";
   if(!shown.length){
-    byId("rows").innerHTML='<tr><td colspan="6">No hydrants match this filter in the current snapshot.</td></tr>';
+    byId("rows").innerHTML='<tr><td colspan="7">No hydrants match this filter in the current snapshot.</td></tr>';
     return;
   }
   byId("rows").innerHTML=shown.map(element=>{
@@ -542,6 +615,7 @@ function renderRows(){
     const flagHtml=flags.length?flags.map(flag=>'<span class="flag '+(flag==="co_located"?"co-located":"")+'" title="'+escapeHtml(ISSUE_NOTES[flag])+'">'+escapeHtml(ISSUE_LABELS[flag])+"</span>").join(" "):'<span class="muted">No review prompt</span>';
     const url="https://www.openstreetmap.org/"+encodeURIComponent(element.type)+"/"+encodeURIComponent(element.id);
     return "<tr><td><a class='object-link' target='_blank' rel='noopener' href='"+url+"'>"+escapeHtml(element.type+"/"+element.id)+" ↗</a></td>"+
+      "<td><span class='status lifecycle "+lifecycleClass(element.status)+"'>"+lifecycleStatus(element.status)+"</span></td>"+
       "<td>"+escapeHtml(coordinateDisplay(element))+"</td>"+
       "<td>"+escapeHtml(distanceDisplay(element))+"</td>"+
       "<td>"+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"</td>"+
@@ -563,8 +637,9 @@ async function start(){
     selector.addEventListener("change",()=>selector.value==="uk"?renderOverview():selectRegion(selector.value));
     byId("subregion").addEventListener("change",()=>byId("subregion").value==="all"?selectRegion(byId("region").value):selectSubregion(byId("subregion").value));
     byId("region-sort").addEventListener("change",renderRegionRows);
-    byId("issue-filter").addEventListener("change",renderRows);
-    byId("search").addEventListener("input",renderRows);
+    byId("issue-filter").addEventListener("change",()=>{visibleRows=ROWS_PAGE_SIZE;renderRows();});
+    byId("search").addEventListener("input",()=>{visibleRows=ROWS_PAGE_SIZE;renderRows();});
+    byId("load-more").addEventListener("click",()=>{visibleRows+=ROWS_PAGE_SIZE;renderRows();});
     byId("nearest-location").addEventListener("click",toggleLocationSort);
     renderOverview();
   }catch(error){
