@@ -13,8 +13,10 @@ https://moohan.github.io/fire-hydrant-editathon/
 - Disused count: `disused:emergency=fire_hydrant`, kept separate.
 - Tag completeness: the share of active objects with a value for each tracked attribute.
 - Each region has an independent baseline and history. The first successful regional collection establishes that region's baseline, which is preserved on repeat collections within the same day.
-- A refresh that returns fewer than half the previously recorded active objects is rejected as a possible incomplete response; the previous successful snapshot is retained.
+- A refresh below half the previously recorded active objects (rounded up to a whole hydrant) is rejected as a possible incomplete response; the previous successful snapshot is retained.
 - The UK overview adds together the latest successful snapshot from each region. Regional refresh timestamps may differ.
+- Coordinate completeness means that a valid latitude/longitude pair is present; it does not verify that the OSM point is accurately positioned on the physical hydrant cover.
+- Legacy `amenity=fire_hydrant` and disused `disused:emergency=fire_hydrant` objects remain separate from active hydrants and are visually distinguished in the map and register.
 
 The dashboard measures the hydrants currently mapped in OSM. It cannot calculate how many hydrants are missing, or a real-world coverage percentage, without an independent, sufficiently complete and current reference inventory. A mapped count is not a denominator. The regional comparison and tag-completeness figures describe OSM data only.
 
@@ -89,7 +91,7 @@ python scripts/collect_data.py --subregions-for-region scotland
 python scripts/collect_data.py --all-subregions
 ```
 
-Each batch is sequential, pauses between requests, continues after an individual area's failure, rebuilds the overview and reports failures at the end. The previous successful snapshot for a failed area is retained. A full UK run is 361 separate Overpass requests; use a regional batch unless there is a specific reason to refresh the entire catalogue. No local-authority batches are added to the automatic hourly schedule.
+Each batch is sequential, pauses between requests, continues after an individual area's failure, rebuilds the overview and reports failures at the end. The previous successful snapshot for a failed area is retained. Successful partial results are committed and deployed before the workflow reports the batch as failed, so the live dashboard can show both updated areas and failures. A full UK run is 361 separate Overpass requests; use a regional batch unless there is a specific reason to refresh the entire catalogue. No local-authority batches are added to the automatic hourly schedule.
 
 ## North Ayrshire reference-source pilot
 
@@ -106,7 +108,7 @@ python scripts/compare_reference.py \
   --source-version "exact source release or snapshot date"
 ```
 
-The comparison utility writes to the git-ignored private-data/ directory by default and refuses output inside the public site. It retains source record IDs and coordinates only, runs maximum-cardinality/minimum-distance one-to-one matching within 30 m, flags possible duplicate reference records within 2 m, and checks for mapped hydrant signs within 15 m. The initial review bands are 0–5 m (probable match), 5–15 m (ambiguous), 15–30 m (offset or multiple-hydrant check), and no match within 30 m (candidate omission). They are starting points for calibration against matched controls, not automatic decisions. Every unmatched record remains a field-survey lead, not a confirmed missing hydrant.
+The comparison utility writes only to the git-ignored private-data/ directory when the output path is inside the repository; absolute output paths outside the repository are also allowed. It refuses other repository-local output paths, including the public site. It retains source record IDs and coordinates only, runs maximum-cardinality/minimum-distance one-to-one matching within 30 m, flags possible duplicate reference records within 2 m, and checks for mapped hydrant signs within 15 m. The initial review bands are 0–5 m (probable match), 5–15 m (ambiguous), 15–30 m (offset or multiple-hydrant check), and no match within 30 m (candidate omission). They are starting points for calibration against matched controls, not automatic decisions. Every unmatched record remains a field-survey lead, not a confirmed missing hydrant.
 
 The comparison intentionally does not calculate a coverage percentage. Source completeness, current operational status and asset scope are not yet established. It does not create OSM changesets or enable tag prefill.
 
@@ -124,7 +126,7 @@ On UK yellow H plates, the upper figure is the main diameter in millimetres and 
 
 ## Nearest-hydrant sorting
 
-In a regional register, select **Sort nearest to me** and allow the browser to use your current location. The register sorts its filtered hydrants by straight-line distance, with objects that have no usable coordinates at the end. The distance is calculated locally in the browser; the location is not sent to the project or saved. Use the same button to clear the distance sort and remove the coordinates from the page's in-memory state. The feature requires a secure browser context (the GitHub Pages site uses HTTPS) and location permission.
+In a regional register, select **Sort nearest to me** and allow the browser to use your current location. The register supports pagination in batches of 250 and shows active, legacy and disused status separately. The register sorts its filtered hydrants by straight-line distance, with objects that have no usable coordinates at the end. The distance is calculated locally in the browser; the location is not sent to the project or saved. Use the same button to clear the distance sort and remove the coordinates from the page's in-memory state. The feature requires a secure browser context (the GitHub Pages site uses HTTPS) and location permission.
 
 ## Local development
 
@@ -134,6 +136,8 @@ python scripts/collect_data.py
 python scripts/collect_data.py --region yorkshire-and-the-humber
 python scripts/collect_data.py --subregion north-ayrshire
 python -m unittest discover -s tests -v
+node --check site/assets/dashboard.js
+node --test tests/test_dashboard.js
 ```
 
 Then open http://localhost:8000. The collector uses only the Python standard library.
