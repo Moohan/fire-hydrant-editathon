@@ -105,7 +105,8 @@ function distanceMetres(element){
   const deltaLon=radians(element.lon-currentLocation.longitude);
   const a=Math.sin(deltaLat/2)**2+
     Math.cos(lat1)*Math.cos(lat2)*Math.sin(deltaLon/2)**2;
-  return 6371008.8*2*Math.atan2(Math.sqrt(a),Math.sqrt(Math.max(0,1-a)));
+  const boundedA=Math.min(1,Math.max(0,a));
+  return 6371008.8*2*Math.atan2(Math.sqrt(boundedA),Math.sqrt(1-boundedA));
 }
 function distanceDisplay(element){
   const distance=distanceMetres(element);
@@ -129,12 +130,12 @@ function requestCurrentLocation(){
       longitude:position.coords.longitude
     };
     button.disabled=false;
-    button.textContent="Update my location";
+    button.textContent="Clear distance sort";
     status.textContent="Sorted by straight-line distance within this region. Your location stays in this browser and is not sent to the project.";
     renderRows();
   },error=>{
     button.disabled=false;
-    button.textContent=currentLocation?"Update my location":"Sort nearest to me";
+    button.textContent="Sort nearest to me";
     if(error.code===1){
       status.textContent="Location permission was denied. Allow location access in your browser settings and try again.";
     }else if(error.code===2){
@@ -144,7 +145,17 @@ function requestCurrentLocation(){
     }else{
       status.textContent="The browser could not get your location. Try again.";
     }
-  },{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+  },{enableHighAccuracy:false,timeout:15000,maximumAge:30000});
+}
+function toggleLocationSort(){
+  if(currentLocation){
+    currentLocation=null;
+    byId("nearest-location").textContent="Sort nearest to me";
+    byId("location-status").textContent="Distance sorting cleared. Your location has been removed from this page's memory.";
+    renderRows();
+    return;
+  }
+  requestCurrentLocation();
 }
 function qualityFlags(element){
   if(element.status!=="active")return [];
@@ -468,7 +479,7 @@ async function start(){
     byId("region-sort").addEventListener("change",renderRegionRows);
     byId("issue-filter").addEventListener("change",renderRows);
     byId("search").addEventListener("input",renderRows);
-    byId("nearest-location").addEventListener("click",requestCurrentLocation);
+    byId("nearest-location").addEventListener("click",toggleLocationSort);
     renderOverview();
   }catch(error){
     byId("updated").textContent="Data could not be loaded: "+error.message;
