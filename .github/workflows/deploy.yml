@@ -160,6 +160,12 @@ jobs:
     if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.build.outputs.collection_outcome == 'failure'
     steps:
       - name: Report collection failure after publishing successful partial results
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
         run: |
-          echo "::error::One or more collections failed. Successful snapshots and failure statuses were published; rerun the affected scope."
+          if [ "$DEPLOY_RESULT" = "success" ]; then
+            echo "::error::One or more collections failed. Successful snapshots and failure statuses were published; rerun the affected scope."
+          else
+            echo "::error::One or more collections failed, and the dashboard deployment did not succeed. Check the build and deploy jobs before rerunning."
+          fi
           exit 1
