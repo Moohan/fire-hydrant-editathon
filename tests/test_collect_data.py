@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import sys
 import unittest
 from io import BytesIO
 from pathlib import Path
@@ -35,14 +36,47 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(len({r["slug"] for r in regions}), 12)
         self.assertEqual(len({r["area_id"] for r in regions}), 12)
 
-    def test_north_ayrshire_is_configured_as_a_scotland_council_subregion(self):
+    def test_complete_ons_local_authority_catalogue_is_configured(self):
         subregions = collector.CONFIG["subregions"]
-        self.assertEqual(len(subregions), 1)
-        subregion = subregions[0]
-        self.assertEqual(subregion["slug"], "north-ayrshire")
-        self.assertEqual(subregion["region_slug"], "scotland")
-        self.assertEqual(subregion["admin_type"], "council_area")
-        self.assertEqual(subregion["area_id"], 3600000000 + subregion["osm_relation_id"])
+        self.assertEqual(len(subregions), 361)
+        self.assertEqual(len({item["slug"] for item in subregions}), 361)
+        self.assertEqual(len({item["code"] for item in subregions}), 361)
+        self.assertEqual(len({item["osm_relation_id"] for item in subregions}), 361)
+        self.assertEqual(len({item["area_id"] for item in subregions}), 361)
+        region_slugs = {item["slug"] for item in collector.CONFIG["regions"]}
+        self.assertTrue(all(item["region_slug"] in region_slugs for item in subregions))
+        self.assertTrue(all(item["area_id"] == 3600000000 + item["osm_relation_id"] for item in subregions))
+        self.assertEqual(
+            {country: sum(item["country"] == country for item in subregions)
+             for country in ("England", "Scotland", "Wales", "Northern Ireland")},
+            {"England": 296, "Scotland": 32, "Wales": 22, "Northern Ireland": 11},
+        )
+
+    def test_local_authority_types_preserve_national_terminology_and_osm_levels(self):
+        subregions = {item["slug"]: item for item in collector.CONFIG["subregions"]}
+        self.assertEqual(subregions["north-ayrshire"]["admin_type"], "council_area")
+        self.assertEqual(subregions["north-ayrshire"]["admin_level"], 6)
+        self.assertEqual(subregions["north-ayrshire"]["osm_relation_id"], 1910014)
+        self.assertEqual(subregions["cardiff"]["admin_type"], "principal_area")
+        self.assertEqual(subregions["cardiff"]["admin_level"], 6)
+        self.assertEqual(subregions["belfast"]["admin_type"], "local_government_district")
+        self.assertEqual(subregions["belfast"]["admin_level"], 7)
+        self.assertEqual(subregions["camden"]["admin_type"], "inner_london_borough")
+        self.assertEqual(subregions["camden"]["admin_level"], 8)
+        self.assertEqual(collector.CONFIG["subregion_catalogue"]["area_count"], 361)
+        self.assertEqual(subregions["rutland"]["admin_type"], "unitary_authority")
+        self.assertEqual(subregions["rutland"]["admin_level"], 6)
+        catalogue = collector.CONFIG["subregion_catalogue"]
+        self.assertIn("local-authority-districts-december-2025-boundaries-uk-bfe", catalogue["source_url"])
+        self.assertNotEqual(catalogue["source_url"], catalogue["crosswalk_url"])
+        lookup = collector.CONFIG["subregion_catalogue"]["osm_relation_lookup"]
+        self.assertEqual(lookup["matched_by_ref_gss"] + lookup["verified_existing_relation_fallbacks"] + lookup["northern_ireland_relations_from_parent_boundary_query"], 361)
+
+    def test_ended_osm_boundary_relations_are_retained_as_review_metadata(self):
+        subregions = collector.CONFIG["subregions"]
+        ended = [item for item in subregions if item.get("osm_boundary_end_date")]
+        self.assertTrue(ended)
+        self.assertTrue(all(item["osm_boundary_end_date"] for item in ended))
 
     def test_scheduler_selects_unattempted_then_oldest_region(self):
         with TemporaryDirectory() as tmp:
@@ -71,6 +105,27 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(pause.call_count, len(regions) - 1)
         overview.assert_called_once()
 
+    def test_collect_subregions_for_region_only_collects_matching_parent_sequentially(self):
+        scotland = [item for item in collector.CONFIG["subregions"] if item["region_slug"] == "scotland"]
+        visited = []
+        def fake_collect(item, scope):
+            visited.append((item["slug"], scope))
+        with patch.object(collector, "collect", side_effect=fake_collect), \
+             patch.object(collector.time, "sleep") as pause, \
+             patch.object(collector, "build_overview") as overview:
+            collector.collect_subregions_for_region("scotland")
+        self.assertEqual(len(visited), 32)
+        self.assertEqual({slug for slug, _ in visited}, {item["slug"] for item in scotland})
+        self.assertTrue(all(scope == "subregion" for _, scope in visited))
+        self.assertEqual(pause.call_count, 31)
+        overview.assert_called_once()
+
+    def test_collect_subregions_for_unknown_region_fails_without_collection(self):
+        with patch.object(collector, "collect") as collect:
+            with self.assertRaisesRegex(ValueError, "Unknown ITL1 region"):
+                collector.collect_subregions_for_region("not-a-region")
+        collect.assert_not_called()
+
     def test_query_targets_only_selected_region_and_all_status_tags(self):
         query = collector.query_text(self.region)
         self.assertIn(f"area({self.region['area_id']})", query)
@@ -85,7 +140,7 @@ class CollectorTests(unittest.TestCase):
     def test_subregion_collection_writes_separate_snapshot_and_signs(self):
         with TemporaryDirectory() as tmp:
             data = Path(tmp)
-            subregion = collector.CONFIG["subregions"][0]
+            subregion = next(item for item in collector.CONFIG["subregions"] if item["slug"] == "north-ayrshire")
             config = dict(collector.CONFIG)
             config["regions"] = [collector.CONFIG["regions"][0]]
             config["subregions"] = [subregion]
@@ -118,6 +173,62 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(state["status"]["subregion:north-ayrshire"], "success")
         self.assertEqual(overview["subregions"][0]["summary"]["active_count"], 1)
         self.assertTrue(history_exists)
+
+    def test_first_empty_local_authority_collection_establishes_zero_baseline(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            subregion = next(item for item in collector.CONFIG["subregions"] if item["slug"] == "isles-of-scilly")
+            config = dict(collector.CONFIG)
+            config["subregions"] = [subregion]
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-20T14:21:35Z"},
+                "elements": [{"type": "area", "id": subregion["area_id"]}],
+            }
+            with patch.object(collector, "DATA", data), \
+                 patch.object(collector, "REGION_DATA", data / "regions"), \
+                 patch.object(collector, "SUBREGION_DATA", data / "subregions"), \
+                 patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                 patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                 patch.object(collector, "CONFIG", config), \
+                 patch.object(collector, "now_utc", return_value="2026-12-20T14:22:00Z"), \
+                 patch.object(collector, "fetch", return_value=raw):
+                collector.collect(subregion, scope="subregion")
+                snapshot_path, history_path = collector.subregion_paths(subregion)
+                snapshot = json.loads(snapshot_path.read_text())
+                history = json.loads(history_path.read_text())
+                state = json.loads((data / "refresh-state.json").read_text())
+            self.assertEqual(snapshot["summary"]["active_count"], 0)
+            self.assertEqual(snapshot["elements"], [])
+            self.assertEqual(snapshot["osm_data_timestamp"], raw["osm3s"]["timestamp_osm_base"])
+            self.assertEqual(history["baseline_active_count"], 0)
+            self.assertEqual(history["records"][0]["active_count"], 0)
+            self.assertTrue(history["records"][0]["is_baseline"])
+            self.assertEqual(state["status"]["subregion:isles-of-scilly"], "success")
+
+    def test_empty_first_regional_collection_is_still_rejected(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-20T14:21:35Z"},
+                "elements": [{"type": "area", "id": self.region["area_id"]}],
+            }
+            with patch.object(collector, "DATA", data), \
+                 patch.object(collector, "REGION_DATA", data / "regions"), \
+                 patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                 patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                 patch.object(collector, "CONFIG", {**collector.CONFIG, "regions": [self.region]}), \
+                 patch.object(collector, "now_utc", return_value="2026-12-20T14:22:00Z"), \
+                 patch.object(collector, "fetch", return_value=raw):
+                with self.assertRaisesRegex(RuntimeError, "minimum expected is 1"):
+                    collector.collect(self.region)
+
+    def test_empty_subregion_argument_is_rejected(self):
+        with patch.object(sys, "argv", ["collect_data.py", "--subregion", ""]), \
+             patch.object(collector, "choose_region") as choose_region:
+            with self.assertRaises(SystemExit) as raised:
+                collector.main()
+        self.assertEqual(raised.exception.code, 2)
+        choose_region.assert_not_called()
 
     def test_normalise_sign_keeps_signs_out_of_the_hydrant_register(self):
         item = {"type": "node", "id": 4, "lat": 55.6, "lon": -4.7, "tags": {"emergency": "fire_hydrant_sign", "user": "private"}}

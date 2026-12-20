@@ -31,6 +31,7 @@ const ISSUE_NOTES={
   co_located:"Another mapped hydrant has exactly the same coordinates. Check whether both objects represent separate features."
 };
 let overview=null;
+let latestScopeRequest=0;
 let regionSnapshots={};
 let subregionSnapshots={};
 let subregions=[];
@@ -304,6 +305,7 @@ function formatDate(value){
   return new Date(value).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 }
 function renderOverview(){
+  latestScopeRequest+=1;
   byId("uk-overview").hidden=false;
   byId("region-detail").hidden=true;
   byId("subregion-control").hidden=true;
@@ -333,6 +335,20 @@ function openOpportunity(issue,regions){
     selectRegion(target.slug);
   }
 }
+function subregionTypeLabel(item){
+  const labels={
+    council_area:"Council area",
+    principal_area:"Principal area",
+    local_government_district:"Local government district",
+    unitary_authority:"Unitary authority",
+    non_metropolitan_district:"District",
+    metropolitan_district:"Metropolitan district",
+    inner_london_borough:"Inner London borough",
+    outer_london_borough:"Outer London borough",
+    sui_generis:"City of London"
+  };
+  return labels[item?.admin_type]||"Local-authority area";
+}
 function updateSubregionControl(regionSlug, selected="all"){
   const region=overview.regions.find(item=>item.slug===regionSlug);
   const available=subregions.filter(item=>item.region_slug===regionSlug);
@@ -340,7 +356,7 @@ function updateSubregionControl(regionSlug, selected="all"){
   const select=byId("subregion");
   control.hidden=available.length===0;
   select.innerHTML='<option value="all">All of '+escapeHtml(region?.name||"this region")+'</option>'+
-    available.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(item.admin_type||"local authority")+'</option>').join("");
+    available.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(subregionTypeLabel(item))+'</option>').join("");
   select.value=available.some(item=>item.slug===selected)?selected:"all";
 }
 function renderSubregionRows(regionSlug){
@@ -365,6 +381,7 @@ function renderSubregionRows(regionSlug){
   );
 }
 async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
+  const requestSequence=++latestScopeRequest;
   byId("uk-overview").hidden=true;
   byId("region-detail").hidden=false;
   byId("region-title").textContent=name;
@@ -376,8 +393,10 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     const basePath=scope==="subregion"?"data/subregions/":"data/regions/";
     const emptySnapshot={region:{name,slug},scope,generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[],signs:[]};
     const snapshot=cache[slug]||await json(basePath+slug+"/snapshot.json").catch(()=>emptySnapshot);
+    if(requestSequence!==latestScopeRequest)return;
     cache[slug]=snapshot;
     const history=await json(basePath+slug+"/history.json").catch(()=>({records:[]}));
+    if(requestSequence!==latestScopeRequest)return;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
@@ -404,6 +423,7 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     drawDetailCharts(snapshot.summary||{});
     renderRows();
   }catch(error){
+    if(requestSequence!==latestScopeRequest)return;
     byId("region-refresh").textContent="Snapshot could not be loaded.";
     byId("updated").textContent=error.message;
   }
@@ -426,7 +446,7 @@ async function selectSubregion(slug){
   renderSubregionRows(parent.slug);
   await loadScope({
     slug:subregion.slug,
-    name:subregion.name+" council area",
+    name:subregion.name+" · "+subregionTypeLabel(subregion),
     scope:"subregion",
     metadata:subregion,
     parentRegionSlug:parent.slug

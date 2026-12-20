@@ -423,9 +423,13 @@ def build_overview():
             "name": subregion["name"],
             "code": subregion.get("code"),
             "region_slug": subregion["region_slug"],
+            "country": subregion.get("country"),
             "admin_type": subregion.get("admin_type", "local_authority"),
             "admin_level": subregion.get("admin_level"),
             "osm_relation_id": subregion.get("osm_relation_id"),
+            "osm_boundary_source": subregion.get("osm_boundary_source"),
+            "osm_boundary_end_date": subregion.get("osm_boundary_end_date"),
+            "osm_boundary_name": subregion.get("osm_boundary_name"),
             "status": "ready" if ready else "awaiting_first_refresh",
             "generated_at": snapshot.get("generated_at"),
             "last_attempted_at": refresh_state.get("last_attempted_at", {}).get(key),
@@ -458,6 +462,7 @@ def build_overview():
     overview = {
         "schema_version": 3,
         "generated_at": now_utc(),
+        "subregion_catalogue": CONFIG.get("subregion_catalogue", {}),
         "region_count": len(CONFIG["regions"]),
         "ready_region_count": sum(r["status"] == "ready" for r in region_rows),
         "subregion_count": len(subregion_rows),
@@ -491,13 +496,21 @@ def collect(area, scope="region"):
         signs = [e for item in raw.get("elements", []) if (e := normalise_sign(item))]
         elements.sort(key=lambda e: (e["type"], e["id"]))
         signs.sort(key=lambda e: (e["type"], e["id"]))
-        minimum = int(CONFIG.get("minimum_expected_elements", 1))
-        if len(elements) < minimum:
-            raise RuntimeError(f"{scope.title()} result contained {len(elements)} hydrants; minimum expected is {minimum}. Previous snapshot retained.")
-        summary = summarise(elements)
         snapshot_path, history_path = scope_paths(area, scope)
         previous = read_json(snapshot_path, {})
         history = read_json(history_path, {"schema_version": 1, "records": []})
+        minimum = int(CONFIG.get("minimum_expected_elements", 1))
+        allow_empty_first_subregion = (
+            scope == "subregion"
+            and not elements
+            and not previous.get("generated_at")
+        )
+        if len(elements) < minimum and not allow_empty_first_subregion:
+            raise RuntimeError(
+                f"{scope.title()} result contained {len(elements)} hydrants; "
+                f"minimum expected is {minimum}. Previous snapshot retained."
+            )
+        summary = summarise(elements)
         previous_active_count = sum(e.get("status") == "active" for e in previous.get("elements", []))
         minimum_ratio = float(CONFIG.get("minimum_previous_count_ratio", 0.5))
         if previous.get("generated_at") and previous_active_count:
@@ -581,23 +594,22 @@ def collect_all_regions():
 
 
 def choose_subregion():
-    """Choose the least recently attempted configured council-area subregion."""
+    """Choose the least recently attempted configured local-authority subregion."""
     subregions = CONFIG.get("subregions", [])
     if not subregions:
-        raise RuntimeError("No council-area subregions are configured.")
+        raise RuntimeError("No local-authority subregions are configured.")
     state = read_json(REFRESH_STATE, {"last_attempted_at": {}})
     attempts = state.get("last_attempted_at", {})
     return min(subregions, key=lambda item: (attempts.get(scope_state_key(item, "subregion"), ""), subregions.index(item)))
 
 
-def collect_all_subregions():
-    """Collect each configured subregion sequentially, retaining successful snapshots."""
-    subregions = CONFIG.get("subregions", [])
+def collect_subregions(subregions, scope_label):
+    """Collect a selected list of local-authority areas sequentially, retaining successes."""
     if not subregions:
-        raise RuntimeError("No council-area subregions are configured.")
+        raise RuntimeError(f"No local-authority areas are configured for {scope_label}.")
     failures = []
     for index, subregion in enumerate(subregions):
-        print(f"\\n[{index + 1}/{len(subregions)}] Collecting {subregion['name']} ({subregion['slug']})", flush=True)
+        print(f"\n[{index + 1}/{len(subregions)}] Collecting {subregion['name']} ({subregion['slug']})", flush=True)
         try:
             collect(subregion, scope="subregion")
         except Exception as exc:
@@ -608,8 +620,24 @@ def collect_all_subregions():
     build_overview()
     if failures:
         details = "; ".join(f"{name}: {error}" for name, error in failures)
-        raise RuntimeError(f"{len(failures)} of {len(subregions)} subregion collections failed. {details}")
-    print(f"All {len(subregions)} subregions collected successfully.", flush=True)
+        raise RuntimeError(
+            f"{len(failures)} of {len(subregions)} local-authority area collections failed in {scope_label}. {details}"
+        )
+    print(f"All {len(subregions)} local-authority areas collected successfully for {scope_label}.", flush=True)
+
+
+def collect_all_subregions():
+    """Collect every configured local-authority area sequentially."""
+    collect_subregions(CONFIG.get("subregions", []), "the UK")
+
+
+def collect_subregions_for_region(region_slug):
+    """Collect all local-authority areas assigned to one ITL1 region."""
+    region = next((item for item in CONFIG["regions"] if item["slug"] == region_slug), None)
+    if region is None:
+        raise ValueError(f"Unknown ITL1 region: {region_slug}")
+    subregions = [item for item in CONFIG.get("subregions", []) if item["region_slug"] == region_slug]
+    collect_subregions(subregions, region["name"])
 
 
 def main():
@@ -617,8 +645,9 @@ def main():
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect one specific ITL1 region.")
     selection.add_argument("--all-regions", action="store_true", help="Collect every configured ITL1 region sequentially.")
-    selection.add_argument("--subregion", choices=[r["slug"] for r in CONFIG.get("subregions", [])], help="Collect one council-area subregion.")
-    selection.add_argument("--all-subregions", action="store_true", help="Collect every configured council-area subregion sequentially.")
+    selection.add_argument("--subregion", help="Collect one local-authority area by slug.")
+    selection.add_argument("--subregions-for-region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect all local-authority areas within one ITL1 region.")
+    selection.add_argument("--all-subregions", action="store_true", help="Collect all 361 local-authority areas sequentially.")
     args = parser.parse_args()
     if args.all_regions:
         collect_all_regions()
@@ -626,9 +655,14 @@ def main():
     if args.all_subregions:
         collect_all_subregions()
         return
-    if args.subregion:
-        area = next(r for r in CONFIG["subregions"] if r["slug"] == args.subregion)
-        print(f"Selected subregion: {area['name']} ({area['slug']})", flush=True)
+    if args.subregions_for_region:
+        collect_subregions_for_region(args.subregions_for_region)
+        return
+    if args.subregion is not None:
+        area = next((r for r in CONFIG["subregions"] if r["slug"] == args.subregion), None)
+        if area is None:
+            parser.error(f"Unknown local-authority area slug: {args.subregion!r}")
+        print(f"Selected local-authority area: {area['name']} ({area['slug']})", flush=True)
         collect(area, scope="subregion")
         return
     region = next((r for r in CONFIG["regions"] if r["slug"] == args.region), None) if args.region else choose_region()
