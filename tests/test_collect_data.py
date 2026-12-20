@@ -63,6 +63,8 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(subregions["camden"]["admin_type"], "inner_london_borough")
         self.assertEqual(subregions["camden"]["admin_level"], 8)
         self.assertEqual(collector.CONFIG["subregion_catalogue"]["area_count"], 361)
+        lookup = collector.CONFIG["subregion_catalogue"]["osm_relation_lookup"]
+        self.assertEqual(lookup["matched_by_ref_gss"] + lookup["verified_existing_relation_fallbacks"] + lookup["northern_ireland_relations_from_parent_boundary_query"], 361)
 
     def test_ended_osm_boundary_relations_are_retained_as_review_metadata(self):
         subregions = collector.CONFIG["subregions"]
