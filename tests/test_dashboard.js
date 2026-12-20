@@ -160,8 +160,8 @@ async function bootDashboard({ overview, snapshot, history, failures = {} }) {
   const routes = new Map([
     ["data/overview.json", { status: 200, body: overview }],
   ]);
-  if (snapshot !== undefined) routes.set("data/regions/scotland/snapshot.json", snapshot);
-  if (history !== undefined) routes.set("data/regions/scotland/history.json", history);
+  if (snapshot !== undefined) routes.set("data/regions/scotland/snapshot.json", { status: 200, body: snapshot });
+  if (history !== undefined) routes.set("data/regions/scotland/history.json", { status: 200, body: history });
 
   const fetch = async url => {
     const failure = failures[url];
