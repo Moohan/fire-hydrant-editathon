@@ -92,6 +92,34 @@ class ReferenceComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
             compare_reference.validate_private_output(compare_reference.PUBLIC_SITE / "data" / "comparison.json")
 
+    def test_private_output_cannot_escape_into_public_site_through_symlinks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "repo"
+            site = root / "site"
+            site.mkdir(parents=True)
+            private = root / "private-data"
+            private.symlink_to(site, target_is_directory=True)
+            with patch.object(compare_reference, "ROOT", root), \
+                 patch.object(compare_reference, "REPOSITORY_ROOT", root), \
+                 patch.object(compare_reference, "PUBLIC_SITE", site), \
+                 patch.object(compare_reference, "PRIVATE_DATA", private):
+                with self.assertRaisesRegex(ValueError, "public site directory"):
+                    compare_reference.validate_private_output(private / "comparison.json")
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "repo"
+            site = root / "site"
+            private = root / "private-data"
+            site.mkdir(parents=True)
+            private.mkdir()
+            (site / "private-link").symlink_to(private, target_is_directory=True)
+            with patch.object(compare_reference, "ROOT", root), \
+                 patch.object(compare_reference, "REPOSITORY_ROOT", root), \
+                 patch.object(compare_reference, "PUBLIC_SITE", site), \
+                 patch.object(compare_reference, "PRIVATE_DATA", private):
+                with self.assertRaisesRegex(ValueError, "public site directory"):
+                    compare_reference.validate_private_output(site / "private-link" / "comparison.json")
+
     def test_output_is_allowed_inside_git_ignored_private_data(self):
         output = compare_reference.validate_private_output(
             compare_reference.PRIVATE_DATA / "north-ayrshire" / "comparison.json"
