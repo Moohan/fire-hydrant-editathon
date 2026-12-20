@@ -90,7 +90,7 @@ class ReferenceComparisonTests(unittest.TestCase):
     def test_output_cannot_be_written_to_an_unignored_repository_path(self):
         with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
             compare_reference.validate_private_output(compare_reference.ROOT / "comparison.json")
-        with self.assertRaisesRegex(ValueError, "public site directory|git-ignored private-data"):
+        with self.assertRaisesRegex(ValueError, "public site directory"):
             compare_reference.validate_private_output(compare_reference.PUBLIC_SITE / "data" / "comparison.json")
 
     def test_private_output_cannot_escape_into_public_site_through_symlinks(self):
@@ -120,6 +120,24 @@ class ReferenceComparisonTests(unittest.TestCase):
                  patch.object(compare_reference, "PRIVATE_DATA", private):
                 with self.assertRaisesRegex(ValueError, "public site directory"):
                     compare_reference.validate_private_output(site / "private-link" / "comparison.json")
+
+
+    def test_output_resolution_preserves_symlink_and_parent_component_semantics(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "repo"
+            site = root / "site"
+            private = root / "private-data"
+            actual = private / "actual" / "nested"
+            site.mkdir(parents=True)
+            actual.mkdir(parents=True)
+            (private / "alias").symlink_to(actual, target_is_directory=True)
+            requested = private / "alias" / ".." / "comparison.json"
+            with patch.object(compare_reference, "ROOT", root), \\
+                 patch.object(compare_reference, "REPOSITORY_ROOT", root), \\
+                 patch.object(compare_reference, "PUBLIC_SITE", site), \\
+                 patch.object(compare_reference, "PRIVATE_DATA", private):
+                output = compare_reference.validate_private_output(requested)
+            self.assertEqual(output, actual.parent / "comparison.json")
 
     def test_output_is_allowed_inside_git_ignored_private_data(self):
         output = compare_reference.validate_private_output(
