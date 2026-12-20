@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import sys
 import unittest
 from io import BytesIO
 from pathlib import Path
@@ -63,6 +64,11 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(subregions["camden"]["admin_type"], "inner_london_borough")
         self.assertEqual(subregions["camden"]["admin_level"], 8)
         self.assertEqual(collector.CONFIG["subregion_catalogue"]["area_count"], 361)
+        self.assertEqual(subregions["rutland"]["admin_type"], "unitary_authority")
+        self.assertEqual(subregions["rutland"]["admin_level"], 6)
+        catalogue = collector.CONFIG["subregion_catalogue"]
+        self.assertIn("local-authority-districts-december-2025-boundaries-uk-bfe", catalogue["source_url"])
+        self.assertNotEqual(catalogue["source_url"], catalogue["crosswalk_url"])
         lookup = collector.CONFIG["subregion_catalogue"]["osm_relation_lookup"]
         self.assertEqual(lookup["matched_by_ref_gss"] + lookup["verified_existing_relation_fallbacks"] + lookup["northern_ireland_relations_from_parent_boundary_query"], 361)
 
@@ -167,6 +173,62 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(state["status"]["subregion:north-ayrshire"], "success")
         self.assertEqual(overview["subregions"][0]["summary"]["active_count"], 1)
         self.assertTrue(history_exists)
+
+    def test_first_empty_local_authority_collection_establishes_zero_baseline(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            subregion = next(item for item in collector.CONFIG["subregions"] if item["slug"] == "isles-of-scilly")
+            config = dict(collector.CONFIG)
+            config["subregions"] = [subregion]
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-20T14:21:35Z"},
+                "elements": [{"type": "area", "id": subregion["area_id"]}],
+            }
+            with patch.object(collector, "DATA", data), \
+                 patch.object(collector, "REGION_DATA", data / "regions"), \
+                 patch.object(collector, "SUBREGION_DATA", data / "subregions"), \
+                 patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                 patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                 patch.object(collector, "CONFIG", config), \
+                 patch.object(collector, "now_utc", return_value="2026-12-20T14:22:00Z"), \
+                 patch.object(collector, "fetch", return_value=raw):
+                collector.collect(subregion, scope="subregion")
+                snapshot_path, history_path = collector.subregion_paths(subregion)
+                snapshot = json.loads(snapshot_path.read_text())
+                history = json.loads(history_path.read_text())
+                state = json.loads((data / "refresh-state.json").read_text())
+            self.assertEqual(snapshot["summary"]["active_count"], 0)
+            self.assertEqual(snapshot["elements"], [])
+            self.assertEqual(snapshot["osm_data_timestamp"], raw["osm3s"]["timestamp_osm_base"])
+            self.assertEqual(history["baseline_active_count"], 0)
+            self.assertEqual(history["records"][0]["active_count"], 0)
+            self.assertTrue(history["records"][0]["is_baseline"])
+            self.assertEqual(state["status"]["subregion:isles-of-scilly"], "success")
+
+    def test_empty_first_regional_collection_is_still_rejected(self):
+        with TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            raw = {
+                "osm3s": {"timestamp_osm_base": "2026-12-20T14:21:35Z"},
+                "elements": [{"type": "area", "id": self.region["area_id"]}],
+            }
+            with patch.object(collector, "DATA", data), \
+                 patch.object(collector, "REGION_DATA", data / "regions"), \
+                 patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                 patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                 patch.object(collector, "CONFIG", {**collector.CONFIG, "regions": [self.region]}), \
+                 patch.object(collector, "now_utc", return_value="2026-12-20T14:22:00Z"), \
+                 patch.object(collector, "fetch", return_value=raw):
+                with self.assertRaisesRegex(RuntimeError, "minimum expected is 1"):
+                    collector.collect(self.region)
+
+    def test_empty_subregion_argument_is_rejected(self):
+        with patch.object(sys, "argv", ["collect_data.py", "--subregion", ""]), \
+             patch.object(collector, "choose_region") as choose_region:
+            with self.assertRaises(SystemExit) as raised:
+                collector.main()
+        self.assertEqual(raised.exception.code, 2)
+        choose_region.assert_not_called()
 
     def test_normalise_sign_keeps_signs_out_of_the_hydrant_register(self):
         item = {"type": "node", "id": 4, "lat": 55.6, "lon": -4.7, "tags": {"emergency": "fire_hydrant_sign", "user": "private"}}
