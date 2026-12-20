@@ -462,6 +462,7 @@ def build_overview():
     overview = {
         "schema_version": 3,
         "generated_at": now_utc(),
+        "subregion_catalogue": CONFIG.get("subregion_catalogue", {}),
         "region_count": len(CONFIG["regions"]),
         "ready_region_count": sum(r["status"] == "ready" for r in region_rows),
         "subregion_count": len(subregion_rows),
