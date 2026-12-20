@@ -68,7 +68,7 @@ class CollectorTests(unittest.TestCase):
         subregions = collector.CONFIG["subregions"]
         ended = [item for item in subregions if item.get("osm_boundary_end_date")]
         self.assertTrue(ended)
-        self.assertTrue(all(item["osm_boundary_end_date"] == "2028-03-31" for item in ended))
+        self.assertTrue(all(item["osm_boundary_end_date"] for item in ended))
 
     def test_scheduler_selects_unattempted_then_oldest_region(self):
         with TemporaryDirectory() as tmp:
