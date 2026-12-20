@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import time
 from urllib.parse import urlencode
@@ -514,7 +515,7 @@ def collect(area, scope="region"):
         previous_active_count = sum(e.get("status") == "active" for e in previous.get("elements", []))
         minimum_ratio = float(CONFIG.get("minimum_previous_count_ratio", 0.5))
         if previous.get("generated_at") and previous_active_count:
-            minimum_count = int(previous_active_count * minimum_ratio)
+            minimum_count = math.ceil(previous_active_count * minimum_ratio)
             if summary["active_count"] < minimum_count:
                 raise RuntimeError(
                     f"{scope.title()} result contained {summary['active_count']} active hydrants, "
