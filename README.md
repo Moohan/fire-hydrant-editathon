@@ -16,7 +16,7 @@ https://moohan.github.io/fire-hydrant-editathon/
 - A refresh that returns fewer than half the previously recorded active objects is rejected as a possible incomplete response; the previous successful snapshot is retained.
 - The UK overview adds together the latest successful snapshot from each region. Regional refresh timestamps may differ.
 
-The dashboard measures the hydrants currently mapped in OSM. It cannot calculate how many hydrants are missing, or a real-world coverage percentage, without an independent, sufficiently complete and current reference inventory. A mapped count is not a denominator. The regional comparison and tag-completeness figures describe OSM data only.
+The dashboard measures the hydrants currently mapped in OSM. It cannot calculate how many hydrants are missing, or a real-world coverage percentage, without an independent, sufficiently complete and current reference inventory. A mapped count is not a denominator. The regional comparison and tag-completeness figures describe OSM data only. A valid coordinate is not evidence that the point is accurately placed on the physical hydrant cover.
 
 Mapper usernames, user IDs and changeset IDs are not retained. OSM data is available under the ODbL; map and data attribution are shown on the dashboard.
 
@@ -89,7 +89,7 @@ python scripts/collect_data.py --subregions-for-region scotland
 python scripts/collect_data.py --all-subregions
 ```
 
-Each batch is sequential, pauses between requests, continues after an individual area's failure, rebuilds the overview and reports failures at the end. The previous successful snapshot for a failed area is retained. A full UK run is 361 separate Overpass requests; use a regional batch unless there is a specific reason to refresh the entire catalogue. No local-authority batches are added to the automatic hourly schedule.
+Each batch is sequential, pauses between requests, continues after an individual area's failure, rebuilds the overview and reports failures at the end. Successful results and failure statuses are deployed even when part of a batch fails; the workflow still ends as failed so unsuccessful areas can be retried. The previous successful snapshot for a failed area is retained. A full UK run is 361 separate Overpass requests; use a regional batch unless there is a specific reason to refresh the entire catalogue. No local-authority batches are added to the automatic hourly schedule.
 
 ## North Ayrshire reference-source pilot
 
