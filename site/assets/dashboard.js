@@ -31,6 +31,7 @@ const ISSUE_NOTES={
   co_located:"Another mapped hydrant has exactly the same coordinates. Check whether both objects represent separate features."
 };
 let overview=null;
+let latestScopeRequest=0;
 let regionSnapshots={};
 let subregionSnapshots={};
 let subregions=[];
@@ -304,6 +305,7 @@ function formatDate(value){
   return new Date(value).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 }
 function renderOverview(){
+  latestScopeRequest+=1;
   byId("uk-overview").hidden=false;
   byId("region-detail").hidden=true;
   byId("subregion-control").hidden=true;
@@ -379,6 +381,7 @@ function renderSubregionRows(regionSlug){
   );
 }
 async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
+  const requestSequence=++latestScopeRequest;
   byId("uk-overview").hidden=true;
   byId("region-detail").hidden=false;
   byId("region-title").textContent=name;
@@ -390,8 +393,10 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     const basePath=scope==="subregion"?"data/subregions/":"data/regions/";
     const emptySnapshot={region:{name,slug},scope,generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[],signs:[]};
     const snapshot=cache[slug]||await json(basePath+slug+"/snapshot.json").catch(()=>emptySnapshot);
+    if(requestSequence!==latestScopeRequest)return;
     cache[slug]=snapshot;
     const history=await json(basePath+slug+"/history.json").catch(()=>({records:[]}));
+    if(requestSequence!==latestScopeRequest)return;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
@@ -418,6 +423,7 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     drawDetailCharts(snapshot.summary||{});
     renderRows();
   }catch(error){
+    if(requestSequence!==latestScopeRequest)return;
     byId("region-refresh").textContent="Snapshot could not be loaded.";
     byId("updated").textContent=error.message;
   }
