@@ -1,6 +1,6 @@
 # Fire Hydrant Editathon Dashboard
 
-A static dashboard for tracking OpenStreetMap fire hydrant mapping across the United Kingdom. It shows regional mapped-object counts, daily change, tag completeness, hydrant types, maps and an inspectable register.
+A community editathon dashboard for improving fire hydrant mapping in OpenStreetMap across the United Kingdom. Its first priority is finding hydrants that are missing from OSM; its second is improving the location and useful details of hydrants already mapped. The intended audience is the wider OSM community, including contributors discovering the project through Reddit. The project is motivated by the value of accurate hydrant data to firefighters.
 
 ## Live site
 
@@ -16,7 +16,19 @@ https://moohan.github.io/fire-hydrant-editathon/
 - A refresh that returns fewer than half the previously recorded active objects is rejected as a possible incomplete response; the previous successful snapshot is retained.
 - The UK overview adds together the latest successful snapshot from each region. Regional refresh timestamps may differ.
 
-This measures what is mapped in OSM; it is not an authoritative hydrant register. Missing OSM objects do not prove that no hydrant exists. Mapper usernames, user IDs and changeset IDs are not retained. OSM data is available under the ODbL; map and data attribution are shown on the dashboard.
+The dashboard measures the hydrants currently mapped in OSM. It cannot calculate how many hydrants are missing, or a real-world coverage percentage, without an independent, sufficiently complete and current reference inventory. A mapped count is not a denominator. The regional comparison and tag-completeness figures describe OSM data only.
+
+Mapper usernames, user IDs and changeset IDs are not retained. OSM data is available under the ODbL; map and data attribution are shown on the dashboard.
+
+## Finding hydrants missing from OSM
+
+Finding unmapped hydrants is the primary goal of the editathon. Potential sources include local knowledge, field surveys, local-authority open data and water-company or fire-service records where they can be shared and used compatibly with OSM's licence.
+
+The Improvement Service publishes [Safety Features – Scotland](https://data.spatialhub.scot/dataset/safety_features-is), an open aggregation of safety-feature locations supplied by participating local authorities, including some fire hydrants. Its coverage is partial and it is not a complete Scottish hydrant inventory. It can help identify candidate omissions in contributing areas, but an unmatched point should be checked before being added to OSM.
+
+SFRS says the most up-to-date Scottish Water public-main and hydrant plans are supplied for requested locations through Scottish Water's nominated third parties; it does not provide a public nationwide download on that page. See [SFRS water planning information](https://www.firescotland.gov.uk/businesses-and-landlords/water-planning-and-building-warrant-information/).
+
+Use external records as leads, not as automatic additions. Check for existing OSM objects, source accuracy and licensing. Any bulk import must be discussed with the local OSM community and follow the [OSM import guidelines](https://wiki.openstreetmap.org/wiki/Import/Guidelines).
 
 ## Regional collection
 
@@ -47,18 +59,13 @@ The regional list follows the 12 UK ITL1 regions. The collector uses the corresp
 
 The dashboard shows candidates for review, not confirmed tagging errors. It highlights missing or unusual type and position values, comment-like diameter values, and distinct OSM objects with identical coordinates. It does not automatically modify OSM objects. The type and position checks use the commonly documented values in the [OSM fire hydrant tagging guidance](https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant). Missing optional values should only be added when they can be observed or reliably sourced.
 
-## Firefighter-oriented information
+## Useful hydrant information
 
-The dashboard prioritises information that helps crews find and identify a mapped hydrant:
+Once a hydrant is found, record its location accurately and add details that can be observed or reliably sourced. The OSM point should represent the actual cover or outlet, not the nearby sign. The approved `fire_hydrant:position` values describe whether it is in a road lane, parking area, pavement/sidewalk or green space.
 
-- **GPS position:** the OSM hydrant point should be placed on the actual cover or outlet, not on the nearby yellow marker plate.
-- **Ground position:** use `fire_hydrant:position` to record whether the cover is at the side of a road lane, on the pavement, in a green/verge area or in a parking area.
-- **Main diameter:** `fire_hydrant:diameter` is the nominal diameter of the underground water main feeding the hydrant, not the hydrant coupling size. Under OSM's convention, a bare number is millimetres; an imperial value must be explicit, for example `4"`. The dashboard displays the original value and a metric equivalent for inch values, without rewriting the source tag. Small bare values from 1 to 12 are flagged as possible old-inch entries for human verification; they remain interpreted as millimetres under the OSM convention. If no diameter is shown or legible on the plate, use `fire_hydrant:diameter:signed=no` rather than guessing. The tag is documented as an indication that no signed diameter is available.
+The approved `fire_hydrant:diameter` tag describes the nominal diameter of the underground main feeding the hydrant, not the hydrant coupling. A bare number is interpreted as millimetres; an imperial value should be explicit, for example `4"`. The dashboard shows the original value and a metric equivalent for inch values without rewriting the source tag. Small bare values from 1 to 12 are flagged for human verification because an old-inch value may have lost its unit marker. If no diameter is shown or legible on the plate, use `fire_hydrant:diameter:signed=no` rather than guessing.
 
-The lower figure on a UK yellow plate gives the distance from the sign to the hydrant cover, often with a direction arrow. Modern plates generally use metres; older plates may use feet. This offset is distinct from the hydrant's GPS position. OSM has a separate `emergency=fire_hydrant_sign` sign-feature scheme with relative-position fields, but its status is currently undefined; the dashboard explains the offset but does not yet map those sign features separately.
-- **Marker offset:** the lower figure on a UK yellow plate is the distance from the plate to the hydrant cover and may be accompanied by an arrow. Modern plates generally use metres; older plates may use feet. Keep this separate from the hydrant's GPS and physical ground-position tag. OSM has a separate `emergency=fire_hydrant_sign` tagging page with sign-position fields, but that tag's status is currently undefined, so the dashboard does not treat it as an established core convention.
-
-These data support finding and identifying mapped hydrants. This dashboard is not an authoritative hydrant register, a guarantee of availability, or a substitute for SFRS operational information. Verify information through the appropriate operational systems.
+On UK yellow H plates, the upper figure is the main diameter in millimetres and the lower figure is the distance to the hydrant in metres, often with a direction arrow. Older plates may use inches and feet. The separate `emergency=fire_hydrant_sign` scheme for mapping sign locations has undefined status in OSM, so the dashboard does not treat it as an established core convention.
 
 ## Local development
 
