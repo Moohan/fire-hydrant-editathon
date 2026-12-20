@@ -67,7 +67,7 @@ Subregions use their own OSM administrative boundary relation and receive indepe
 
 The scheduled hourly cycle continues to refresh only the 12 ITL1 regions. Local-authority collection is manual and opt-in, so a push or scheduled run does not trigger hundreds of extra Overpass requests. Refresh a single area, all local-authority areas within one ITL1 region, or all 361 areas using the workflow options below.
 
-Boundary relation identifiers are configuration, not inferred from broad bounding boxes. Review them when OSM administrative relations or national boundary definitions change.
+The 361 OSM relation IDs comprise 341 exact `ref:gss` matches, nine independently identified English district relations checked against their OSM tags, and 11 Northern Ireland district relations checked within the Northern Ireland parent boundary. These methods are recorded in `config.json`. Boundary relation identifiers are configuration, not inferred from broad bounding boxes. Review them when OSM administrative relations or national boundary definitions change.
 
 ## Local-authority subregions
 
