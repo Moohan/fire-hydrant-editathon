@@ -250,13 +250,16 @@
           <label for="search">Search this region
             <input id="search" type="search" placeholder="OSM ID, reference or tag value">
           </label>
+          <button id="nearest-location" class="location-button" type="button">Sort nearest to me</button>
         </div>
+        <p id="location-status" class="location-status" aria-live="polite">Distance sorting uses your browser location only after you select the button.</p>
         <p id="queue-status" class="queue-status" aria-live="polite"></p>
         <div class="table-wrap">
           <table>
             <thead><tr>
               <th scope="col">OSM object</th>
               <th scope="col">GPS coordinates</th>
+              <th scope="col">Distance</th>
               <th scope="col">Ground position</th>
               <th scope="col">Main diameter</th>
               <th scope="col">Review prompts</th>
