@@ -110,13 +110,14 @@ class CollectorTests(unittest.TestCase):
                 snapshot = json.loads(snapshot_path.read_text())
                 state = json.loads((data / "refresh-state.json").read_text())
                 overview = json.loads((data / "overview.json").read_text())
+                history_exists = history_path.exists()
         self.assertEqual(snapshot["scope"], "subregion")
         self.assertEqual(snapshot["region"]["parent_region_slug"], "scotland")
         self.assertEqual(len(snapshot["elements"]), 1)
         self.assertEqual(snapshot["signs"][0]["type"], "node")
         self.assertEqual(state["status"]["subregion:north-ayrshire"], "success")
         self.assertEqual(overview["subregions"][0]["summary"]["active_count"], 1)
-        self.assertTrue(history_path.exists())
+        self.assertTrue(history_exists)
 
     def test_normalise_sign_keeps_signs_out_of_the_hydrant_register(self):
         item = {"type": "node", "id": 4, "lat": 55.6, "lon": -4.7, "tags": {"emergency": "fire_hydrant_sign", "user": "private"}}
