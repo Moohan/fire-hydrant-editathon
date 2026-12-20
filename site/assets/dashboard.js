@@ -7,7 +7,7 @@ const STANDARD_POSITIONS=new Set(["green","sidewalk","lane","parking_lot"]);
 const UNCERTAIN_DIAMETER_MARKERS=["prob","unknown","nn","fixme","?",";"];
 const POSITION_LABELS={sidewalk:"Pavement",lane:"Roadside",green:"Verge / green space",parking_lot:"Parking area"};
 const ISSUE_LABELS={
-  missing_coordinates:"Missing GPS position",
+  missing_coordinates:"Missing / invalid coordinates",
   missing_position:"Missing physical position",
   missing_diameter:"Missing main diameter",
   diameter_unreadable:"No diameter marked on plate",
@@ -37,6 +37,8 @@ let subregionSnapshots={};
 let subregions=[];
 let currentElements=[];
 let currentHistory=[];
+let currentPage=0;
+const PAGE_SIZE=250;
 let map=null;
 let charts={};
 let coLocatedKeys=new Set();
@@ -44,7 +46,11 @@ let currentLocation=null;
 
 async function json(path){
   const response=await fetch(path,{cache:"no-store"});
-  if(!response.ok)throw new Error("Could not load "+path+" ("+response.status+")");
+  if(!response.ok){
+    const error=new Error("Could not load "+path+" ("+response.status+")");
+    error.status=response.status;
+    throw error;
+  }
   return response.json();
 }
 function escapeHtml(value){
@@ -132,6 +138,7 @@ function requestCurrentLocation(){
       latitude:position.coords.latitude,
       longitude:position.coords.longitude
     };
+    currentPage=0;
     button.disabled=false;
     button.textContent="Clear distance sort";
     status.textContent="Sorted by straight-line distance within this region. Your location stays in this browser and is not sent to the project.";
@@ -153,6 +160,7 @@ function requestCurrentLocation(){
 function toggleLocationSort(){
   if(currentLocation){
     currentLocation=null;
+    currentPage=0;
     byId("nearest-location").textContent="Sort nearest to me";
     byId("location-status").textContent="Distance sorting cleared. Your location has been removed from this page's memory.";
     renderRows();
@@ -239,15 +247,20 @@ function setRegionStats(snapshot,quality){
   const coordinates=active-Number(quality.missing_coordinates_count||0);
   const positionCount=fieldCount(summary,"position");
   const diameterCount=fieldCount(summary,"diameter");
-  setStat("one","Mapped active hydrants",snapshot.generated_at?fmt(active):"—",snapshot.generated_at?"Current regional snapshot":"No successful collection yet");
-  setStat("two","GPS coordinates present",snapshot.generated_at?pct(active?coordinates/active*100:0):"—",fmt(coordinates)+" of "+fmt(active)+" hydrants");
-  setStat("three","Physical position recorded",snapshot.generated_at?pct(active?positionCount/active*100:0):"—","Pavement, roadside, verge or parking area");
-  setStat("four","Main diameter recorded",snapshot.generated_at?pct(active?diameterCount/active*100:0):"—","Nominal water-main diameter");
+  const available=Boolean(snapshot.generated_at);
+  const percentage=count=>available?(active?pct(count/active*100):"—"):"—";
+  setStat("one","Mapped active hydrants",available?fmt(active):"—",available?"Current regional snapshot":"No successful collection yet");
+  setStat("two","Valid coordinates present",percentage(coordinates),active?fmt(coordinates)+" of "+fmt(active)+"; cover-position accuracy is not verified":"No active hydrants to assess");
+  setStat("three","Physical position recorded",percentage(positionCount),"Pavement, roadside, verge or parking area");
+  setStat("four","Main diameter recorded",percentage(diameterCount),"Nominal water-main diameter");
 }
 function renderOpportunityCards(quality,regions){
   const definitions=[
-    ["missing_coordinates_count","Missing GPS","Hydrant node has no valid coordinates","missing_coordinates"],
+    ["missing_coordinates_count","Missing coordinates","Hydrant node has no valid coordinates","missing_coordinates"],
+    ["missing_type_count","Missing hydrant type","No hydrant type is recorded","missing_type"],
+    ["nonstandard_type_count","Unusual hydrant type","Check the value; it may have local meaning","nonstandard_type"],
     ["missing_position_count","Missing physical position","Pavement, roadside, verge or parking area not recorded","missing_position"],
+    ["nonstandard_position_count","Unusual physical position","Check for a typo or descriptive note","nonstandard_position"],
     ["missing_diameter_count","Missing main diameter","No readable main diameter recorded","missing_diameter"],
     ["diameter_unreadable_count","No diameter shown","Marker is recorded with no signed diameter","diameter_unreadable"],
     ["ambiguous_diameter_count","Unclear diameter","Check units or non-numeric value before using","ambiguous_diameter"],
@@ -284,10 +297,12 @@ function renderRegionRows(){
     const refreshed=region.generated_at?formatDate(region.generated_at):"—";
     const detail=region.refresh_status==="failed"&&region.last_error?" title='"+escapeHtml(region.last_error)+"'":"";
     const active=Number(summary.active_count||0);
-    const gpsPct=active?(active-Number(q.missing_coordinates_count||0))/active*100:0;
+    const coordinatePct=active?pct((active-Number(q.missing_coordinates_count||0))/active*100):"—";
+    const positionPct=active?pct(fieldPercentage(summary,"position")):"—";
+    const diameterPct=active?pct(fieldPercentage(summary,"diameter")):"—";
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
-      "<td>"+fmt(active)+"</td><td>"+pct(gpsPct)+"</td><td>"+pct(fieldPercentage(summary,"position"))+"</td>"+
-      "<td>"+pct(fieldPercentage(summary,"diameter"))+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
+      "<td>"+fmt(active)+"</td><td>"+coordinatePct+"</td><td>"+positionPct+"</td>"+
+      "<td>"+diameterPct+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
       "<td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
   }).join("");
   byId("region-rows").querySelectorAll("button[data-region]").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
@@ -326,12 +341,24 @@ function renderOverview(){
   });
 }
 function openOpportunity(issue,regions){
-  const fieldMap={missing_coordinates:"missing_coordinates_count",missing_position:"missing_position_count",missing_diameter:"missing_diameter_count",diameter_unreadable:"diameter_unreadable_count",ambiguous_diameter:"ambiguous_diameter_count",possible_inch_value:"possible_inch_value_count",co_located:"co_located_group_count"};
+  const fieldMap={
+    missing_coordinates:"missing_coordinates_count",
+    missing_type:"missing_type_count",
+    nonstandard_type:"nonstandard_type_count",
+    missing_position:"missing_position_count",
+    nonstandard_position:"nonstandard_position_count",
+    missing_diameter:"missing_diameter_count",
+    diameter_unreadable:"diameter_unreadable_count",
+    ambiguous_diameter:"ambiguous_diameter_count",
+    possible_inch_value:"possible_inch_value_count",
+    co_located:"co_located_group_count"
+  };
   const key=fieldMap[issue];
   const ranked=[...regions].sort((a,b)=>Number(b.summary?.quality?.[key]||0)-Number(a.summary?.quality?.[key]||0));
   const target=ranked.find(region=>Number(region.summary?.quality?.[key]||0)>0);
   if(target){
     byId("issue-filter").value=issue;
+    currentPage=0;
     selectRegion(target.slug);
   }
 }
@@ -392,10 +419,16 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     const cache=scope==="subregion"?subregionSnapshots:regionSnapshots;
     const basePath=scope==="subregion"?"data/subregions/":"data/regions/";
     const emptySnapshot={region:{name,slug},scope,generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[],signs:[]};
-    const snapshot=cache[slug]||await json(basePath+slug+"/snapshot.json").catch(()=>emptySnapshot);
+    const snapshot=cache[slug]||await json(basePath+slug+"/snapshot.json").catch(error=>{
+      if(error.status===404&&metadata?.status!=="ready"&&!metadata?.generated_at)return emptySnapshot;
+      throw error;
+    });
     if(requestSequence!==latestScopeRequest)return;
     cache[slug]=snapshot;
-    const history=await json(basePath+slug+"/history.json").catch(()=>({records:[]}));
+    const history=await json(basePath+slug+"/history.json").catch(error=>{
+      if(error.status===404&&metadata?.status!=="ready"&&!metadata?.generated_at)return {records:[]};
+      throw error;
+    });
     if(requestSequence!==latestScopeRequest)return;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
