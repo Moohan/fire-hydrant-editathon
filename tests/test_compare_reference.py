@@ -100,10 +100,12 @@ class ReferenceComparisonTests(unittest.TestCase):
             site.mkdir(parents=True)
             private = root / "private-data"
             private.symlink_to(site, target_is_directory=True)
-            with patch.object(compare_reference, "ROOT", root), \
-                 patch.object(compare_reference, "REPOSITORY_ROOT", root), \
-                 patch.object(compare_reference, "PUBLIC_SITE", site), \
-                 patch.object(compare_reference, "PRIVATE_DATA", private):
+            with (
+                patch.object(compare_reference, "ROOT", root),
+                patch.object(compare_reference, "REPOSITORY_ROOT", root),
+                patch.object(compare_reference, "PUBLIC_SITE", site),
+                patch.object(compare_reference, "PRIVATE_DATA", private),
+            ):
                 with self.assertRaisesRegex(ValueError, "public site directory"):
                     compare_reference.validate_private_output(private / "comparison.json")
 
