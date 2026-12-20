@@ -68,8 +68,9 @@ function parseDiameter(value){
 }
 function possibleInchValue(value){
   const raw=String(value??"").trim();
-  if(!/^\d+(?:\.\d+)?$/.test(raw))return false;
-  const amount=Number(raw);
+  const normalised=raw.replace(",",".");
+  if(!/^\d+(?:\.\d+)?$/.test(normalised))return false;
+  const amount=Number(normalised);
   return amount>=1&&amount<=12;
 }
 function diameterDisplay(tags){
@@ -229,7 +230,7 @@ function renderRegionRows(){
 }
 function totalReviewPrompts(region){
   const q=region.summary?.quality||{};
-  return ["missing_coordinates_count","missing_position_count","missing_diameter_count","diameter_unreadable_count","ambiguous_diameter_count","possible_inch_value_count","nonstandard_position_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
+  return ["missing_coordinates_count","missing_type_count","nonstandard_type_count","missing_position_count","missing_diameter_count","diameter_unreadable_count","ambiguous_diameter_count","possible_inch_value_count","nonstandard_position_count","co_located_object_count"].reduce((sum,key)=>sum+Number(q[key]||0),0);
 }
 function formatBaselineChange(value,historyPoints){
   if(historyPoints<2||value===null||value===undefined)return "Baseline";
