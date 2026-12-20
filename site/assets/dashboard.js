@@ -299,7 +299,7 @@ function renderRegionRows(){
     const active=Number(summary.active_count||0);
     const gpsPct=active?(active-Number(q.missing_coordinates_count||0))/active*100:0;
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
-      "<td>"+fmt(active)+"</td><td>"+pct(gpsPct)+"</td><td>"+(active?pct(fieldPercentage(summary,"position")):"—")+"</td>"+
+      "<td>"+fmt(active)+"</td><td>"+(active?pct(gpsPct):"—")+"</td><td>"+(active?pct(fieldPercentage(summary,"position")):"—")+"</td>"+
       "<td>"+(active?pct(fieldPercentage(summary,"diameter")):"—")+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
       "<td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
   }).join("");
@@ -427,7 +427,7 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     try{
       history=await json(basePath+slug+"/history.json");
     }catch(error){
-      const noHistoryExpected=error.status===404&&!Number(metadata?.history_points||0);
+      const noHistoryExpected=error.status===404&&metadata?.status!=="ready"&&!Number(metadata?.history_points||0);
       if(!noHistoryExpected)throw error;
       history={records:[]};
     }
@@ -462,6 +462,8 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     if(requestSequence!==latestScopeRequest)return;
     currentElements=[];
     currentHistory=[];
+    Object.values(charts).forEach(chart=>chart.destroy());
+    charts={};
     setStat("one","Mapped active hydrants","—","Snapshot unavailable");
     setStat("two","Coordinates present","—","Snapshot unavailable");
     setStat("three","Physical position recorded","—","Snapshot unavailable");
