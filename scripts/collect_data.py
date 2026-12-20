@@ -173,7 +173,7 @@ def diameter_millimetres(value):
 
 def possible_legacy_inch_value(value):
     """Flag small unqualified numbers for review, without assuming inches."""
-    text = str(value or "").strip()
+    text = str(value or "").strip().replace(",", ".")
     if not re.fullmatch(r"\d+(?:\.\d+)?", text):
         return False
     amount = float(text)
