@@ -419,12 +419,12 @@ class CollectorTests(unittest.TestCase):
                         "elements": [{"type": "area", "id": self.region["area_id"]}, *raw_elements],
                     }
                     config = {**collector.CONFIG, "regions": [self.region]}
-                    with patch.object(collector, "DATA", data), \\
-                         patch.object(collector, "REGION_DATA", data / "regions"), \\
-                         patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \\
-                         patch.object(collector, "OVERVIEW", data / "overview.json"), \\
-                         patch.object(collector, "CONFIG", config), \\
-                         patch.object(collector, "now_utc", return_value="2026-12-19T02:00:00Z"), \\
+                    with patch.object(collector, "DATA", data), \
+                         patch.object(collector, "REGION_DATA", data / "regions"), \
+                         patch.object(collector, "REFRESH_STATE", data / "refresh-state.json"), \
+                         patch.object(collector, "OVERVIEW", data / "overview.json"), \
+                         patch.object(collector, "CONFIG", config), \
+                         patch.object(collector, "now_utc", return_value="2026-12-19T02:00:00Z"), \
                          patch.object(collector, "fetch", return_value=raw):
                         with self.assertRaisesRegex(
                             RuntimeError,
