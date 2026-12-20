@@ -8682,6 +8682,14 @@
     "area_count": 361,
     "boundary_reference_date": "December 2025",
     "includes_ons_geometry": false,
-    "note": "Names and GSS codes are taken from the ONS local-authority geography. Parent ITL1 regions use the ONS lookup. No ONS boundary geometry is copied into this repository. OSM relation IDs are separately identified from OSM boundary tags and reviewed fallbacks."
+    "note": "Names and GSS codes are taken from the ONS local-authority geography. Parent ITL1 regions use the ONS lookup. No ONS boundary geometry is copied into this repository. OSM relation IDs are separately identified from OSM boundary tags and reviewed fallbacks.",
+    "osm_relation_lookup": {
+      "source": "OpenStreetMap administrative boundary relations",
+      "matched_by_ref_gss": 341,
+      "verified_existing_relation_fallbacks": 9,
+      "northern_ireland_relations_from_parent_boundary_query": 11,
+      "total_unique_relations": 361,
+      "note": "Exact ref:gss matches were used where available. The remaining English district relations were checked against their current OSM relation tags; Northern Ireland district relations were selected from the Northern Ireland parent boundary and checked for admin_level 7."
+    }
   }
 }
