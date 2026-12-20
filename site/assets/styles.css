@@ -47,6 +47,14 @@ select:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 .section-aside{color:var(--muted);font-size:.86rem;text-align:right;max-width:520px;margin:0}
 .overview-grid,.detail-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1rem;margin-bottom:1rem}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.2rem;box-shadow:var(--shadow);min-width:0;margin-bottom:1rem}
+.mapping-missing{margin-top:.2rem}
+.mapping-missing h2{font-size:1.2rem;letter-spacing:-.02em;margin:0}
+.mapping-missing>.panel-heading{margin-bottom:.4rem}
+.mapping-missing>p{max-width:980px;color:var(--muted);font-size:.9rem}
+.mapping-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.mapping-steps>div{background:#f6f9f8;border:1px solid var(--line);border-radius:9px;padding:.9rem}
+.mapping-steps h3{font-size:.95rem;margin:0 0 .35rem}
+.mapping-steps p{font-size:.83rem;color:var(--muted);margin:0}
 .overview-grid .panel,.detail-grid .panel{margin:0}
 .panel-heading{display:flex;justify-content:space-between;align-items:start;gap:1rem;margin-bottom:.9rem}
 .panel-heading h3{font-size:1.08rem;letter-spacing:-.015em;margin:0}
@@ -111,6 +119,7 @@ footer p{margin:.25rem 0}
 [hidden]{display:none!important}
 @media(max-width:900px){
   .overview-grid,.detail-grid{grid-template-columns:1fr}
+  .mapping-steps{grid-template-columns:1fr}
   .section-heading{align-items:start;flex-direction:column}
   .section-aside{text-align:left}
 }
