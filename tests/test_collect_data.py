@@ -149,6 +149,7 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(collector.diameter_millimetres("4 in"), 101.6)
         self.assertEqual(collector.diameter_millimetres("3''"), 76.2)
         self.assertTrue(collector.possible_legacy_inch_value("4"))
+        self.assertTrue(collector.possible_legacy_inch_value("4,5"))
         self.assertFalse(collector.possible_legacy_inch_value("4 mm"))
         self.assertFalse(collector.possible_legacy_inch_value("100"))
         self.assertIsNone(collector.diameter_millimetres("prob 75"))
