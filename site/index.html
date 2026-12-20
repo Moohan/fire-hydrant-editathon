@@ -20,9 +20,9 @@
       <a class="header-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
     </div>
     <div class="hero">
-      <p class="eyebrow">UK mapping progress</p>
-      <h1>Find the hydrant. Read the marker. Know the main.</h1>
-      <p>Improve the mapped locations, ground positions and water-main diameters that help crews find and identify underground hydrants.</p>
+      <p class="eyebrow">OpenStreetMap community editathon</p>
+      <h1>Help map the hydrants missing from OpenStreetMap.</h1>
+      <p>Find hydrants that aren't mapped yet, then improve the location and useful details of the ones already on the map.</p>
     </div>
   </header>
 
@@ -44,9 +44,9 @@
         <small id="stat-one-note">Current OSM objects</small>
       </article>
       <article class="stat-card">
-        <span id="stat-two-label">GPS coordinates present</span>
-        <strong id="stat-two">—</strong>
-        <small id="stat-two-note">Hydrant point coordinates</small>
+        <span id="stat-two-label">Hydrants not yet mapped</span>
+        <strong id="stat-two">Unknown</strong>
+        <small id="stat-two-note">No complete independent inventory to compare against</small>
       </article>
       <article class="stat-card">
         <span id="stat-three-label">Physical position recorded</span>
@@ -58,6 +58,31 @@
         <strong id="stat-four">—</strong>
         <small id="stat-four-note">Nominal water-main diameter</small>
       </article>
+    </section>
+
+    <section class="panel mapping-missing" aria-labelledby="missing-heading">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">The biggest gap</p>
+          <h2 id="missing-heading">Find and map hydrants that are missing</h2>
+          <p>OpenStreetMap can tell us what is already mapped. It cannot tell us how many hydrants exist but have never been added.</p>
+        </div>
+      </div>
+      <p><strong>There is no coverage percentage here.</strong> To calculate one, we would need an independent, sufficiently complete and current hydrant inventory. Until then, mapped counts are progress in OSM, not a measure of the total network.</p>
+      <div class="mapping-steps">
+        <div>
+          <h3>Where to find them</h3>
+          <p>Local knowledge, field surveys and open council or water-company records can reveal hydrants missing from the map. A yellow H plate can help locate an underground hydrant: the upper figure is the main diameter, the lower figure is the distance to the cover, and an arrow may show direction. Check the cover itself (SFRS public guidance says it should be marked FH). The OSM hydrant point belongs on the actual cover, not on the sign. See <a href="https://www.firescotland.gov.uk/contact-us/report-an-issue-with-a-fire-hydrant/">SFRS guidance on identifying a hydrant</a>.</p>
+        </div>
+        <div>
+          <h3>A useful Scottish reference</h3>
+          <p>The Improvement Service's <a href="https://data.spatialhub.scot/dataset/safety_features-is">Safety Features – Scotland</a> dataset includes hydrants supplied by participating local authorities. It is a partial source, not a complete Scottish inventory. Treat unmatched points as leads to investigate, not automatic additions.</p>
+        </div>
+        <div>
+          <h3>Keep additions reviewable</h3>
+          <p>Check for an existing OSM hydrant before adding one. Map what you can verify, keep source information, and discuss any proposed bulk import with the local OSM community under the <a href="https://wiki.openstreetmap.org/wiki/Import/Guidelines">OSM import guidelines</a>.</p>
+        </div>
+      </div>
     </section>
 
     <section id="uk-overview" class="page-section">
@@ -72,8 +97,8 @@
       <div class="overview-grid">
         <article class="panel">
           <div class="panel-heading">
-            <h3>Mapped active hydrants by region</h3>
-            <p>Counts from each region's latest successful snapshot.</p>
+            <h3>Hydrants currently mapped in OSM</h3>
+            <p>Counts from each region's latest successful snapshot; not a measure of real-world coverage.</p>
           </div>
           <div class="chart-wrap"><canvas id="regions"></canvas></div>
         </article>
@@ -121,7 +146,7 @@
           </table>
         </div>
       </article>
-      <p class="method-note"><strong>Firefighter priorities:</strong> GPS is the mapped hydrant point; ground position describes whether the cover is on pavement, roadside, verge or parking area; diameter is the nominal feeding water main. These values help locate and identify mapped hydrants, but this remains community mapping rather than an authoritative or operational register.</p>
+      <p class="method-note"><strong>How to read these figures:</strong> mapped counts describe the current OSM database snapshot. Ground position and main-diameter percentages describe tagging on those mapped objects; neither tells us how many real-world hydrants are still missing.</p>
     </section>
 
     <section id="region-detail" class="page-section" hidden>
