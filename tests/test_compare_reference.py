@@ -86,9 +86,17 @@ class ReferenceComparisonTests(unittest.TestCase):
         self.assertEqual(result["records"][0]["classification"], "candidate_omission")
         self.assertIn("field verification", result["records"][0]["review_note"].lower())
 
-    def test_output_cannot_be_written_inside_the_public_site(self):
-        with self.assertRaisesRegex(ValueError, "public site"):
+    def test_output_cannot_be_written_to_an_unignored_repository_path(self):
+        with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
+            compare_reference.validate_private_output(compare_reference.ROOT / "comparison.json")
+        with self.assertRaisesRegex(ValueError, "git-ignored private-data"):
             compare_reference.validate_private_output(compare_reference.PUBLIC_SITE / "data" / "comparison.json")
+
+    def test_output_is_allowed_inside_git_ignored_private_data(self):
+        output = compare_reference.validate_private_output(
+            compare_reference.PRIVATE_DATA / "north-ayrshire" / "comparison.json"
+        )
+        self.assertEqual(output, compare_reference.PRIVATE_DATA / "north-ayrshire" / "comparison.json")
 
 
 if __name__ == "__main__":
