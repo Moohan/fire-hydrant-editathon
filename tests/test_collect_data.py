@@ -106,10 +106,10 @@ class CollectorTests(unittest.TestCase):
                  patch.object(collector, "now_utc", return_value="2026-12-20T10:01:00Z"), \
                  patch.object(collector, "fetch", return_value=raw):
                 collector.collect(subregion, scope="subregion")
-            snapshot_path, history_path = collector.subregion_paths(subregion)
-            snapshot = json.loads(snapshot_path.read_text())
-            state = json.loads((data / "refresh-state.json").read_text())
-            overview = json.loads((data / "overview.json").read_text())
+                snapshot_path, history_path = collector.subregion_paths(subregion)
+                snapshot = json.loads(snapshot_path.read_text())
+                state = json.loads((data / "refresh-state.json").read_text())
+                overview = json.loads((data / "overview.json").read_text())
         self.assertEqual(snapshot["scope"], "subregion")
         self.assertEqual(snapshot["region"]["parent_region_slug"], "scotland")
         self.assertEqual(len(snapshot["elements"]), 1)
