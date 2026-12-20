@@ -272,7 +272,7 @@
       "code": "E06000017",
       "region_slug": "east-midlands",
       "country": "England",
-      "admin_type": "non_metropolitan_district",
+      "admin_type": "unitary_authority",
       "admin_level": 6,
       "osm_relation_id": 57398,
       "area_id": 3600057398,
@@ -4535,7 +4535,7 @@
   "minimum_previous_count_ratio": 0.5,
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
-    "source_url": "https://www.data.gov.uk/dataset/0e3ce653-deb2-4e09-8a7b-742ac02f2fb4/local-authority-district-april-2025-to-lau1-to-itl3-to-itl2-to-itl1-january-2025-lookup-in-the-1",
+    "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
     "crosswalk_name": "ONS Local Authority District (April 2025) to ITL1 (January 2025) lookup",
     "crosswalk_url": "https://www.data.gov.uk/dataset/0e3ce653-deb2-4e09-8a7b-742ac02f2fb4/local-authority-district-april-2025-to-lau1-to-itl3-to-itl2-to-itl1-january-2025-lookup-in-the-1",
     "area_count": 361,
