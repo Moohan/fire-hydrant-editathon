@@ -53,7 +53,47 @@ The workflow requires repository permissions `contents: write`, `pages: write` a
 
 ## Regional boundaries
 
-The regional list follows the 12 UK ITL1 regions. The collector uses the corresponding OpenStreetMap boundary areas as query selectors. Boundary relation identifiers are configuration, not inferred from broad bounding boxes; review them if the regional geography or OSM boundary relations change.
+The geographic hierarchy is:
+
+1. **UK ITL1 region** — the existing 12-region overview and scheduled collection.
+2. **Council / local-authority subregion** — configured within a parent ITL1 region. North Ayrshire is the first pilot subregion within Scotland. The list is intentionally incomplete while the council-area boundary catalogue is built; it must not be presented as a full UK local-authority list.
+3. **Hydrant and sign objects** — OSM hydrants remain the primary mapped dataset. Hydrant signs are collected separately and are not counted as hydrants.
+
+Subregions use their own OSM administrative boundary relation and receive independent snapshots, histories and refresh status. The North Ayrshire relation is 1910014 (Overpass area ID 3601910014). Region and subregion snapshots are kept separate to avoid presenting a whole-country/ITL1 count as if it belonged to one council area.
+
+The scheduled hourly cycle continues to refresh only the 12 ITL1 regions. Refresh a pilot subregion manually using **Actions → Refresh regional data and deploy dashboard → subregion**, or use the local command below. This avoids increasing scheduled Overpass load while the council-area catalogue is small. As more subregions are added, decide whether they need a separate schedule or batched refresh window.
+
+Boundary relation identifiers are configuration, not inferred from broad bounding boxes; review them if OSM administrative relations change.
+
+## Council-area subregions
+
+North Ayrshire is the first configured local-authority subregion in Scotland. It is collected independently from the Scotland ITL1 snapshot and has its own baseline and history. Other UK council, unitary authority, district and local-government areas can be added to the same configuration model. Their official names and boundary hierarchy differ across the UK, so do not assume one admin_level value describes every authority type. The current configured subregion list is a pilot, not a complete catalogue.
+
+Refresh North Ayrshire manually:
+
+```bash
+python scripts/collect_data.py --subregion north-ayrshire
+python scripts/collect_data.py --all-subregions
+```
+
+## North Ayrshire reference-source pilot
+
+The candidate reference source is North Ayrshire Council's [Fire Hydrants 2026 resource](https://data.spatialhub.scot/dataset/street_furniture-na), listed under the Spatial Hub's *Street Furniture – North Ayrshire* dataset. Do not confuse it with the separate older *Safety Features – North Ayrshire* dataset. The exact resource export, schema, version date, licence, attribution and upstream provenance still need to be confirmed with North Ayrshire Council and the Improvement Service. The Spatial Hub page requires an account to access some resources and its service terms must also be checked.
+
+No council reference features are included in the repository or deployed website. Reference counts, public candidate markers and source-based OSM prefill remain disabled until written reuse and provenance clearance. Do not put source exports, derived candidate files or conflation tables under site/.
+
+Once an export is lawfully available for local comparison, export it as GeoJSON in WGS84/EPSG:4326 and compare it against the separately collected council-area OSM snapshot:
+
+```bash
+python scripts/compare_reference.py \
+  --reference-file /path/to/authorised-fire-hydrants.geojson \
+  --osm-snapshot site/data/subregions/north-ayrshire/snapshot.json \
+  --source-version "exact source release or snapshot date"
+```
+
+The comparison utility writes to the git-ignored private-data/ directory by default and refuses output inside the public site. It retains source record IDs and coordinates only, runs maximum-cardinality/minimum-distance one-to-one matching within 30 m, flags possible duplicate reference records within 2 m, and checks for mapped hydrant signs within 15 m. The initial review bands are 0–5 m (probable match), 5–15 m (ambiguous), 15–30 m (offset or multiple-hydrant check), and no match within 30 m (candidate omission). They are starting points for calibration against matched controls, not automatic decisions. Every unmatched record remains a field-survey lead, not a confirmed missing hydrant.
+
+The comparison intentionally does not calculate a coverage percentage. Source completeness, current operational status and asset scope are not yet established. It does not create OSM changesets or enable tag prefill.
 
 ## Dashboard review prompts
 
@@ -77,6 +117,7 @@ In a regional register, select **Sort nearest to me** and allow the browser to u
 python -m http.server 8000 --directory site
 python scripts/collect_data.py
 python scripts/collect_data.py --region yorkshire-and-the-humber
+python scripts/collect_data.py --subregion north-ayrshire
 python -m unittest discover -s tests -v
 ```
 

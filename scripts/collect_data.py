@@ -19,6 +19,7 @@ DATA = ROOT / "site" / "data"
 REGION_DATA = DATA / "regions"
 OVERVIEW = DATA / "overview.json"
 REFRESH_STATE = DATA / "refresh-state.json"
+SUBREGION_DATA = DATA / "subregions"
 ERROR_BODY_LIMIT = 1200
 FIELDS = {
     "type": ["fire_hydrant:type", "fire_hydrant"],
@@ -32,7 +33,7 @@ FIELDS = {
     "access": ["access"],
 }
 TAG_KEYS = set(sum(FIELDS.values(), [])) | {
-    "emergency", "amenity", "disused:emergency", "fire_hydrant:diameter:signed"
+    "emergency", "amenity", "disused:emergency", "indication:emergency", "fire_hydrant:diameter:signed"
 }
 STANDARD_TYPES = {"underground", "pillar", "wall", "pipe"}
 STANDARD_POSITIONS = {"green", "sidewalk", "lane", "parking_lot"}
@@ -52,6 +53,19 @@ def region_paths(region):
     return folder / "snapshot.json", folder / "history.json"
 
 
+def subregion_paths(subregion):
+    folder = SUBREGION_DATA / subregion["slug"]
+    return folder / "snapshot.json", folder / "history.json"
+
+
+def scope_paths(area, scope):
+    return subregion_paths(area) if scope == "subregion" else region_paths(area)
+
+
+def scope_state_key(area, scope):
+    return f"subregion:{area['slug']}" if scope == "subregion" else area["slug"]
+
+
 def query_text(region):
     """Query a single ITL1 region using its OpenStreetMap boundary area."""
     timeout = int(CONFIG.get("overpass_timeout_seconds", 120))
@@ -63,6 +77,8 @@ area({area_id})->.region;
   nwr(area.region)["emergency"="fire_hydrant"];
   nwr(area.region)["amenity"="fire_hydrant"];
   nwr(area.region)["disused:emergency"="fire_hydrant"];
+  nwr(area.region)["emergency"="fire_hydrant_sign"];
+  nwr(area.region)["indication:emergency"="fire_hydrant"];
 );
 out center;"""
 
@@ -131,14 +147,17 @@ def fetch(region):
     raise RuntimeError(f"All Overpass endpoints failed for {region['name']}: " + "; ".join(errors))
 
 
+def _normalised_coordinates(item):
+    if item.get("lat") is not None:
+        return item["lat"], item["lon"]
+    if item.get("center"):
+        return item["center"]["lat"], item["center"]["lon"]
+    return None, None
+
+
 def normalise(item):
     tags = {k: v for k, v in (item.get("tags") or {}).items() if k in TAG_KEYS}
-    if item.get("lat") is not None:
-        lat, lon = item["lat"], item["lon"]
-    elif item.get("center"):
-        lat, lon = item["center"]["lat"], item["center"]["lon"]
-    else:
-        lat = lon = None
+    lat, lon = _normalised_coordinates(item)
     if tags.get("emergency") == "fire_hydrant":
         status = "active"
     elif tags.get("disused:emergency") == "fire_hydrant":
@@ -148,6 +167,14 @@ def normalise(item):
     else:
         return None
     return {"type": item["type"], "id": item["id"], "lat": lat, "lon": lon, "status": status, "tags": tags}
+
+
+def normalise_sign(item):
+    tags = {k: v for k, v in (item.get("tags") or {}).items() if k in TAG_KEYS}
+    if tags.get("emergency") != "fire_hydrant_sign" and tags.get("indication:emergency") != "fire_hydrant":
+        return None
+    lat, lon = _normalised_coordinates(item)
+    return {"type": item["type"], "id": item["id"], "lat": lat, "lon": lon, "tags": tags}
 
 
 def diameter_millimetres(value):
@@ -383,6 +410,33 @@ def build_overview():
             "summary": summary,
         })
         region_histories.append(history.get("records", []))
+
+    subregion_rows = []
+    for subregion in CONFIG.get("subregions", []):
+        snapshot_path, history_path = subregion_paths(subregion)
+        snapshot = read_json(snapshot_path, {})
+        history = read_json(history_path, {"records": []})
+        key = scope_state_key(subregion, "subregion")
+        ready = bool(snapshot.get("generated_at"))
+        subregion_rows.append({
+            "slug": subregion["slug"],
+            "name": subregion["name"],
+            "code": subregion.get("code"),
+            "region_slug": subregion["region_slug"],
+            "admin_type": subregion.get("admin_type", "local_authority"),
+            "admin_level": subregion.get("admin_level"),
+            "osm_relation_id": subregion.get("osm_relation_id"),
+            "status": "ready" if ready else "awaiting_first_refresh",
+            "generated_at": snapshot.get("generated_at"),
+            "last_attempted_at": refresh_state.get("last_attempted_at", {}).get(key),
+            "refresh_status": refresh_state.get("status", {}).get(key, "never_attempted"),
+            "last_error": refresh_state.get("last_error", {}).get(key),
+            "baseline_date": history.get("baseline_date"),
+            "baseline_active_count": history.get("baseline_active_count"),
+            "history_points": len(history.get("records", [])),
+            "summary": snapshot.get("summary", {}),
+        })
+
     active_total = totals["active_count"]
     coverage = []
     for field, keys in FIELDS.items():
@@ -402,10 +456,13 @@ def build_overview():
     latest_added = sum(latest_added_values) if latest_added_values else None
     latest_removed = sum(latest_removed_values) if latest_removed_values else None
     overview = {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_at": now_utc(),
         "region_count": len(CONFIG["regions"]),
         "ready_region_count": sum(r["status"] == "ready" for r in region_rows),
+        "subregion_count": len(subregion_rows),
+        "ready_subregion_count": sum(r["status"] == "ready" for r in subregion_rows),
+        "subregions": subregion_rows,
         "summary": {**totals, "breakdowns": {"type": dict(type_counts)}, "coverage": coverage},
         "latest_added_to_active_set": latest_added,
         "latest_removed_from_active_set": latest_removed,
@@ -416,37 +473,38 @@ def build_overview():
     write_json(OVERVIEW, overview)
 
 
-def collect(region):
-    """Record each attempt and preserve the last good snapshot on failure."""
+def collect(area, scope="region"):
+    """Collect a region or council-area subregion, preserving its last good snapshot."""
     state = read_json(REFRESH_STATE, {"schema_version": 1, "last_attempted_at": {}, "status": {}, "last_error": {}})
     state.setdefault("last_attempted_at", {})
     state.setdefault("status", {})
     state.setdefault("last_error", {})
-    state["last_attempted_at"][region["slug"]] = now_utc()
-    state["status"][region["slug"]] = "running"
-    state["last_error"].pop(region["slug"], None)
+    state_key = scope_state_key(area, scope)
+    state["last_attempted_at"][state_key] = now_utc()
+    state["status"][state_key] = "running"
+    state["last_error"].pop(state_key, None)
     write_json(REFRESH_STATE, state)
 
     try:
-        raw = fetch(region)
+        raw = fetch(area)
         elements = [e for item in raw.get("elements", []) if (e := normalise(item))]
+        signs = [e for item in raw.get("elements", []) if (e := normalise_sign(item))]
         elements.sort(key=lambda e: (e["type"], e["id"]))
+        signs.sort(key=lambda e: (e["type"], e["id"]))
         minimum = int(CONFIG.get("minimum_expected_elements", 1))
         if len(elements) < minimum:
-            raise RuntimeError(f"Regional result contained {len(elements)} hydrants; minimum expected is {minimum}. Previous snapshot retained.")
+            raise RuntimeError(f"{scope.title()} result contained {len(elements)} hydrants; minimum expected is {minimum}. Previous snapshot retained.")
         summary = summarise(elements)
-        snapshot_path, history_path = region_paths(region)
+        snapshot_path, history_path = scope_paths(area, scope)
         previous = read_json(snapshot_path, {})
         history = read_json(history_path, {"schema_version": 1, "records": []})
-        previous_active_count = sum(
-            e.get("status") == "active" for e in previous.get("elements", [])
-        )
+        previous_active_count = sum(e.get("status") == "active" for e in previous.get("elements", []))
         minimum_ratio = float(CONFIG.get("minimum_previous_count_ratio", 0.5))
         if previous.get("generated_at") and previous_active_count:
             minimum_count = int(previous_active_count * minimum_ratio)
             if summary["active_count"] < minimum_count:
                 raise RuntimeError(
-                    f"Regional result contained {summary['active_count']} active hydrants, "
+                    f"{scope.title()} result contained {summary['active_count']} active hydrants, "
                     f"below the {minimum_ratio:.0%} previous-count safeguard "
                     f"({minimum_count} of {previous_active_count}). Previous snapshot retained."
                 )
@@ -465,24 +523,33 @@ def collect(region):
         }
         history = update_history(history, record, baseline)
         snapshot = {
-            "schema_version": 2,
+            "schema_version": 3,
             "status": "ready",
-            "region": {"name": region["name"], "slug": region["slug"], "code": region["code"]},
+            "scope": scope,
+            "region": {
+                "name": area["name"],
+                "slug": area["slug"],
+                "code": area.get("code"),
+                "parent_region_slug": area.get("region_slug") if scope == "subregion" else None,
+                "admin_type": area.get("admin_type") if scope == "subregion" else None,
+                "osm_relation_id": area.get("osm_relation_id") if scope == "subregion" else None,
+            },
             "generated_at": timestamp,
             "osm_data_timestamp": raw["osm3s"]["timestamp_osm_base"],
             "summary": summary,
             "elements": elements,
+            "signs": signs,
         }
         write_json(snapshot_path, snapshot)
         write_json(history_path, history)
-        state["status"][region["slug"]] = "success"
-        state["last_error"].pop(region["slug"], None)
+        state["status"][state_key] = "success"
+        state["last_error"].pop(state_key, None)
         write_json(REFRESH_STATE, state)
         build_overview()
-        print(f"Saved {len(elements)} objects for {region['name']}; {summary['active_count']} active hydrants.")
+        print(f"Saved {len(elements)} hydrants and {len(signs)} signs for {area['name']}; {summary['active_count']} active hydrants.")
     except Exception as exc:
-        state["status"][region["slug"]] = "failed"
-        state["last_error"][region["slug"]] = str(exc)[:1000]
+        state["status"][state_key] = "failed"
+        state["last_error"][state_key] = str(exc)[:1000]
         write_json(REFRESH_STATE, state)
         try:
             build_overview()
@@ -513,14 +580,56 @@ def collect_all_regions():
     print(f"All {len(regions)} regions collected successfully.", flush=True)
 
 
+def choose_subregion():
+    """Choose the least recently attempted configured council-area subregion."""
+    subregions = CONFIG.get("subregions", [])
+    if not subregions:
+        raise RuntimeError("No council-area subregions are configured.")
+    state = read_json(REFRESH_STATE, {"last_attempted_at": {}})
+    attempts = state.get("last_attempted_at", {})
+    return min(subregions, key=lambda item: (attempts.get(scope_state_key(item, "subregion"), ""), subregions.index(item)))
+
+
+def collect_all_subregions():
+    """Collect each configured subregion sequentially, retaining successful snapshots."""
+    subregions = CONFIG.get("subregions", [])
+    if not subregions:
+        raise RuntimeError("No council-area subregions are configured.")
+    failures = []
+    for index, subregion in enumerate(subregions):
+        print(f"\\n[{index + 1}/{len(subregions)}] Collecting {subregion['name']} ({subregion['slug']})", flush=True)
+        try:
+            collect(subregion, scope="subregion")
+        except Exception as exc:
+            failures.append((subregion["name"], str(exc)))
+            print(f"FAILED: {subregion['name']}: {exc}", flush=True)
+        if index < len(subregions) - 1:
+            time.sleep(float(CONFIG.get("query_pause_seconds", 2)))
+    build_overview()
+    if failures:
+        details = "; ".join(f"{name}: {error}" for name, error in failures)
+        raise RuntimeError(f"{len(failures)} of {len(subregions)} subregion collections failed. {details}")
+    print(f"All {len(subregions)} subregions collected successfully.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect one specific region.")
-    selection.add_argument("--all-regions", action="store_true", help="Collect every configured region sequentially.")
+    selection.add_argument("--region", choices=[r["slug"] for r in CONFIG["regions"]], help="Collect one specific ITL1 region.")
+    selection.add_argument("--all-regions", action="store_true", help="Collect every configured ITL1 region sequentially.")
+    selection.add_argument("--subregion", choices=[r["slug"] for r in CONFIG.get("subregions", [])], help="Collect one council-area subregion.")
+    selection.add_argument("--all-subregions", action="store_true", help="Collect every configured council-area subregion sequentially.")
     args = parser.parse_args()
     if args.all_regions:
         collect_all_regions()
+        return
+    if args.all_subregions:
+        collect_all_subregions()
+        return
+    if args.subregion:
+        area = next(r for r in CONFIG["subregions"] if r["slug"] == args.subregion)
+        print(f"Selected subregion: {area['name']} ({area['slug']})", flush=True)
+        collect(area, scope="subregion")
         return
     region = next((r for r in CONFIG["regions"] if r["slug"] == args.region), None) if args.region else choose_region()
     print(f"Selected region: {region['name']} ({region['slug']})", flush=True)

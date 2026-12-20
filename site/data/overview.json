@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "generated_at": "2026-12-19T22:23:03Z",
   "region_count": 12,
   "ready_region_count": 12,
@@ -1247,6 +1247,28 @@
       "legacy_count": 0,
       "disused_count": 0,
       "regions_included": 12
+    }
+  ],
+  "subregion_count": 1,
+  "ready_subregion_count": 0,
+  "subregions": [
+    {
+      "slug": "north-ayrshire",
+      "name": "North Ayrshire",
+      "code": "S12000021",
+      "region_slug": "scotland",
+      "admin_type": "council_area",
+      "admin_level": 6,
+      "osm_relation_id": 1910014,
+      "status": "awaiting_first_refresh",
+      "generated_at": null,
+      "last_attempted_at": null,
+      "refresh_status": "never_attempted",
+      "last_error": null,
+      "baseline_date": null,
+      "baseline_active_count": null,
+      "history_points": 0,
+      "summary": {}
     }
   ]
 }

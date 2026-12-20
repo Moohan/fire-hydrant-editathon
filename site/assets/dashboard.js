@@ -32,6 +32,8 @@ const ISSUE_NOTES={
 };
 let overview=null;
 let regionSnapshots={};
+let subregionSnapshots={};
+let subregions=[];
 let currentElements=[];
 let currentHistory=[];
 let map=null;
@@ -304,6 +306,10 @@ function formatDate(value){
 function renderOverview(){
   byId("uk-overview").hidden=false;
   byId("region-detail").hidden=true;
+  byId("subregion-control").hidden=true;
+  byId("subregion-panel").hidden=true;
+  byId("reference-source-panel").hidden=true;
+  byId("region").value="uk";
   setOverviewStats();
   const quality=aggregateQuality(overview.regions);
   byId("coverage-status").textContent=overview.ready_region_count+" of "+overview.region_count+" regions have successful snapshots. Review flags describe mapped data only.";
@@ -327,19 +333,51 @@ function openOpportunity(issue,regions){
     selectRegion(target.slug);
   }
 }
-async function selectRegion(slug){
-  const region=overview.regions.find(item=>item.slug===slug);
-  if(!region)return;
-  byId("region").value=slug;
+function updateSubregionControl(regionSlug, selected="all"){
+  const region=overview.regions.find(item=>item.slug===regionSlug);
+  const available=subregions.filter(item=>item.region_slug===regionSlug);
+  const control=byId("subregion-control");
+  const select=byId("subregion");
+  control.hidden=available.length===0;
+  select.innerHTML='<option value="all">All of '+escapeHtml(region?.name||"this region")+'</option>'+
+    available.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(item.admin_type||"local authority")+'</option>').join("");
+  select.value=available.some(item=>item.slug===selected)?selected:"all";
+}
+function renderSubregionRows(regionSlug){
+  const available=subregions.filter(item=>item.region_slug===regionSlug);
+  const panel=byId("subregion-panel");
+  panel.hidden=available.length===0;
+  if(!available.length)return;
+  byId("subregion-rows").innerHTML=available.map(item=>{
+    const active=Number(item.summary?.active_count||0);
+    const ageHours=item.generated_at?(Date.now()-new Date(item.generated_at).getTime())/3600000:Infinity;
+    const stale=item.status==="ready"&&ageHours>36;
+    const status=item.refresh_status==="failed"?"Last attempt failed":stale?"Snapshot is stale":item.refresh_status==="success"?"Successful":item.status==="ready"?"Snapshot available":"Awaiting first collection";
+    const statusClass=item.refresh_status==="failed"?"failed":stale?"stale":item.status==="ready"?"":"waiting";
+    const refreshed=item.generated_at?formatDate(item.generated_at):"—";
+    const detail=item.refresh_status==="failed"&&item.last_error?" title='"+escapeHtml(item.last_error)+"'":"";
+    return "<tr><td><button class='subregion-open' type='button' data-subregion='"+escapeHtml(item.slug)+"'>"+escapeHtml(item.name)+"</button></td>"+
+      "<td>"+(item.generated_at?fmt(active):"—")+"</td><td>"+refreshed+"</td>"+
+      "<td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
+  }).join("");
+  byId("subregion-rows").querySelectorAll("button[data-subregion]").forEach(button=>
+    button.addEventListener("click",()=>selectSubregion(button.dataset.subregion))
+  );
+}
+async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
   byId("uk-overview").hidden=true;
   byId("region-detail").hidden=false;
-  byId("region-title").textContent=region.name;
-  byId("updated").textContent="Loading "+region.name+"…";
+  byId("region-title").textContent=name;
+  byId("reference-source-panel").hidden=!(scope==="subregion"&&slug==="north-ayrshire");
+  byId("updated").textContent="Loading "+name+"…";
   try{
-    const emptySnapshot={region:{name:region.name,slug},generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[]};
-    const snapshot=regionSnapshots[slug]||await json("data/regions/"+slug+"/snapshot.json").catch(()=>emptySnapshot);
-    regionSnapshots[slug]=snapshot;
-    const history=await json("data/regions/"+slug+"/history.json").catch(()=>({records:[]}));
+    const cacheKey=scope+":"+slug;
+    const cache=scope==="subregion"?subregionSnapshots:regionSnapshots;
+    const basePath=scope==="subregion"?"data/subregions/":"data/regions/";
+    const emptySnapshot={region:{name,slug},scope,generated_at:null,osm_data_timestamp:null,summary:{active_count:0,legacy_count:0,disused_count:0,breakdowns:{type:{}},coverage:[]},elements:[],signs:[]};
+    const snapshot=cache[slug]||await json(basePath+slug+"/snapshot.json").catch(()=>emptySnapshot);
+    cache[slug]=snapshot;
+    const history=await json(basePath+slug+"/history.json").catch(()=>({records:[]}));
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
@@ -351,10 +389,12 @@ async function selectRegion(slug){
     byId("region-diameter").textContent=active?pct(fieldCount(snapshot.summary||{},"diameter")/active*100):"—";
     byId("region-sign").textContent=fmt(quality.diameter_unreadable_count||0);
     const lastSuccess=snapshot.generated_at?"Last successful snapshot "+formatDate(snapshot.generated_at):"No successful snapshot yet.";
-    const lastAttempt=region.last_attempted_at?" Last attempt "+formatDate(region.last_attempted_at)+".":"";
-    const failed=region.refresh_status==="failed"?" The latest attempt failed; this view retains the previous successful snapshot. "+(region.last_error||""):"";
+    const lastAttempt=metadata?.last_attempted_at?" Last attempt "+formatDate(metadata.last_attempted_at)+".":"";
+    const failed=metadata?.refresh_status==="failed"?(metadata.last_error||"The latest attempt failed; the previous successful snapshot has been retained."):"";
     const stale=snapshot.generated_at&&(Date.now()-new Date(snapshot.generated_at).getTime())>36*3600000;
-    byId("region-refresh").textContent=lastSuccess+lastAttempt+(failed?" Latest refresh failed.":stale?" Snapshot is more than 36 hours old.":"");
+    const parent=parentRegionSlug?overview.regions.find(item=>item.slug===parentRegionSlug):null;
+    const parentLabel=parent?" Council-area view within "+parent.name+".":"";
+    byId("region-refresh").textContent=lastSuccess+lastAttempt+(failed?" Latest refresh failed.":stale?" Snapshot is more than 36 hours old.":"")+parentLabel;
     byId("region-refresh").title=failed;
     byId("updated").textContent="OSM data timestamp "+(snapshot.osm_data_timestamp||"unavailable")+".";
     byId("search").value="";
@@ -364,9 +404,33 @@ async function selectRegion(slug){
     drawDetailCharts(snapshot.summary||{});
     renderRows();
   }catch(error){
-    byId("region-refresh").textContent="Regional snapshot could not be loaded.";
+    byId("region-refresh").textContent="Snapshot could not be loaded.";
     byId("updated").textContent=error.message;
   }
+}
+async function selectRegion(slug){
+  const region=overview.regions.find(item=>item.slug===slug);
+  if(!region)return;
+  byId("region").value=slug;
+  updateSubregionControl(slug,"all");
+  renderSubregionRows(slug);
+  await loadScope({slug:region.slug,name:region.name,scope:"region",metadata:region});
+}
+async function selectSubregion(slug){
+  const subregion=subregions.find(item=>item.slug===slug);
+  if(!subregion)return;
+  const parent=overview.regions.find(item=>item.slug===subregion.region_slug);
+  if(!parent)return;
+  byId("region").value=parent.slug;
+  updateSubregionControl(parent.slug,slug);
+  renderSubregionRows(parent.slug);
+  await loadScope({
+    slug:subregion.slug,
+    name:subregion.name+" council area",
+    scope:"subregion",
+    metadata:subregion,
+    parentRegionSlug:parent.slug
+  });
 }
 function renderLocalOpportunities(quality){
   const definitions=[
@@ -468,6 +532,7 @@ function renderRows(){
 async function start(){
   try{
     overview=await json("data/overview.json");
+    subregions=overview.subregions||[];
     const selector=byId("region");
     overview.regions.forEach(region=>{
       const option=document.createElement("option");
@@ -476,6 +541,7 @@ async function start(){
       selector.append(option);
     });
     selector.addEventListener("change",()=>selector.value==="uk"?renderOverview():selectRegion(selector.value));
+    byId("subregion").addEventListener("change",()=>byId("subregion").value==="all"?selectRegion(byId("region").value):selectSubregion(byId("subregion").value));
     byId("region-sort").addEventListener("change",renderRegionRows);
     byId("issue-filter").addEventListener("change",renderRows);
     byId("search").addEventListener("input",renderRows);

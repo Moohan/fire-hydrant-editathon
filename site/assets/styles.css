@@ -34,7 +34,9 @@ main{max-width:1320px;margin:1.5rem auto 0;padding:0 1.1rem}
 .control-bar label,.review-controls label,.sort-control{display:grid;gap:.25rem;font-weight:650;font-size:.86rem}
 select,input{font:inherit;color:var(--ink);background:#fff;border:1px solid #b9c9c4;border-radius:8px;padding:.65rem .8rem;min-height:42px}
 select:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px solid #8ec9bd;outline-offset:2px}
-#region{min-width:260px}
+#region,#subregion{min-width:240px}
+#subregion-control{display:grid;gap:.25rem}
+#subregion-control[hidden]{display:none}
 .updated{margin:0;color:var(--muted);font-size:.86rem;max-width:650px}
 .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin-bottom:1.25rem}
 .stat-card,.mini-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;box-shadow:var(--shadow);min-width:0}
@@ -76,7 +78,11 @@ th,td{text-align:left;padding:.68rem .72rem;border-bottom:1px solid #e8eeeb;vert
 th{color:#53666e;background:#f6f9f8;font-size:.75rem;letter-spacing:.035em;font-weight:750}
 tbody tr:hover{background:#f7fbf9}
 td:first-child{font-weight:650}
-.region-open{border:0;background:none;padding:0;color:var(--teal-dark);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.region-open,.subregion-open{border:0;background:none;padding:0;color:var(--teal-dark);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.reference-source-panel{border-color:#ead9bd;background:#fffdf9}
+.reference-source-panel .method-note{margin:.2rem 0 0}
+.reference-source-panel .panel-heading{align-items:start}
+.reference-source-panel .status{white-space:nowrap}
 .status{display:inline-flex;align-items:center;gap:.35rem;padding:.2rem .5rem;border-radius:20px;font-size:.73rem;font-weight:700;background:var(--teal-soft);color:var(--teal-dark)}
 .status.failed{background:var(--red-soft);color:var(--red)}
 .status.stale{background:var(--amber-soft);color:var(--amber)}
@@ -147,6 +153,7 @@ footer p{margin:.25rem 0}
   .plate-h{font-size:4rem}
   .opportunity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .control-bar{align-items:stretch}
-  #region{width:100%}
+  #region,#subregion{width:100%}
+  #subregion-control{width:100%}
   .updated{text-align:left}
 }
