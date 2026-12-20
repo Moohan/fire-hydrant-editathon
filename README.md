@@ -69,7 +69,7 @@ On UK yellow H plates, the upper figure is the main diameter in millimetres and 
 
 ## Nearest-hydrant sorting
 
-In a regional register, select **Sort nearest to me** and allow the browser to use your current location. The register sorts its filtered hydrants by straight-line distance, with objects that have no usable coordinates at the end. The distance is calculated locally in the browser; the location is not sent to the project or saved. The feature requires a secure browser context (the GitHub Pages site uses HTTPS) and location permission.
+In a regional register, select **Sort nearest to me** and allow the browser to use your current location. The register sorts its filtered hydrants by straight-line distance, with objects that have no usable coordinates at the end. The distance is calculated locally in the browser; the location is not sent to the project or saved. Use the same button to clear the distance sort and remove the coordinates from the page's in-memory state. The feature requires a secure browser context (the GitHub Pages site uses HTTPS) and location permission.
 
 ## Local development
 
