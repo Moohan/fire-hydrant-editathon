@@ -85,7 +85,7 @@ function diameterDisplay(tags){
 }
 function positionDisplay(value){
   if(!value)return "Not recorded";
-  return POSITION_LABELS[value]||value+" (check tag)";
+  return Object.prototype.hasOwnProperty.call(POSITION_LABELS,value)?POSITION_LABELS[value]:value+" (check tag)";
 }
 function hasCoordinates(element){
   return typeof element.lat==="number"&&Number.isFinite(element.lat)&&element.lat>=-90&&element.lat<=90&&
