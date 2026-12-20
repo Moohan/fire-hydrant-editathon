@@ -74,6 +74,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      collection_outcome: ${{ steps.collect.outcome }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6.0.3
@@ -91,9 +93,13 @@ jobs:
       - name: Check dashboard JavaScript
         run: node --check site/assets/dashboard.js
 
+      - name: Test dashboard interactions
+        run: node --test tests/test_dashboard.js
+
       - name: Collect regional or local-authority OpenStreetMap snapshots
+        id: collect
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        continue-on-error: ${{ inputs.all_regions }}
+        continue-on-error: true
         env:
           ALL_REGIONS: ${{ inputs.all_regions }}
           ALL_SUBREGIONS: ${{ inputs.all_subregions }}
@@ -147,3 +153,19 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  report-collection-failure:
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.build.outputs.collection_outcome == 'failure'
+    steps:
+      - name: Report collection failure after publishing successful partial results
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          if [ "$DEPLOY_RESULT" = "success" ]; then
+            echo "::error::One or more collections failed. Successful snapshots and failure statuses were published; rerun the affected scope."
+          else
+            echo "::error::One or more collections failed, and the dashboard deployment did not succeed. Check the build and deploy jobs before rerunning."
+          fi
+          exit 1

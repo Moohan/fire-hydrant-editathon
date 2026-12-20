@@ -123,7 +123,7 @@
         <div class="panel-heading table-heading">
           <div>
             <h3>Compare regions</h3>
-            <p>Counts and tagging completeness are useful context, not a measure of real-world coverage.</p>
+            <p>Counts and tagging completeness are useful context, not a measure of real-world coverage. GPS coordinates show that a valid coordinate pair exists; they do not confirm that the point is on the hydrant cover.</p>
           </div>
           <label class="sort-control" for="region-sort">Sort by
             <select id="region-sort">
@@ -141,7 +141,7 @@
             <thead><tr>
               <th scope="col">Region</th>
               <th scope="col">Active</th>
-              <th scope="col">GPS</th>
+              <th scope="col">GPS coordinates</th>
               <th scope="col">Ground position</th>
               <th scope="col">Main diameter</th>
               <th scope="col">Review prompts</th>
@@ -197,7 +197,7 @@
       </article>
 
       <div class="region-summary-grid">
-        <article class="mini-stat"><span>GPS coordinates present</span><strong id="region-gps">—</strong></article>
+        <article class="mini-stat"><span>Valid coordinates present</span><strong id="region-gps">—</strong></article>
         <article class="mini-stat"><span>Ground position recorded</span><strong id="region-position">—</strong></article>
         <article class="mini-stat"><span>Main diameter recorded</span><strong id="region-diameter">—</strong></article>
         <article class="mini-stat"><span>No diameter recorded on marker</span><strong id="region-sign">—</strong></article>
@@ -206,9 +206,14 @@
       <article class="panel map-panel">
         <div class="panel-heading">
           <h3>Hydrant cover locations</h3>
-          <p>Points should represent the actual hydrant cover or outlet, not just the nearby yellow marker plate. Select a point to inspect its GPS, position and diameter tags.</p>
+          <p>Points should represent the actual hydrant cover or outlet, not just the nearby yellow marker plate. Select a point to inspect its GPS, position and diameter tags. Active, legacy-tagged and disused objects use different marker styles.</p>
         </div>
         <div id="map" role="img" aria-label="Map of mapped hydrant cover locations in this region"></div>
+        <div class="map-legend" aria-label="Map marker status key">
+          <span><i class="map-marker active" aria-hidden="true"></i>Active</span>
+          <span><i class="map-marker legacy" aria-hidden="true"></i>Legacy tag</span>
+          <span><i class="map-marker disused" aria-hidden="true"></i>Disused</span>
+        </div>
       </article>
 
       <article class="panel marker-guide">
@@ -274,6 +279,7 @@
             <select id="issue-filter">
               <option value="flagged">Any review prompt</option>
               <option value="missing_coordinates">Missing GPS coordinates</option>
+              <option value="missing_type">Missing hydrant type</option>
               <option value="missing_position">Missing physical position</option>
               <option value="missing_diameter">Missing main diameter</option>
               <option value="diameter_unreadable">No diameter marked on plate</option>
@@ -296,16 +302,20 @@
           <table>
             <thead><tr>
               <th scope="col">OSM object</th>
+              <th scope="col">Status</th>
               <th scope="col">GPS coordinates</th>
               <th scope="col">Distance</th>
               <th scope="col">Ground position</th>
               <th scope="col">Main diameter</th>
               <th scope="col">Review prompts</th>
             </tr></thead>
-            <tbody id="rows"><tr><td colspan="6">Choose a region to explore.</td></tr></tbody>
+            <tbody id="rows"><tr><td colspan="7">Choose a region to explore.</td></tr></tbody>
           </table>
         </div>
-        <p class="method-note">A missing value is a review opportunity, not an instruction to guess. Prioritise confirming the cover's GPS position, its ground position and the main diameter from a legible marker or reliable source. The list does not change OSM data.</p>
+        <div class="pagination-controls">
+          <button id="load-more" type="button" hidden>Show next 250 hydrants</button>
+        </div>
+        <p class="method-note">A missing value is a review opportunity, not an instruction to guess. A valid coordinate pair does not establish that the point is accurately placed on the physical cover. Prioritise confirming the cover's position, its ground position and the main diameter from a legible marker or reliable source. The list does not change OSM data.</p>
         <details class="method-details">
           <summary>How review prompts are defined</summary>
           <p>Ground position uses <code>sidewalk</code> (pavement), <code>lane</code> (roadside), <code>green</code> (verge/green space) and <code>parking_lot</code> (parking area). These describe the hydrant's physical location, not the marker plate.</p>

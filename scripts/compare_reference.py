@@ -9,12 +9,15 @@ import argparse
 import heapq
 import json
 import math
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_SITE = (ROOT / "site").resolve()
-DEFAULT_OUTPUT = ROOT / "private-data" / "north-ayrshire" / "comparison.json"
+REPOSITORY_ROOT = ROOT.resolve()
+PUBLIC_SITE = ROOT / "site"
+PRIVATE_DATA = ROOT / "private-data"
+DEFAULT_OUTPUT = PRIVATE_DATA / "north-ayrshire" / "comparison.json"
 EARTH_RADIUS_M = 6_371_008.8
 MAX_MATCH_DISTANCE_M = 30.0
 NEAR_DUPLICATE_DISTANCE_M = 2.0
@@ -28,12 +31,33 @@ def read_json(path: Path):
         raise ValueError(f"Could not read valid JSON from {path}: {exc}") from exc
 
 
-def validate_private_output(path: Path) -> Path:
-    output = path.resolve()
-    if output == PUBLIC_SITE or PUBLIC_SITE in output.parents:
-        raise ValueError("Reference comparison output must not be written inside the public site directory.")
-    return output
+def _is_within(path: Path, parent: Path) -> bool:
+    return path == parent or parent in path.parents
 
+
+def validate_private_output(path: Path) -> Path:
+    requested = path if path.is_absolute() else ROOT / path
+    lexical_output = Path(os.path.abspath(requested))
+    resolved_output = requested.resolve()
+    repository_root = REPOSITORY_ROOT.resolve()
+    public_site = PUBLIC_SITE
+    resolved_site = public_site.resolve()
+    private_data = PRIVATE_DATA
+    resolved_private_data = private_data.resolve()
+
+    # Check before and after resolving symlinks. This prevents a private-data
+    # symlink into site/ (or a site symlink into private-data/) bypassing the
+    # publication boundary.
+    if _is_within(lexical_output, public_site) or _is_within(resolved_output, resolved_site):
+        raise ValueError("Reference comparison output must not be written inside, or resolve inside, the public site directory.")
+
+    inside_repository = _is_within(lexical_output, repository_root) or _is_within(resolved_output, repository_root)
+    inside_private_data = _is_within(lexical_output, private_data) and _is_within(resolved_output, resolved_private_data)
+    if inside_repository and not inside_private_data:
+        raise ValueError(
+            "Repository-local reference comparison output must be inside the git-ignored private-data/ directory."
+        )
+    return resolved_output
 
 def _validate_wgs84_crs(payload: dict):
     crs = payload.get("crs")
@@ -278,7 +302,7 @@ def main():
     parser.add_argument("--osm-snapshot", required=True, type=Path, help="Regional or subregional OSM snapshot JSON.")
     parser.add_argument("--source-version", required=True, help="Exact source release/date used for this comparison.")
     parser.add_argument("--id-field", default="UUID", help="Reference GeoJSON property used as the stable source record ID.")
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Private output path (must be outside site/).")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Repository-local output must be under git-ignored private-data/; external paths are also allowed.")
     args = parser.parse_args()
 
     output = validate_private_output(args.output if args.output.is_absolute() else ROOT / args.output)
