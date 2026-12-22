@@ -413,6 +413,16 @@ test("Progress follows the selected area while Explore retains the map and regis
   assert.equal(document.getElementById("explore-view").hidden, false);
 });
 
+test("contributors can return from a selected area to the region chooser", async () => {
+  const dashboard = await bootDashboard({ overview: overviewFor() });
+  await dashboard.selectScotland();
+  const { document } = dashboard;
+  await document.getElementById("back-to-areas").dispatch("click");
+  assert.equal(document.getElementById("region").value, "");
+  assert.equal(document.getElementById("explore-landing").hidden, false);
+  assert.equal(document.getElementById("region-detail").hidden, true);
+});
+
 test("regions with no active hydrants show not applicable rather than zero-percent completeness", async () => {
   const overview = overviewFor({
     summary: { ...summary(0), quality: {} },
