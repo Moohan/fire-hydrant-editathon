@@ -408,27 +408,6 @@ function updateSubregionControl(regionSlug, selected="all"){
     }).join("");
   select.value=available.some(item=>item.slug===selected)?selected:"all";
 }
-function renderSubregionRows(regionSlug){
-  const available=subregions.filter(item=>item.region_slug===regionSlug);
-  const panel=byId("subregion-panel");
-  panel.hidden=available.length===0;
-  if(!available.length)return;
-  byId("subregion-rows").innerHTML=available.map(item=>{
-    const active=Number(item.summary?.active_count||0);
-    const ageHours=item.generated_at?(Date.now()-new Date(item.generated_at).getTime())/3600000:Infinity;
-    const stale=item.status==="ready"&&ageHours>36;
-    const status=item.refresh_status==="failed"?"Last attempt failed":stale?"Snapshot is stale":item.refresh_status==="success"?"Successful":item.status==="ready"?"Snapshot available":"Awaiting first collection";
-    const statusClass=item.refresh_status==="failed"?"failed":stale?"stale":item.status==="ready"?"":"waiting";
-    const refreshed=item.generated_at?formatDate(item.generated_at):"—";
-    const detail=item.refresh_status==="failed"&&item.last_error?" title='"+escapeHtml(item.last_error)+"'":"";
-    return "<tr><td><button class='subregion-open' type='button' data-subregion='"+escapeHtml(item.slug)+"'>"+escapeHtml(item.name)+"</button></td>"+
-      "<td>"+(item.generated_at?fmt(active):"—")+"</td><td>"+refreshed+"</td>"+
-      "<td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
-  }).join("");
-  byId("subregion-rows").querySelectorAll("button[data-subregion]").forEach(button=>
-    button.addEventListener("click",()=>selectSubregion(button.dataset.subregion))
-  );
-}
 async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
   const requestSequence=++latestScopeRequest;
   activeScope={slug,name,scope};
@@ -476,10 +455,6 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     setRegionStats(snapshot,quality);
     const active=Number(snapshot.summary?.active_count||0);
     const gpsPresent=active-Number(quality.missing_coordinates_count||0);
-    byId("region-gps").textContent=active?pct(gpsPresent/active*100):"—";
-    byId("region-position").textContent=active?pct(fieldCount(snapshot.summary||{},"position")/active*100):"—";
-    byId("region-diameter").textContent=active?pct(fieldCount(snapshot.summary||{},"diameter")/active*100):"—";
-    byId("region-sign").textContent=fmt(quality.diameter_unreadable_count||0);
     const lastSuccess=snapshot.generated_at?"Last successful snapshot "+formatDate(snapshot.generated_at):"No successful snapshot yet.";
     const lastAttempt=metadata?.last_attempted_at?" Last attempt "+formatDate(metadata.last_attempted_at)+".":"";
     const failed=metadata?.refresh_status==="failed"?(metadata.last_error||"The latest attempt failed; the previous successful snapshot has been retained."):"";
@@ -506,10 +481,6 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     setStat("two","Valid coordinates present","—","Snapshot unavailable");
     setStat("three","Physical position recorded","—","Snapshot unavailable");
     setStat("four","Main diameter recorded","—","Snapshot unavailable");
-    byId("region-gps").textContent="—";
-    byId("region-position").textContent="—";
-    byId("region-diameter").textContent="—";
-    byId("region-sign").textContent="—";
     byId("region-opportunities").textContent="Data unavailable.";
     byId("region-refresh").textContent="Could not load the expected snapshot or history. "+error.message;
     byId("updated").textContent="Data loading failed. Check the connection and reload this area.";
@@ -527,7 +498,6 @@ async function selectRegion(slug){
   if(!region)return;
   byId("region").value=slug;
   updateSubregionControl(slug,"all");
-  renderSubregionRows(slug);
   await loadScope({slug:region.slug,name:region.name,scope:"region",metadata:region});
 }
 async function selectSubregion(slug){
@@ -537,7 +507,6 @@ async function selectSubregion(slug){
   if(!parent)return;
   byId("region").value=parent.slug;
   updateSubregionControl(parent.slug,slug);
-  renderSubregionRows(parent.slug);
   await loadScope({
     slug:subregion.slug,
     name:subregion.name+" · "+subregionTypeLabel(subregion),
