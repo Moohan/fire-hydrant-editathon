@@ -38,6 +38,7 @@ let subregionSnapshots={};
 let subregions=[];
 let currentElements=[];
 let currentHistory=[];
+let currentSnapshot=null;
 let map=null;
 let charts={};
 let coLocatedKeys=new Set();
@@ -333,6 +334,10 @@ function showProgress(){
     byId("uk-overview").hidden=true;
     byId("region-progress").hidden=false;
     byId("progress-title").textContent=activeScope.name;
+    if(currentSnapshot){
+      drawDetailCharts(currentSnapshot.summary||{});
+      renderHistory(currentHistory,currentSnapshot);
+    }
   }else{
     renderOverview();
   }
@@ -419,6 +424,7 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
   byId("region-refresh").textContent="";
   currentElements=[];
   currentHistory=[];
+  currentSnapshot=null;
   visibleRows=ROWS_PAGE_SIZE;
   byId("queue-status").textContent="Loading mapped hydrants…";
   byId("rows").innerHTML='<tr><td colspan="7">Loading mapped hydrants…</td></tr>';
@@ -449,6 +455,7 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     }
     if(requestSequence!==latestScopeRequest)return;
     cache[slug]=snapshot;
+    currentSnapshot=snapshot;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
@@ -467,14 +474,13 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     byId("updated").textContent="OSM data timestamp "+(snapshot.osm_data_timestamp||"unavailable")+".";
     byId("search").value="";
     renderLocalOpportunities();
-    renderHistory(currentHistory,snapshot);
     drawMap(currentElements);
-    drawDetailCharts(snapshot.summary||{});
     renderRows();
   }catch(error){
     if(requestSequence!==latestScopeRequest)return;
     currentElements=[];
     currentHistory=[];
+    currentSnapshot=null;
     Object.values(charts).forEach(chart=>chart.destroy());
     charts={};
     setStat("one","Mapped active hydrants","—","Snapshot unavailable");
