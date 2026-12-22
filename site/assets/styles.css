@@ -176,3 +176,8 @@ footer p{margin:.2rem 0}
   .opportunity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .progress-table{min-width:700px}
 }
+
+.area-heading-actions{display:flex;align-items:center;gap:.8rem}
+.back-button{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--teal-dark);font-size:.78rem;font-weight:700;padding:.45rem .7rem;cursor:pointer;white-space:nowrap}
+.back-button:hover{background:var(--teal-soft);border-color:#9abeb6}
+@media(max-width:650px){.area-heading-actions{width:100%;justify-content:space-between;align-items:flex-start}.area-heading-actions .section-aside{text-align:left}}
