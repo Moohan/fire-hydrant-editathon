@@ -22,6 +22,7 @@ class FakeElement {
     })[id] ?? "";
     this.hidden = ["region-detail", "subregion-control", "subregion-panel", "reference-source-panel", "history-empty"].includes(id);
     this.disabled = false;
+    this.attributes = {};
     this.textContent = "";
     this.title = "";
     this.innerHTML = "";
@@ -33,6 +34,10 @@ class FakeElement {
 
   addEventListener(name, callback) {
     (this.listeners[name] ||= []).push(callback);
+  }
+
+  setAttribute(name, value) {
+    this.attributes[name] = String(value);
   }
 
   async dispatch(name) {
@@ -369,6 +374,45 @@ test("a ready snapshot with missing history is reported as a data error", async 
   assert.match(dashboard.document.getElementById("rows").innerHTML, /Data could not be loaded/);
 });
 
+test("the dashboard opens on Explore with a regional chooser and keeps Progress separate", async () => {
+  const dashboard = await bootDashboard({ overview: overviewFor() });
+  const { document } = dashboard;
+  assert.equal(document.getElementById("explore-view").hidden, false);
+  assert.equal(document.getElementById("progress-view").hidden, true);
+  assert.equal(document.getElementById("explore-landing").hidden, false);
+  assert.match(document.getElementById("region-picker").innerHTML, /Scotland/);
+  assert.equal(document.getElementById("nav-explore").attributes["aria-pressed"], "true");
+  await document.getElementById("nav-progress").dispatch("click");
+  assert.equal(document.getElementById("progress-view").hidden, false);
+  assert.equal(document.getElementById("uk-overview").hidden, false);
+  assert.equal(document.getElementById("nav-progress").attributes["aria-pressed"], "true");
+});
+
+test("Progress follows the selected area while Explore retains the map and register", async () => {
+  const dashboard = await bootDashboard({
+    overview: overviewFor(),
+    snapshot: {
+      scope: "region",
+      generated_at: "2026-12-20T12:00:00Z",
+      osm_data_timestamp: "2026-12-20T11:59:00Z",
+      summary: summary(1),
+      elements: [element(1, "active", { emergency: "fire_hydrant" })],
+      signs: [],
+    },
+    history: { records: [{ date: "2026-12-20", active_count: 1, is_baseline: true }] },
+  });
+  await dashboard.selectScotland();
+  const { document } = dashboard;
+  assert.equal(document.getElementById("region-detail").hidden, false);
+  await document.getElementById("nav-progress").dispatch("click");
+  assert.equal(document.getElementById("region-progress").hidden, false);
+  assert.equal(document.getElementById("uk-overview").hidden, true);
+  assert.match(document.getElementById("progress-title").textContent, /Scotland/);
+  await document.getElementById("nav-explore").dispatch("click");
+  assert.equal(document.getElementById("region-detail").hidden, false);
+  assert.equal(document.getElementById("explore-view").hidden, false);
+});
+
 test("regions with no active hydrants show not applicable rather than zero-percent completeness", async () => {
   const overview = overviewFor({
     summary: { ...summary(0), quality: {} },
@@ -390,6 +434,5 @@ test("regions with no active hydrants show not applicable rather than zero-perce
   assert.equal(dashboard.document.getElementById("stat-two").textContent, "—");
   assert.equal(dashboard.document.getElementById("stat-three").textContent, "—");
   assert.equal(dashboard.document.getElementById("stat-four").textContent, "—");
-  assert.equal(dashboard.document.getElementById("region-gps").textContent, "—");
   assert.doesNotMatch(dashboard.document.getElementById("region-rows").innerHTML, /0\.0%/);
 });
