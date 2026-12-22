@@ -647,6 +647,16 @@ async function start(){
     byId("subregion").addEventListener("change",()=>byId("subregion").value==="all"?selectRegion(byId("region").value):selectSubregion(byId("subregion").value));
     byId("nav-explore").addEventListener("click",showExplore);
     byId("nav-progress").addEventListener("click",showProgress);
+    byId("back-to-areas").addEventListener("click",()=>{
+      latestScopeRequest+=1;
+      activeScope=null;
+      currentElements=[];
+      currentHistory=[];
+      byId("region").value="";
+      byId("subregion-control").hidden=true;
+      byId("updated").textContent="Choose a region to explore.";
+      showExplore();
+    });
     byId("region-sort").addEventListener("change",renderRegionRows);
     byId("issue-filter").addEventListener("change",()=>{visibleRows=ROWS_PAGE_SIZE;renderRows();});
     byId("search").addEventListener("input",()=>{visibleRows=ROWS_PAGE_SIZE;renderRows();});
