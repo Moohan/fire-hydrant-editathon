@@ -38,11 +38,13 @@ let subregionSnapshots={};
 let subregions=[];
 let currentElements=[];
 let currentHistory=[];
+let currentSnapshot=null;
 let map=null;
 let charts={};
 let coLocatedKeys=new Set();
 let currentLocation=null;
 let visibleRows=ROWS_PAGE_SIZE;
+let activeScope=null;
 
 async function json(path){
   const response=await fetch(path,{cache:"no-store"});
@@ -233,12 +235,10 @@ function setStat(index,label,value,note){
 }
 function setOverviewStats(){
   const summary=overview.summary;
-  const quality=overview.summary_quality||{};
-  const active=Number(summary.active_count||0);
-  setStat("one","Mapped active hydrants",fmt(active),"Objects tagged emergency=fire_hydrant");
-  setStat("two","Hydrants not yet mapped","Unknown","No complete independent inventory to compare against");
-  setStat("three","Physical position recorded",pct(fieldPercentage(summary,"position")),"Pavement, roadside, verge or parking area");
-  setStat("four","Main diameter recorded",pct(fieldPercentage(summary,"diameter")),"Water-main nominal diameter");
+  setStat("one","Mapped active hydrants",fmt(summary.active_count||0),"Objects tagged emergency=fire_hydrant");
+  setStat("two","Regions with snapshots",fmt(overview.ready_region_count||0)+" / "+fmt(overview.region_count||0),"Latest successful regional snapshots");
+  setStat("three","Ground position recorded",pct(fieldPercentage(summary,"position")),"Pavement, roadside, verge or parking area");
+  setStat("four","Main diameter recorded",pct(fieldPercentage(summary,"diameter")),"Nominal water-main diameter");
 }
 function setRegionStats(snapshot,quality){
   const summary=snapshot.summary||{};
@@ -269,7 +269,7 @@ function renderOpportunityCards(quality,regions){
   ];
   byId("opportunity-cards").innerHTML=definitions.map(([key,label,note,issue])=>{
     const count=Number(quality[key]||0);
-    return '<button class="opportunity-card" type="button" data-issue="'+issue+'" '+(count?"":"disabled")+"><strong>"+fmt(count)+"</strong><span>"+label+"</span><small>"+note+"</small></button>";
+    return '<button class="opportunity-card" type="button" data-issue="'+issue+'" '+(count?"":"disabled")+"><strong>"+fmt(count)+"</strong><span>"+label+"</span></button>";
   }).join("");
   byId("opportunity-cards").querySelectorAll("button[data-issue]").forEach(button=>{
     button.addEventListener("click",()=>openOpportunity(button.dataset.issue,regions));
@@ -299,9 +299,9 @@ function renderRegionRows(){
     const active=Number(summary.active_count||0);
     const gpsPct=active?(active-Number(q.missing_coordinates_count||0))/active*100:0;
     return "<tr><td><button class='region-open' type='button' data-region='"+escapeHtml(region.slug)+"'>"+escapeHtml(region.name)+"</button></td>"+
-      "<td>"+fmt(active)+"</td><td>"+(active?pct(gpsPct):"—")+"</td><td>"+(active?pct(fieldPercentage(summary,"position")):"—")+"</td>"+
+      "<td>"+fmt(active)+"</td><td>"+(active?pct(fieldPercentage(summary,"position")):"—")+"</td>"+
       "<td>"+(active?pct(fieldPercentage(summary,"diameter")):"—")+"</td><td>"+fmt(totalReviewPrompts(region))+"</td>"+
-      "<td>"+refreshed+"</td><td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
+      "<td><span title='"+escapeHtml(refreshed)+"'>"+(statusClass==="failed"?"Refresh failed":stale?"Stale":status)+"</span></td></tr>";
   }).join("");
   byId("region-rows").querySelectorAll("button[data-region]").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
 }
@@ -317,18 +317,55 @@ function formatBaselineChange(value,historyPoints){
 function formatDate(value){
   return new Date(value).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 }
+function showView(view){
+  byId("explore-view").hidden=view!=="explore";
+  byId("progress-view").hidden=view!=="progress";
+  byId("nav-explore").setAttribute("aria-pressed",String(view==="explore"));
+  byId("nav-progress").setAttribute("aria-pressed",String(view==="progress"));
+}
+function showExplore(){
+  showView("explore");
+  byId("explore-landing").hidden=Boolean(activeScope);
+  byId("region-detail").hidden=!activeScope;
+}
+function showProgress(){
+  if(activeScope&&byId("region").value!=="uk"){
+    showView("progress");
+    byId("uk-overview").hidden=true;
+    byId("region-progress").hidden=false;
+    byId("progress-title").textContent=activeScope.name;
+    if(currentSnapshot){
+      drawDetailCharts(currentSnapshot.summary||{});
+      renderHistory(currentHistory,currentSnapshot);
+    }
+  }else{
+    renderOverview();
+  }
+}
+function renderRegionPicker(){
+  byId("region-picker").innerHTML=overview.regions.map(region=>{
+    const ready=region.status==="ready"&&Boolean(region.generated_at);
+    const count=ready?fmt(region.summary?.active_count||0)+" active hydrants":"Awaiting first collection";
+    const status=region.refresh_status==="failed"?"Last refresh failed":ready?"Data available":"Not yet collected";
+    return "<button class='region-card' type='button' data-region='"+escapeHtml(region.slug)+"' "+(ready?"":"disabled")+">"+
+      "<span class='region-card-name'>"+escapeHtml(region.name)+"</span>"+
+      "<strong>"+count+"</strong><small>"+status+"</small></button>";
+  }).join("");
+  byId("region-picker").querySelectorAll("button[data-region]").forEach(button=>
+    button.addEventListener("click",()=>selectRegion(button.dataset.region))
+  );
+}
 function renderOverview(){
   latestScopeRequest+=1;
+  showView("progress");
   byId("uk-overview").hidden=false;
-  byId("region-detail").hidden=true;
-  byId("subregion-control").hidden=true;
-  byId("subregion-panel").hidden=true;
-  byId("reference-source-panel").hidden=true;
+  byId("region-progress").hidden=true;
   byId("region").value="uk";
+  byId("progress-title").textContent="United Kingdom";
   setOverviewStats();
   const quality=aggregateQuality(overview.regions);
-  byId("coverage-status").textContent=overview.ready_region_count+" of "+overview.region_count+" regions have successful snapshots. Review flags describe mapped data only.";
-  byId("updated").textContent="Overview built "+formatDate(overview.generated_at)+". Regional snapshots are collected separately.";
+  byId("coverage-status").textContent=overview.ready_region_count+" of "+overview.region_count+" regions have successful snapshots. Counts describe mapped OSM data, not real-world coverage.";
+  byId("updated").textContent="Overview built "+formatDate(overview.generated_at)+".";
   renderOpportunityCards(quality,overview.regions);
   renderRegionRows();
   const ordered=[...overview.regions].sort((a,b)=>(b.summary?.active_count||0)-(a.summary?.active_count||0));
@@ -369,40 +406,25 @@ function updateSubregionControl(regionSlug, selected="all"){
   const select=byId("subregion");
   control.hidden=available.length===0;
   select.innerHTML='<option value="all">All of '+escapeHtml(region?.name||"this region")+'</option>'+
-    available.map(item=>'<option value="'+escapeHtml(item.slug)+'">'+escapeHtml(item.name)+' · '+escapeHtml(subregionTypeLabel(item))+'</option>').join("");
+    available.map(item=>{
+      const ready=Boolean(item.generated_at)&&item.status==="ready";
+      const detail=ready?fmt(item.summary?.active_count||0)+" hydrants":"awaiting data";
+      return '<option value="'+escapeHtml(item.slug)+'" '+(ready?"":"disabled")+'>'+escapeHtml(item.name)+' · '+detail+'</option>';
+    }).join("");
   select.value=available.some(item=>item.slug===selected)?selected:"all";
-}
-function renderSubregionRows(regionSlug){
-  const available=subregions.filter(item=>item.region_slug===regionSlug);
-  const panel=byId("subregion-panel");
-  panel.hidden=available.length===0;
-  if(!available.length)return;
-  byId("subregion-rows").innerHTML=available.map(item=>{
-    const active=Number(item.summary?.active_count||0);
-    const ageHours=item.generated_at?(Date.now()-new Date(item.generated_at).getTime())/3600000:Infinity;
-    const stale=item.status==="ready"&&ageHours>36;
-    const status=item.refresh_status==="failed"?"Last attempt failed":stale?"Snapshot is stale":item.refresh_status==="success"?"Successful":item.status==="ready"?"Snapshot available":"Awaiting first collection";
-    const statusClass=item.refresh_status==="failed"?"failed":stale?"stale":item.status==="ready"?"":"waiting";
-    const refreshed=item.generated_at?formatDate(item.generated_at):"—";
-    const detail=item.refresh_status==="failed"&&item.last_error?" title='"+escapeHtml(item.last_error)+"'":"";
-    return "<tr><td><button class='subregion-open' type='button' data-subregion='"+escapeHtml(item.slug)+"'>"+escapeHtml(item.name)+"</button></td>"+
-      "<td>"+(item.generated_at?fmt(active):"—")+"</td><td>"+refreshed+"</td>"+
-      "<td><span class='status "+statusClass+"'"+detail+">"+status+"</span></td></tr>";
-  }).join("");
-  byId("subregion-rows").querySelectorAll("button[data-subregion]").forEach(button=>
-    button.addEventListener("click",()=>selectSubregion(button.dataset.subregion))
-  );
 }
 async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
   const requestSequence=++latestScopeRequest;
-  byId("uk-overview").hidden=true;
+  activeScope={slug,name,scope};
+  showExplore();
+  byId("explore-landing").hidden=true;
   byId("region-detail").hidden=false;
   byId("region-title").textContent=name;
-  byId("reference-source-panel").hidden=!(scope==="subregion"&&slug==="north-ayrshire");
   byId("updated").textContent="Loading "+name+"…";
   byId("region-refresh").textContent="";
   currentElements=[];
   currentHistory=[];
+  currentSnapshot=null;
   visibleRows=ROWS_PAGE_SIZE;
   byId("queue-status").textContent="Loading mapped hydrants…";
   byId("rows").innerHTML='<tr><td colspan="7">Loading mapped hydrants…</td></tr>';
@@ -433,16 +455,13 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     }
     if(requestSequence!==latestScopeRequest)return;
     cache[slug]=snapshot;
+    currentSnapshot=snapshot;
     currentElements=snapshot.elements||[];
     currentHistory=history.records||[];
     const quality=qualitySummary(currentElements);
     setRegionStats(snapshot,quality);
     const active=Number(snapshot.summary?.active_count||0);
     const gpsPresent=active-Number(quality.missing_coordinates_count||0);
-    byId("region-gps").textContent=active?pct(gpsPresent/active*100):"—";
-    byId("region-position").textContent=active?pct(fieldCount(snapshot.summary||{},"position")/active*100):"—";
-    byId("region-diameter").textContent=active?pct(fieldCount(snapshot.summary||{},"diameter")/active*100):"—";
-    byId("region-sign").textContent=fmt(quality.diameter_unreadable_count||0);
     const lastSuccess=snapshot.generated_at?"Last successful snapshot "+formatDate(snapshot.generated_at):"No successful snapshot yet.";
     const lastAttempt=metadata?.last_attempted_at?" Last attempt "+formatDate(metadata.last_attempted_at)+".":"";
     const failed=metadata?.refresh_status==="failed"?(metadata.last_error||"The latest attempt failed; the previous successful snapshot has been retained."):"";
@@ -450,28 +469,24 @@ async function loadScope({slug,name,scope,metadata,parentRegionSlug=null}){
     const parent=parentRegionSlug?overview.regions.find(item=>item.slug===parentRegionSlug):null;
     const parentLabel=parent?" Council-area view within "+parent.name+".":"";
     byId("region-refresh").textContent=lastSuccess+lastAttempt+(failed?" Latest refresh failed.":stale?" Snapshot is more than 36 hours old.":"")+parentLabel;
+    byId("progress-title").textContent=name;
     byId("region-refresh").title=failed;
     byId("updated").textContent="OSM data timestamp "+(snapshot.osm_data_timestamp||"unavailable")+".";
     byId("search").value="";
-    renderLocalOpportunities(quality);
-    renderHistory(currentHistory,snapshot);
+    renderLocalOpportunities();
     drawMap(currentElements);
-    drawDetailCharts(snapshot.summary||{});
     renderRows();
   }catch(error){
     if(requestSequence!==latestScopeRequest)return;
     currentElements=[];
     currentHistory=[];
+    currentSnapshot=null;
     Object.values(charts).forEach(chart=>chart.destroy());
     charts={};
     setStat("one","Mapped active hydrants","—","Snapshot unavailable");
     setStat("two","Valid coordinates present","—","Snapshot unavailable");
     setStat("three","Physical position recorded","—","Snapshot unavailable");
     setStat("four","Main diameter recorded","—","Snapshot unavailable");
-    byId("region-gps").textContent="—";
-    byId("region-position").textContent="—";
-    byId("region-diameter").textContent="—";
-    byId("region-sign").textContent="—";
     byId("region-opportunities").textContent="Data unavailable.";
     byId("region-refresh").textContent="Could not load the expected snapshot or history. "+error.message;
     byId("updated").textContent="Data loading failed. Check the connection and reload this area.";
@@ -489,7 +504,6 @@ async function selectRegion(slug){
   if(!region)return;
   byId("region").value=slug;
   updateSubregionControl(slug,"all");
-  renderSubregionRows(slug);
   await loadScope({slug:region.slug,name:region.name,scope:"region",metadata:region});
 }
 async function selectSubregion(slug){
@@ -499,7 +513,6 @@ async function selectSubregion(slug){
   if(!parent)return;
   byId("region").value=parent.slug;
   updateSubregionControl(parent.slug,slug);
-  renderSubregionRows(parent.slug);
   await loadScope({
     slug:subregion.slug,
     name:subregion.name+" · "+subregionTypeLabel(subregion),
@@ -508,20 +521,11 @@ async function selectSubregion(slug){
     parentRegionSlug:parent.slug
   });
 }
-function renderLocalOpportunities(quality){
-  const definitions=[
-    ["missing_coordinates_count","Missing GPS"],
-    ["missing_type_count","Missing hydrant type"],
-    ["nonstandard_type_count","Unusual hydrant type"],
-    ["nonstandard_position_count","Unusual physical position"],
-    ["missing_position_count","Missing physical position"],
-    ["missing_diameter_count","Missing main diameter"],
-    ["diameter_unreadable_count","No diameter shown"],
-    ["ambiguous_diameter_count","Unclear diameter"],
-    ["possible_inch_value_count","Possible old-inch value"],
-    ["co_located_group_count","Co-located groups"]
-  ];
-  byId("region-opportunities").innerHTML=definitions.filter(([key])=>quality[key]>0).map(([key,label])=>'<span class="local-opportunity">'+fmt(quality[key])+" "+label+"</span>").join("")||'<span class="local-opportunity">No review prompts from these checks</span>';
+function renderLocalOpportunities(){
+  const flagged=currentElements.filter(element=>qualityFlags(element).length>0).length;
+  byId("region-opportunities").textContent=flagged
+    ?fmt(flagged)+" of "+fmt(currentElements.length)+" mapped objects have review prompts."
+    :"No review prompts from the current checks.";
 }
 function renderHistory(records,snapshot){
   const hasTrend=records.length>1;
@@ -616,13 +620,13 @@ function renderRows(){
     const flags=qualityFlags(element);
     const flagHtml=flags.length?flags.map(flag=>'<span class="flag '+(flag==="co_located"?"co-located":"")+'" title="'+escapeHtml(ISSUE_NOTES[flag])+'">'+escapeHtml(ISSUE_LABELS[flag])+"</span>").join(" "):'<span class="muted">No review prompt</span>';
     const url="https://www.openstreetmap.org/"+encodeURIComponent(element.type)+"/"+encodeURIComponent(element.id);
-    return "<tr><td><a class='object-link' target='_blank' rel='noopener' href='"+url+"'>"+escapeHtml(element.type+"/"+element.id)+" ↗</a></td>"+
-      "<td><span class='status lifecycle "+lifecycleClass(element.status)+"'>"+lifecycleStatus(element.status)+"</span></td>"+
-      "<td>"+escapeHtml(coordinateDisplay(element))+"</td>"+
-      "<td>"+escapeHtml(distanceDisplay(element))+"</td>"+
-      "<td>"+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"</td>"+
-      "<td title='Recorded OSM value: "+escapeHtml(tags["fire_hydrant:diameter"]||"not recorded")+"'>"+escapeHtml(diameterDisplay(tags))+"</td>"+
-      "<td><div class='flag-list'>"+flagHtml+"</div></td></tr>";
+    return "<tr><td data-label='OSM object'><a class='object-link' target='_blank' rel='noopener' href='"+url+"'>"+escapeHtml(element.type+"/"+element.id)+" ↗</a></td>"+
+      "<td data-label='Status'><span class='status lifecycle "+lifecycleClass(element.status)+"'>"+lifecycleStatus(element.status)+"</span></td>"+
+      "<td data-label='GPS coordinates'>"+escapeHtml(coordinateDisplay(element))+"</td>"+
+      "<td data-label='Distance'>"+escapeHtml(distanceDisplay(element))+"</td>"+
+      "<td data-label='Ground position'>"+escapeHtml(positionDisplay(tags["fire_hydrant:position"]))+"</td>"+
+      "<td data-label='Main diameter' title='Recorded OSM value: "+escapeHtml(tags["fire_hydrant:diameter"]||"not recorded")+"'>"+escapeHtml(diameterDisplay(tags))+"</td>"+
+      "<td data-label='Review prompts'><div class='flag-list'>"+flagHtml+"</div></td></tr>";
   }).join("");
 }
 async function start(){
@@ -636,17 +640,42 @@ async function start(){
       option.textContent=region.name;
       selector.append(option);
     });
-    selector.addEventListener("change",()=>selector.value==="uk"?renderOverview():selectRegion(selector.value));
+    selector.addEventListener("change",()=>{
+      if(selector.value==="uk"){
+        activeScope=null;
+        renderOverview();
+      }else if(selector.value){
+        selectRegion(selector.value);
+      }else{
+        showExplore();
+      }
+    });
     byId("subregion").addEventListener("change",()=>byId("subregion").value==="all"?selectRegion(byId("region").value):selectSubregion(byId("subregion").value));
+    byId("nav-explore").addEventListener("click",showExplore);
+    byId("nav-progress").addEventListener("click",showProgress);
+    byId("back-to-areas").addEventListener("click",()=>{
+      latestScopeRequest+=1;
+      activeScope=null;
+      currentElements=[];
+      currentHistory=[];
+      byId("region").value="";
+      byId("subregion-control").hidden=true;
+      byId("updated").textContent="Choose a region to explore.";
+      showExplore();
+    });
     byId("region-sort").addEventListener("change",renderRegionRows);
     byId("issue-filter").addEventListener("change",()=>{visibleRows=ROWS_PAGE_SIZE;renderRows();});
     byId("search").addEventListener("input",()=>{visibleRows=ROWS_PAGE_SIZE;renderRows();});
     byId("load-more").addEventListener("click",()=>{visibleRows+=ROWS_PAGE_SIZE;renderRows();});
     byId("nearest-location").addEventListener("click",toggleLocationSort);
-    renderOverview();
+    renderRegionPicker();
+    showExplore();
+    byId("explore-landing").hidden=false;
+    byId("region-detail").hidden=true;
   }catch(error){
     byId("updated").textContent="Data could not be loaded: "+error.message;
     byId("coverage-status").textContent="The dashboard could not load its regional data.";
+    byId("region-picker").textContent="Regional data could not be loaded.";
   }
 }
 start();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore mapped fire hydrants and find practical OpenStreetMap mapping improvements across the UK.">
-  <title>Fire Hydrant Editathon · OpenStreetMap mapping progress</title>
+  <meta name="description" content="Explore fire hydrants mapped in OpenStreetMap and find practical improvements.">
+  <title>Fire Hydrant Editathon · Explore and improve the map</title>
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -20,315 +20,239 @@
       <a class="header-link" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
     </div>
     <div class="hero">
-      <p class="eyebrow">OpenStreetMap community editathon</p>
-      <h1>Help map the hydrants missing from OpenStreetMap.</h1>
-      <p>Find hydrants that aren't mapped yet, then improve the location and useful details of the ones already on the map.</p>
+      <h1>Map and improve fire hydrants</h1>
+      <p>Explore hydrants already mapped in OpenStreetMap, check their locations and improve useful details.</p>
     </div>
   </header>
 
   <main>
-    <section class="control-bar" aria-label="Dashboard controls">
-      <div>
-        <label for="region">Explore a region</label>
-        <select id="region">
-          <option value="uk">United Kingdom overview</option>
-        </select>
-      </div>
-      <div id="subregion-control" hidden>
-        <label for="subregion">Local-authority area</label>
-        <select id="subregion">
-          <option value="all">All of this region</option>
-        </select>
-      </div>
-      <p id="updated" class="updated" aria-live="polite">Loading mapping data…</p>
+    <nav class="view-nav" aria-label="Dashboard views">
+      <button id="nav-explore" type="button" aria-pressed="true">Explore</button>
+      <button id="nav-progress" type="button" aria-pressed="false">Progress</button>
+    </nav>
+
+    <section id="explore-view" class="view-section">
+      <section class="control-bar" aria-label="Area selection">
+        <div>
+          <label for="region">Region</label>
+          <select id="region">
+            <option value="">Choose a region</option>
+            <option value="uk">United Kingdom · progress</option>
+          </select>
+        </div>
+        <div id="subregion-control" hidden>
+          <label for="subregion">Local-authority area</label>
+          <select id="subregion">
+            <option value="all">All of this region</option>
+          </select>
+        </div>
+        <p id="updated" class="updated" aria-live="polite">Loading mapping data…</p>
+      </section>
+
+      <section id="explore-landing" class="explore-landing" aria-labelledby="choose-area-heading">
+        <div>
+          <h2 id="choose-area-heading">Choose an area to explore</h2>
+          <p>This dashboard shows hydrants already mapped in OpenStreetMap. Finding unmapped hydrants still relies on local knowledge, field surveys or suitable reference records.</p>
+        </div>
+        <div id="region-picker" class="region-picker" aria-label="Available regions"></div>
+      </section>
+
+      <section id="region-detail" class="page-section" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Explore mapped hydrants</p>
+            <h2 id="region-title">Region</h2>
+          </div>
+          <div class="area-heading-actions">
+            <p id="region-refresh" class="section-aside"></p>
+            <button id="back-to-areas" class="back-button" type="button">All regions</button>
+          </div>
+        </div>
+
+        <article class="panel map-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Hydrant locations</h3>
+              <p>Mapped OSM positions. Select a point to inspect its details.</p>
+            </div>
+          </div>
+          <div id="map" role="img" aria-label="Map of mapped hydrant locations in this area"></div>
+          <div class="map-legend" aria-label="Map marker status key">
+            <span><i class="map-marker active" aria-hidden="true"></i>Active</span>
+            <span><i class="map-marker legacy" aria-hidden="true"></i>Legacy</span>
+            <span><i class="map-marker disused" aria-hidden="true"></i>Disused</span>
+          </div>
+        </article>
+
+        <article class="panel review-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Hydrants to review</h3>
+              <p>Review prompts identify possible gaps in mapped data, not confirmed errors.</p>
+            </div>
+            <a class="text-link" href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">Mapping guidance ↗</a>
+          </div>
+          <div id="region-opportunities" class="local-opportunities" aria-live="polite"></div>
+          <div class="review-controls">
+            <label for="issue-filter">Filter
+              <select id="issue-filter">
+                <option value="flagged">Needs review</option>
+                <option value="missing_coordinates">Missing GPS coordinates</option>
+                <option value="missing_type">Missing hydrant type</option>
+                <option value="missing_position">Missing ground position</option>
+                <option value="missing_diameter">Missing main diameter</option>
+                <option value="diameter_unreadable">No diameter marked on plate</option>
+                <option value="ambiguous_diameter">Unclear diameter units or value</option>
+                <option value="possible_inch_value">Possible old-inch value</option>
+                <option value="nonstandard_position">Unusual ground position</option>
+                <option value="nonstandard_type">Unusual hydrant type</option>
+                <option value="co_located">Same coordinates as another object</option>
+                <option value="all">All hydrants</option>
+              </select>
+            </label>
+            <label for="search">Search
+              <input id="search" type="search" placeholder="OSM ID, reference or tag">
+            </label>
+            <button id="nearest-location" class="location-button" type="button">Sort nearest to me</button>
+          </div>
+          <p id="location-status" class="location-status" aria-live="polite">Your location is used on this device and is not stored.</p>
+          <p id="queue-status" class="queue-status" aria-live="polite"></p>
+          <div class="table-wrap register-wrap">
+            <table class="register-table">
+              <thead><tr>
+                <th scope="col">OSM object</th>
+                <th scope="col">Status</th>
+                <th scope="col">GPS coordinates</th>
+                <th scope="col">Distance</th>
+                <th scope="col">Ground position</th>
+                <th scope="col">Main diameter</th>
+                <th scope="col">Review prompts</th>
+              </tr></thead>
+              <tbody id="rows"><tr><td colspan="7">Choose a region to explore.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination-controls">
+            <button id="load-more" type="button" hidden>Show next 250 hydrants</button>
+          </div>
+        </article>
+
+        <details class="method-details">
+          <summary>Hydrant and marker-plate help</summary>
+          <p>The mapped point should be on the physical hydrant cover or outlet, not the nearby yellow plate. A valid GPS coordinate does not confirm that the point is accurately positioned.</p>
+          <p>On a yellow H plate, the upper figure is the nominal feeding-main diameter and the lower figure is the distance to the cover. An arrow can indicate direction. Modern plates usually use millimetres and metres respectively; older plates may use inches and feet. Check the original sign rather than guessing.</p>
+          <p>Use <code>fire_hydrant:diameter:signed=no</code> when no diameter is shown or it cannot be read. See <a href="https://www.firescotland.gov.uk/contact-us/report-an-issue-with-a-fire-hydrant/">Scottish Fire and Rescue Service guidance</a> and <a href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">OpenStreetMap tagging guidance</a>.</p>
+        </details>
+      </section>
     </section>
 
-    <section class="stat-grid" aria-label="Mapping summary">
-      <article class="stat-card">
-        <span id="stat-one-label">Mapped active hydrants</span>
-        <strong id="stat-one">—</strong>
-        <small id="stat-one-note">Current OSM objects</small>
-      </article>
-      <article class="stat-card">
-        <span id="stat-two-label">Hydrants not yet mapped</span>
-        <strong id="stat-two">Unknown</strong>
-        <small id="stat-two-note">No complete independent inventory to compare against</small>
-      </article>
-      <article class="stat-card">
-        <span id="stat-three-label">Physical position recorded</span>
-        <strong id="stat-three">—</strong>
-        <small id="stat-three-note">Pavement, roadside, verge or parking</small>
-      </article>
-      <article class="stat-card">
-        <span id="stat-four-label">Main diameter recorded</span>
-        <strong id="stat-four">—</strong>
-        <small id="stat-four-note">Nominal water-main diameter</small>
-      </article>
-    </section>
-
-    <section class="panel mapping-missing" aria-labelledby="missing-heading">
-      <div class="panel-heading">
+    <section id="progress-view" class="view-section" hidden>
+      <section class="section-heading progress-heading">
         <div>
-          <p class="eyebrow">The biggest gap</p>
-          <h2 id="missing-heading">Find and map hydrants that are missing</h2>
-          <p>OpenStreetMap can tell us what is already mapped. It cannot tell us how many hydrants exist but have never been added.</p>
-        </div>
-      </div>
-      <p><strong>There is no coverage percentage here.</strong> To calculate one, we would need an independent, sufficiently complete and current hydrant inventory. Until then, mapped counts are progress in OSM, not a measure of the total network.</p>
-      <div class="mapping-steps">
-        <div>
-          <h3>Where to find them</h3>
-          <p>Local knowledge, field surveys and open council or water-company records can reveal hydrants missing from the map. A yellow H plate can help locate an underground hydrant: the upper figure is the main diameter, the lower figure is the distance to the cover, and an arrow may show direction. Check the cover itself (SFRS public guidance says it should be marked FH). The OSM hydrant point belongs on the actual cover, not on the sign. See <a href="https://www.firescotland.gov.uk/contact-us/report-an-issue-with-a-fire-hydrant/">SFRS guidance on identifying a hydrant</a>.</p>
-        </div>
-        <div>
-          <h3>A useful Scottish reference</h3>
-          <p>The Improvement Service's <a href="https://data.spatialhub.scot/dataset/safety_features-is">Safety Features – Scotland</a> dataset includes hydrants supplied by participating local authorities. It is a partial source, not a complete Scottish inventory. Treat unmatched points as leads to investigate, not automatic additions.</p>
-        </div>
-        <div>
-          <h3>Keep additions reviewable</h3>
-          <p>Check for an existing OSM hydrant before adding one. Map what you can verify, keep source information, and discuss any proposed bulk import with the local OSM community under the <a href="https://wiki.openstreetmap.org/wiki/Import/Guidelines">OSM import guidelines</a>.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="uk-overview" class="page-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">At a glance</p>
-          <h2>Regional picture</h2>
+          <p class="eyebrow">Mapping progress</p>
+          <h2 id="progress-title">United Kingdom</h2>
         </div>
         <p id="coverage-status" class="section-aside">Waiting for regional snapshots.</p>
-      </div>
+      </section>
 
-      <div class="overview-grid">
-        <article class="panel">
-          <div class="panel-heading">
-            <h3>Hydrants currently mapped in OSM</h3>
-            <p>Counts from each region's latest successful snapshot; not a measure of real-world coverage.</p>
-          </div>
-          <div class="chart-wrap"><canvas id="regions"></canvas></div>
+      <section class="stat-grid" aria-label="Mapping summary">
+        <article class="stat-card">
+          <span id="stat-one-label">Mapped active hydrants</span>
+          <strong id="stat-one">—</strong>
+          <small id="stat-one-note">Current OSM objects</small>
         </article>
-        <article class="panel">
-          <div class="panel-heading">
-            <h3>Where mapping can improve</h3>
-            <p>Review prompts from the current mapped data, not confirmed errors.</p>
+        <article class="stat-card">
+          <span id="stat-two-label">Regions with snapshots</span>
+          <strong id="stat-two">—</strong>
+          <small id="stat-two-note">Latest successful snapshots</small>
+        </article>
+        <article class="stat-card">
+          <span id="stat-three-label">Ground position recorded</span>
+          <strong id="stat-three">—</strong>
+          <small id="stat-three-note">Pavement, roadside, verge or parking</small>
+        </article>
+        <article class="stat-card">
+          <span id="stat-four-label">Main diameter recorded</span>
+          <strong id="stat-four">—</strong>
+          <small id="stat-four-note">Nominal water-main diameter</small>
+        </article>
+      </section>
+
+      <section id="uk-overview" class="page-section">
+        <div class="overview-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>Mapped active hydrants by region</h3>
+            </div>
+            <div class="chart-wrap"><canvas id="regions"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Review opportunities</h3>
+                <p>Click a category to open the relevant worklist.</p>
+              </div>
+            </div>
+            <div id="opportunity-cards" class="opportunity-grid">
+              <p class="empty-state">Calculating review opportunities…</p>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel region-table-panel">
+          <div class="panel-heading table-heading">
+            <div><h3>Regional comparison</h3></div>
+            <label class="sort-control" for="region-sort">Sort by
+              <select id="region-sort">
+                <option value="active">Mapped count</option>
+                <option value="position">Ground-position gaps</option>
+                <option value="diameter">Main-diameter gaps</option>
+                <option value="quality">Review prompts</option>
+                <option value="name">Region name</option>
+              </select>
+            </label>
           </div>
-          <div id="opportunity-cards" class="opportunity-grid">
-            <p class="empty-state">Calculating review opportunities…</p>
+          <div class="table-wrap">
+            <table class="progress-table">
+              <thead><tr>
+                <th scope="col">Region</th>
+                <th scope="col">Active</th>
+                <th scope="col">Ground position</th>
+                <th scope="col">Main diameter</th>
+                <th scope="col">Review prompts</th>
+                <th scope="col">Last refreshed</th>
+              </tr></thead>
+              <tbody id="region-rows"><tr><td colspan="6">Loading regions…</td></tr></tbody>
+            </table>
           </div>
         </article>
-      </div>
+        <p class="method-note">These figures describe objects mapped in OpenStreetMap, not the proportion of real-world hydrants mapped. No complete independent inventory is available to calculate coverage.</p>
+      </section>
 
-      <article class="panel region-table-panel">
-        <div class="panel-heading table-heading">
-          <div>
-            <h3>Compare regions</h3>
-            <p>Counts and tagging completeness are useful context, not a measure of real-world coverage. GPS coordinates show that a valid coordinate pair exists; they do not confirm that the point is on the hydrant cover.</p>
-          </div>
-          <label class="sort-control" for="region-sort">Sort by
-            <select id="region-sort">
-              <option value="active">Mapped count</option>
-              <option value="coordinates">GPS gaps</option>
-              <option value="position">Physical position gaps</option>
-              <option value="diameter">Main diameter gaps</option>
-              <option value="quality">Review prompts</option>
-              <option value="name">Region name</option>
-            </select>
-          </label>
+      <section id="region-progress" class="page-section" hidden>
+        <div class="detail-grid">
+          <article class="panel">
+            <div class="panel-heading"><h3>Hydrant types</h3></div>
+            <div class="chart-wrap"><canvas id="types"></canvas></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><h3>Tag completeness</h3></div>
+            <div class="chart-wrap"><canvas id="quality"></canvas></div>
+          </article>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th scope="col">Region</th>
-              <th scope="col">Active</th>
-              <th scope="col">GPS coordinates</th>
-              <th scope="col">Ground position</th>
-              <th scope="col">Main diameter</th>
-              <th scope="col">Review prompts</th>
-              <th scope="col">Last successful refresh</th>
-              <th scope="col">Refresh status</th>
-            </tr></thead>
-            <tbody id="region-rows"><tr><td colspan="8">Loading regions…</td></tr></tbody>
-          </table>
-        </div>
-      </article>
-      <p class="method-note"><strong>How to read these figures:</strong> mapped counts describe the current OSM database snapshot. Ground position and main-diameter percentages describe tagging on those mapped objects; neither tells us how many real-world hydrants are still missing.</p>
-    </section>
-
-    <section id="region-detail" class="page-section" hidden>
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Regional explorer</p>
-          <h2 id="region-title">Region</h2>
-        </div>
-        <p id="region-refresh" class="section-aside"></p>
-      </div>
-
-      <article id="subregion-panel" class="panel region-table-panel" hidden>
-        <div class="panel-heading">
-          <div>
-            <h3>Local-authority areas</h3>
-            <p>The complete ONS December 2025 UK local-authority geography: council areas in Scotland, principal areas in Wales, local government districts in Northern Ireland, and district or unitary authorities in England.</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th scope="col">Local-authority area</th>
-              <th scope="col">Mapped active hydrants</th>
-              <th scope="col">Last successful refresh</th>
-              <th scope="col">Refresh status</th>
-            </tr></thead>
-            <tbody id="subregion-rows"><tr><td colspan="4">No configured subregions.</td></tr></tbody>
-          </table>
-        </div>
-      </article>
-
-      <article id="reference-source-panel" class="panel reference-source-panel" hidden>
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">Reference-source pilot</p>
-            <h3>North Ayrshire Council hydrant inventory</h3>
-            <p>Candidate source: <a href="https://data.spatialhub.scot/dataset/street_furniture-na" target="_blank" rel="noopener">Street Furniture – North Ayrshire (Spatial Hub)</a>, which lists a Fire Hydrants 2026 resource.</p>
-          </div>
-          <span class="status waiting">Licence review</span>
-        </div>
-        <p class="method-note">No council reference features are loaded into this public dashboard. The exact resource version, schema, licence, attribution and upstream provenance still need written confirmation. Reference counts, unmatched-point markers and source-based OSM prefill are therefore disabled. The older Safety Features dataset is a separate source and should not be treated as the 2026 resource.</p>
-      </article>
-
-      <div class="region-summary-grid">
-        <article class="mini-stat"><span>Valid coordinates present</span><strong id="region-gps">—</strong></article>
-        <article class="mini-stat"><span>Ground position recorded</span><strong id="region-position">—</strong></article>
-        <article class="mini-stat"><span>Main diameter recorded</span><strong id="region-diameter">—</strong></article>
-        <article class="mini-stat"><span>No diameter recorded on marker</span><strong id="region-sign">—</strong></article>
-      </div>
-
-      <article class="panel map-panel">
-        <div class="panel-heading">
-          <h3>Hydrant cover locations</h3>
-          <p>Points should represent the actual hydrant cover or outlet, not just the nearby yellow marker plate. Select a point to inspect its GPS, position and diameter tags. Active, legacy-tagged and disused objects use different marker styles.</p>
-        </div>
-        <div id="map" role="img" aria-label="Map of mapped hydrant cover locations in this region"></div>
-        <div class="map-legend" aria-label="Map marker status key">
-          <span><i class="map-marker active" aria-hidden="true"></i>Active</span>
-          <span><i class="map-marker legacy" aria-hidden="true"></i>Legacy tag</span>
-          <span><i class="map-marker disused" aria-hidden="true"></i>Disused</span>
-        </div>
-      </article>
-
-      <article class="panel marker-guide">
-        <div class="panel-heading">
-          <div>
-            <h3>Reading the yellow hydrant plate</h3>
-            <p>The sign helps you find the underground cover; it is not the hydrant's GPS position.</p>
-          </div>
-          <a class="text-link" href="https://wiki.openstreetmap.org/wiki/Key:fire_hydrant:diameter">OSM diameter tagging ↗</a>
-        </div>
-        <div class="plate-explainer">
-          <div class="plate-visual" aria-label="Illustration of a yellow H hydrant marker plate with 100 above and 3 below">
-            <span class="plate-top">100</span>
-            <span class="plate-h">H</span>
-            <span class="plate-bottom">3</span>
-          </div>
-          <div class="plate-notes">
-            <p><strong>Above the H:</strong> nominal diameter of the feeding water main, not the hydrant coupling. Modern UK plates usually show millimetres. OSM treats a bare number as mm; an inch value should be explicit, for example <code>4"</code>. <a href="https://wiki.openstreetmap.org/wiki/Key:fire_hydrant:diameter">Diameter tagging guidance</a>.</p>
-            <p><strong>Below the H:</strong> distance from the plate to the hydrant cover, usually metres on modern plates. Older plates may use inches for diameter and feet for distance. Check each plate rather than assuming the same unit for both.</p>
-            <p><strong>Arrow:</strong> use it to guide the search from the sign to the cover. Record the hydrant point at the actual cover. If no diameter is shown or it cannot be read, use <code>fire_hydrant:diameter:signed=no</code>; do not guess.</p>
-          </div>
-        </div>
-      </article>
-
-      <div class="detail-grid">
-        <article class="panel">
+        <article class="panel history-panel">
           <div class="panel-heading">
-            <h3>Hydrant types</h3>
-            <p>Recorded values on active hydrants.</p>
+            <h3>Mapping history</h3>
+            <p id="history-note">A trend needs at least two daily observations.</p>
           </div>
-          <div class="chart-wrap"><canvas id="types"></canvas></div>
+          <div id="history-empty" class="empty-state" hidden></div>
+          <div class="chart-wrap" id="history-chart-wrap"><canvas id="trend"></canvas></div>
         </article>
-        <article class="panel">
-          <div class="panel-heading">
-            <h3>Tag completeness</h3>
-            <p>Share of active hydrants with each value recorded.</p>
-          </div>
-          <div class="chart-wrap"><canvas id="quality"></canvas></div>
-        </article>
-      </div>
-
-      <article class="panel history-panel">
-        <div class="panel-heading">
-          <h3>Mapping history</h3>
-          <p id="history-note">A regional baseline is established on the first successful collection.</p>
-        </div>
-        <div id="history-empty" class="empty-state" hidden></div>
-        <div class="chart-wrap" id="history-chart-wrap"><canvas id="trend"></canvas></div>
-      </article>
-
-      <article class="panel review-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">Editathon worklist</p>
-            <h3>Review mapped hydrants</h3>
-            <p>These are candidates for human review. Check the object and available evidence before editing.</p>
-          </div>
-          <a class="text-link" href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">Hydrant tagging guidance ↗</a>
-        </div>
-        <div id="region-opportunities" class="local-opportunities"></div>
-        <div class="review-controls">
-          <label for="issue-filter">Show
-            <select id="issue-filter">
-              <option value="flagged">Any review prompt</option>
-              <option value="missing_coordinates">Missing GPS coordinates</option>
-              <option value="missing_type">Missing hydrant type</option>
-              <option value="missing_position">Missing physical position</option>
-              <option value="missing_diameter">Missing main diameter</option>
-              <option value="diameter_unreadable">No diameter marked on plate</option>
-              <option value="ambiguous_diameter">Unclear diameter units or value</option>
-              <option value="possible_inch_value">Possible old-inch value</option>
-              <option value="nonstandard_position">Unusual physical position</option>
-              <option value="nonstandard_type">Unusual hydrant type</option>
-              <option value="co_located">Same coordinates as another object</option>
-              <option value="all">All hydrants</option>
-            </select>
-          </label>
-          <label for="search">Search this region
-            <input id="search" type="search" placeholder="OSM ID, reference or tag value">
-          </label>
-          <button id="nearest-location" class="location-button" type="button">Sort nearest to me</button>
-        </div>
-        <p id="location-status" class="location-status" aria-live="polite">Uses browser location permission and secure HTTPS. Sorts the current region by straight-line distance; your coordinates stay on this device.</p>
-        <p id="queue-status" class="queue-status" aria-live="polite"></p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr>
-              <th scope="col">OSM object</th>
-              <th scope="col">Status</th>
-              <th scope="col">GPS coordinates</th>
-              <th scope="col">Distance</th>
-              <th scope="col">Ground position</th>
-              <th scope="col">Main diameter</th>
-              <th scope="col">Review prompts</th>
-            </tr></thead>
-            <tbody id="rows"><tr><td colspan="7">Choose a region to explore.</td></tr></tbody>
-          </table>
-        </div>
-        <div class="pagination-controls">
-          <button id="load-more" type="button" hidden>Show next 250 hydrants</button>
-        </div>
-        <p class="method-note">A missing value is a review opportunity, not an instruction to guess. A valid coordinate pair does not establish that the point is accurately placed on the physical cover. Prioritise confirming the cover's position, its ground position and the main diameter from a legible marker or reliable source. The list does not change OSM data.</p>
-        <details class="method-details">
-          <summary>How review prompts are defined</summary>
-          <p>Ground position uses <code>sidewalk</code> (pavement), <code>lane</code> (roadside), <code>green</code> (verge/green space) and <code>parking_lot</code> (parking area). These describe the hydrant's physical location, not the marker plate.</p>
-          <p>For <code>fire_hydrant:diameter</code>, a bare number means millimetres; inches should be marked explicitly, for example <code>4"</code>. The display shows a metric conversion for readability but preserves the original OSM value. Small bare values from 1 to 12 are flagged as possible old-inch entries because an inch marker may have lost its quote; the dashboard still interprets them as millimetres and asks for the original sign to be checked. <code>fire_hydrant:diameter:signed=no</code> records that no signed diameter is available. Co-located objects and unusual values are review prompts, not confirmed errors.</p>
-          <p>The lower number on a yellow plate is the distance from the sign to the cover, often with a direction arrow. Modern plates generally use metres; older plates may use feet. Keep the hydrant's GPS point on the actual cover, not on the sign. The separate <code>emergency=fire_hydrant_sign</code> tag is currently undocumented/undefined in OSM, so this dashboard does not assume it is an agreed mapping standard.</p>
-        </details>
-      </article>
+      </section>
     </section>
 
     <footer>
-      <p>Data from <a href="https://www.openstreetmap.org/">OpenStreetMap</a>, available under the <a href="https://www.openstreetmap.org/copyright">ODbL</a>. Map tiles © OpenStreetMap contributors.</p>
-      <p>This dashboard tracks mapping progress and data quality. It is not an authoritative hydrant register or an operational fire-service resource.</p>
-      <p><a href="https://github.com/Moohan/fire-hydrant-editathon">Project repository</a> · <a href="https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant">OSM hydrant tagging</a></p>
+      <p>Data from <a href="https://www.openstreetmap.org/">OpenStreetMap</a> under the <a href="https://www.openstreetmap.org/copyright">ODbL</a>. Map tiles © OpenStreetMap contributors.</p>
+      <p>This is a community mapping aid, not an authoritative hydrant register or an operational fire-service resource. <a href="https://github.com/Moohan/fire-hydrant-editathon">Project repository</a>.</p>
     </footer>
   </main>
   <script src="assets/dashboard.js"></script>

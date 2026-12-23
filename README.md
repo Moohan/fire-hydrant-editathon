@@ -1,10 +1,17 @@
 # Fire Hydrant Editathon Dashboard
 
-A community editathon dashboard for improving fire hydrant mapping in OpenStreetMap across the United Kingdom. Its first priority is finding hydrants that are missing from OSM; its second is improving the location and useful details of hydrants already mapped. The intended audience is the wider OSM community, including contributors discovering the project through Reddit. The project is motivated by the value of accurate hydrant data to firefighters.
+A community editathon dashboard for improving fire hydrant mapping in OpenStreetMap across the United Kingdom. It helps contributors inspect mapped hydrants, improve their locations and add useful details. Finding hydrants that are not yet mapped still depends on local knowledge, field surveys or suitable independent records; the OSM snapshot alone cannot identify omissions. The project is motivated by the value of accurate hydrant data to firefighters.
 
 ## Live site
 
 https://moohan.github.io/fire-hydrant-editathon/
+
+## Using the dashboard
+
+- **Explore** is the working view: choose a region or a collected local-authority area, inspect the map, then filter or search the hydrant review list. The list links directly to each OSM object.
+- **Progress** contains UK and regional counts, review opportunities, tagging completeness and collection history. These describe mapped OSM data, not real-world hydrant coverage.
+- Local-authority areas without a successful snapshot are shown as awaiting data and cannot yet be opened.
+- The yellow-plate help explains how to interpret the main diameter and distance-to-cover figures. The mapped hydrant point should be placed on the physical cover or outlet, not the plate.
 
 ## Data and measures
 
