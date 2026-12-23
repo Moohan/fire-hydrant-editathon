@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-23T12:23:02Z",
+  "generated_at": "2026-12-23T19:38:35Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -8615,13 +8615,13 @@
       "name": "East of England",
       "code": "TLH",
       "status": "ready",
-      "generated_at": "2026-12-20T21:01:49Z",
-      "last_attempted_at": "2026-12-20T21:01:14Z",
+      "generated_at": "2026-12-23T19:38:35Z",
+      "last_attempted_at": "2026-12-23T19:37:27Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 721,
-      "history_points": 2,
+      "history_points": 3,
       "change_since_baseline": 0,
       "summary": {
         "active_count": 721,

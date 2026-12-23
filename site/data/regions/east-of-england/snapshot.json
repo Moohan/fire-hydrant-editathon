@@ -10,8 +10,8 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-20T21:01:49Z",
-  "osm_data_timestamp": "2026-12-20T20:59:57Z",
+  "generated_at": "2026-12-23T19:38:35Z",
+  "osm_data_timestamp": "2026-12-23T19:35:53Z",
   "summary": {
     "active_count": 721,
     "legacy_count": 0,
