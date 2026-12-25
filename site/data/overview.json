@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-24T19:33:48Z",
+  "generated_at": "2026-12-25T12:18:03Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -8046,13 +8046,13 @@
     }
   ],
   "summary": {
-    "active_count": 16858,
+    "active_count": 16859,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
         "pillar": 96,
-        "underground": 16049,
+        "underground": 16050,
         "unspecified": 683,
         "Nottingham Vertical": 1,
         "pipe": 8,
@@ -8065,19 +8065,19 @@
       {
         "field": "type",
         "label": "Type",
-        "count": 16175,
+        "count": 16176,
         "percentage": 95.9
       },
       {
         "field": "position",
         "label": "Position",
-        "count": 10904,
+        "count": 10915,
         "percentage": 64.7
       },
       {
         "field": "water_source",
         "label": "Water Source",
-        "count": 2235,
+        "count": 2236,
         "percentage": 13.3
       },
       {
@@ -8089,7 +8089,7 @@
       {
         "field": "diameter",
         "label": "Diameter",
-        "count": 7795,
+        "count": 7797,
         "percentage": 46.2
       },
       {
@@ -8118,13 +8118,13 @@
       }
     ]
   },
-  "latest_added_to_active_set": 0,
-  "latest_removed_from_active_set": 0,
+  "latest_added_to_active_set": 2,
+  "latest_removed_from_active_set": 1,
   "summary_quality": {
     "missing_coordinates_count": 0,
     "missing_type_count": 683,
-    "missing_position_count": 5954,
-    "missing_diameter_count": 7377,
+    "missing_position_count": 5944,
+    "missing_diameter_count": 7376,
     "diameter_unreadable_count": 1691,
     "nonstandard_type_count": 3,
     "nonstandard_position_count": 64,
@@ -8904,21 +8904,21 @@
       "name": "South West",
       "code": "TLK",
       "status": "ready",
-      "generated_at": "2026-12-20T21:03:17Z",
-      "last_attempted_at": "2026-12-20T21:02:44Z",
+      "generated_at": "2026-12-25T12:18:03Z",
+      "last_attempted_at": "2026-12-25T12:17:10Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 8109,
-      "history_points": 2,
-      "change_since_baseline": 0,
+      "history_points": 3,
+      "change_since_baseline": 1,
       "summary": {
-        "active_count": 8109,
+        "active_count": 8110,
         "legacy_count": 0,
         "disused_count": 0,
         "breakdowns": {
           "type": {
-            "underground": 7748,
+            "underground": 7749,
             "unspecified": 343,
             "pillar": 4,
             "wall": 10,
@@ -8929,19 +8929,19 @@
           {
             "field": "type",
             "label": "Type",
-            "count": 7766,
+            "count": 7767,
             "percentage": 95.8
           },
           {
             "field": "position",
             "label": "Position",
-            "count": 5097,
-            "percentage": 62.9
+            "count": 5108,
+            "percentage": 63.0
           },
           {
             "field": "water_source",
             "label": "Water Source",
-            "count": 164,
+            "count": 165,
             "percentage": 2.0
           },
           {
@@ -8953,8 +8953,8 @@
           {
             "field": "diameter",
             "label": "Diameter",
-            "count": 4220,
-            "percentage": 52.0
+            "count": 4222,
+            "percentage": 52.1
           },
           {
             "field": "flow_capacity",
@@ -8984,8 +8984,8 @@
         "quality": {
           "missing_coordinates_count": 0,
           "missing_type_count": 343,
-          "missing_position_count": 3012,
-          "missing_diameter_count": 3497,
+          "missing_position_count": 3002,
+          "missing_diameter_count": 3496,
           "diameter_unreadable_count": 394,
           "nonstandard_type_count": 0,
           "nonstandard_position_count": 0,
@@ -9321,6 +9321,13 @@
     {
       "date": "2026-12-24",
       "active_count": 16858,
+      "legacy_count": 0,
+      "disused_count": 0,
+      "regions_included": 12
+    },
+    {
+      "date": "2026-12-25",
+      "active_count": 16859,
       "legacy_count": 0,
       "disused_count": 0,
       "regions_included": 12
