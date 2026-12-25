@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-25T12:18:03Z",
+  "generated_at": "2026-12-25T18:51:25Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -9001,13 +9001,13 @@
       "name": "Wales",
       "code": "TLL",
       "status": "ready",
-      "generated_at": "2026-12-20T21:03:40Z",
-      "last_attempted_at": "2026-12-20T21:03:20Z",
+      "generated_at": "2026-12-25T18:51:25Z",
+      "last_attempted_at": "2026-12-25T18:50:51Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 96,
-      "history_points": 2,
+      "history_points": 3,
       "change_since_baseline": 0,
       "summary": {
         "active_count": 96,
