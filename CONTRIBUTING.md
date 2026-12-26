@@ -14,6 +14,8 @@ Use `emergency=fire_hydrant` for a fire hydrant. The [OpenStreetMap fire-hydrant
 
 Map the point at the physical hydrant cover or outlet, not at the nearby marker plate. Do not confuse a hydrant with an `emergency=fire_service_inlet`, which is an inlet used to pump water into a building.
 
+On a standard metric UK yellow H plate, the upper figure gives the water-main diameter in millimetres and the lower figure gives the distance to the hydrant in metres. Older plates may use inches and feet. In OSM, a bare numeric `fire_hydrant:diameter` value is millimetres; make imperial values explicit (for example, `4"`). Do not guess a unit or technical detail. Use the plate's distance and direction to locate the physical cover, but place the OSM point on the cover or outlet itself.
+
 Follow local mapping guidance and do not enter private, speculative or safety-sensitive information. Any bulk import must follow the [OSM import guidelines](https://wiki.openstreetmap.org/wiki/Import/Guidelines) and be discussed with the local community first.
 
 ## Data collection
