@@ -20,7 +20,7 @@ The dashboard can only show objects already present in OpenStreetMap. An unmatch
 
 ## Understand the data
 
-Counts and completeness figures describe the hydrants currently mapped in OpenStreetMap. They are not an authoritative asset register, a measure of real-world coverage or an estimate of how many hydrants are missing. Regional snapshots are collected at different times.
+Counts and completeness figures describe the hydrants currently mapped in OpenStreetMap. They are not an authoritative asset register, a measure of real-world coverage or an estimate of how many hydrants are missing. Regional snapshots are collected at different times. Local-authority snapshots are refreshed manually and an area is available in Explore only after its first successful collection.
 
 The project uses OpenStreetMap data and displays the required attribution. Mapper usernames, user IDs and changeset IDs are not retained in the published snapshots. Potential third-party reference data is not published or used to prefill OSM edits unless its provenance, licence and reuse terms have been checked.
 
@@ -42,7 +42,7 @@ node --check site/assets/dashboard.js
 node --test tests/test_dashboard.js
 ```
 
-The data collector uses the Python standard library. Collection commands and workflow options are documented in [CONTRIBUTING.md](CONTRIBUTING.md) and the GitHub Actions workflow.
+The data collector uses the Python standard library. Maintainer collection commands and workflow options are documented in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence and attribution
 
