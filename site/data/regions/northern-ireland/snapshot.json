@@ -10,15 +10,15 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-20T21:04:35Z",
-  "osm_data_timestamp": "2026-12-20T21:03:00Z",
+  "generated_at": "2026-12-26T17:42:39Z",
+  "osm_data_timestamp": "2026-12-26T17:39:59Z",
   "summary": {
-    "active_count": 47,
+    "active_count": 48,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
-        "underground": 42,
+        "underground": 43,
         "unspecified": 4,
         "pillar": 1
       }
@@ -27,20 +27,20 @@
       {
         "field": "type",
         "label": "Type",
-        "count": 43,
-        "percentage": 91.5
+        "count": 44,
+        "percentage": 91.7
       },
       {
         "field": "position",
         "label": "Position",
-        "count": 21,
-        "percentage": 44.7
+        "count": 22,
+        "percentage": 45.8
       },
       {
         "field": "water_source",
         "label": "Water Source",
-        "count": 35,
-        "percentage": 74.5
+        "count": 36,
+        "percentage": 75.0
       },
       {
         "field": "pressure",
@@ -83,7 +83,7 @@
       "missing_coordinates_count": 0,
       "missing_type_count": 4,
       "missing_position_count": 26,
-      "missing_diameter_count": 46,
+      "missing_diameter_count": 47,
       "diameter_unreadable_count": 0,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 0,
@@ -660,6 +660,19 @@
       "tags": {
         "emergency": "fire_hydrant",
         "fire_hydrant:position": "green",
+        "fire_hydrant:type": "underground",
+        "water_source": "main"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14514293298,
+      "lat": 54.6565394,
+      "lon": -5.9282728,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
