@@ -1,25 +1,26 @@
-name: Refresh regional data and deploy dashboard
+name: Test and publish dashboard
 
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     - cron: "17 5-16 * * *"
   workflow_dispatch:
     inputs:
       all_regions:
-        description: "Run every ITL1 region sequentially"
+        description: "Refresh all 12 UK regions sequentially"
         required: false
         type: boolean
         default: false
       all_subregions:
-        description: "Run all 361 local-authority areas sequentially"
+        description: "Refresh all 361 local-authority areas sequentially"
         required: false
         type: boolean
         default: false
       subregions_region:
-        description: "Refresh all local-authority areas within one ITL1 region"
+        description: "Refresh local-authority areas within one UK region"
         required: false
         type: choice
         default: none
@@ -38,11 +39,11 @@ on:
           - scotland
           - northern-ireland
       subregion:
-        description: "Optional local-authority area slug (for example, north-ayrshire)"
+        description: "Refresh one local-authority area by slug (for example, north-ayrshire)"
         required: false
         type: string
       region:
-        description: "Select an ITL1 region, or auto to select the least recently attempted"
+        description: "Refresh one UK region, or choose auto for the least recently attempted"
         required: false
         type: choice
         default: auto
@@ -61,42 +62,50 @@ on:
           - scotland
           - northern-ireland
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  build:
-    # A push is deployed only after its CI workflow has passed on main.
-    # Do not deploy PR workflow runs or failed CI runs.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'main')
+  test:
+    name: Tests
     runs-on: ubuntu-latest
-    outputs:
-      collection_outcome: ${{ steps.collect.outcome }}
+    permissions:
+      contents: read
     steps:
-      - name: Check out repository
+      - name: Check out source
         uses: actions/checkout@v6.0.3
-        with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
-
       - name: Set up Python
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -v
+      - name: Check dashboard JavaScript
+        run: node --check site/assets/dashboard.js
+      - name: Run dashboard interaction tests
+        run: node --test tests/test_dashboard.js
 
-      - name: Collect regional or local-authority OpenStreetMap snapshots
-        id: collect
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+  collect:
+    name: Collect OpenStreetMap data
+    needs: test
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      collection_outcome: ${{ steps.collect_data.outcome }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Collect the selected region or local-authority areas
+        id: collect_data
         continue-on-error: true
         env:
           ALL_REGIONS: ${{ inputs.all_regions }}
@@ -118,9 +127,8 @@ jobs:
           else
             python scripts/collect_data.py
           fi
-
-      - name: Commit collected data and scheduler state
-        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      - name: Commit successful snapshots and collection state
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -130,43 +138,48 @@ jobs:
             git push
           fi
 
-      - name: Configure GitHub Pages
-        if: success() && github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
-
-      - name: Upload dashboard
-        if: success() && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./site
-
   deploy:
+    name: Publish GitHub Pages
+    needs: [test, collect]
+    if: always() && needs.test.result == 'success' && needs.collect.result != 'cancelled' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    if: needs.build.result == 'success'
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Check out latest workflow branch
+        uses: actions/checkout@v6.0.3
+        with:
+          ref: ${{ github.ref }}
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+      - name: Deploy dashboard
         id: deployment
         uses: actions/deploy-pages@v4
 
   report-collection-failure:
+    name: Report collection failures
+    needs: [collect, deploy]
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.collect.outputs.collection_outcome == 'failure'
     runs-on: ubuntu-latest
-    needs: [build, deploy]
-    if: >-
-      always() &&
-      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
-      needs.build.outputs.collection_outcome == 'failure'
+    permissions:
+      contents: read
     steps:
-      - name: Report partial collection failure
+      - name: Fail after publishing successful partial results
         env:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
         run: |
           if [ "$DEPLOY_RESULT" = "success" ]; then
             echo "::error::One or more collections failed. Successful snapshots and failure statuses were published; rerun the affected scope."
           else
-            echo "::error::One or more collections failed and the dashboard was not deployed. Check the build and deploy jobs before rerunning."
+            echo "::error::One or more collections failed and the dashboard did not deploy. Check the collection and deployment jobs."
           fi
           exit 1

@@ -1,56 +1,49 @@
-# UK Fire Hydrant Editathon
+# Fire Hydrant Editathon
 
-A community project to improve fire-hydrant mapping in [OpenStreetMap](https://www.openstreetmap.org/). The dashboard helps mappers review existing data, find useful details to add and track mapping progress across the UK.
+A community project to improve fire-hydrant mapping in [OpenStreetMap](https://www.openstreetmap.org/). The dashboard helps contributors explore mapped hydrants, review useful details and identify areas where local surveying could improve the map.
 
 **[Open the live dashboard](https://moohan.github.io/fire-hydrant-editathon/)**
 
 ## Use the dashboard
 
-- **Explore**: choose a UK region or a local-authority area, inspect the map, then search or filter the hydrant register. Each record links to its OpenStreetMap object.
-- **Progress**: see mapped counts, tagging completeness and collection history.
-- **Sort nearest to me**: optionally use your browser location to prioritise nearby mapped hydrants. Your location is processed in the browser and is not saved.
+- **Explore** maps and review lists for UK regions and local-authority areas with collected data.
+- **Progress** summarises mapped objects, tagging completeness and collection history.
+- The register links directly to each OpenStreetMap object so contributors can inspect and improve it.
 
-The dashboard describes what is currently mapped in OpenStreetMap. It cannot show how many hydrants are missing or calculate real-world coverage without a separate, complete and current inventory.
+## Contribute
 
-## Help improve the map
+The most useful contribution is adding a hydrant that is not yet mapped, or improving the location and details of one that is.
 
-The most useful contribution is to add hydrants that are not yet mapped. Local knowledge and field surveys are important; independent council or water-provider records can also provide leads where their accuracy and licence permit reuse.
+Map the point at the physical hydrant cover or outlet, not at its nearby yellow marker plate. Add details only when they can be observed or reliably sourced. On a UK yellow plate, the upper figure usually describes the water-main diameter and the lower figure the distance to the hydrant; use the [OpenStreetMap fire-hydrant tagging guide](https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant) for mapping conventions.
 
-When mapping a hydrant:
+The dashboard can only show objects already present in OpenStreetMap. An unmatched external record or a review prompt is a lead to check, not proof that a hydrant is missing or incorrectly mapped. Do not guess technical details or carry out bulk imports without following the [OpenStreetMap import guidelines](https://wiki.openstreetmap.org/wiki/Import/Guidelines) and consulting the local community.
 
-- Place the OSM point on the physical hydrant cover or outlet, not on its nearby yellow sign.
-- Add the type and position where they can be observed.
-- On a UK yellow H plate, the upper figure normally gives the water-main diameter and the lower figure gives the distance to the hydrant. Record units correctly: a bare OSM diameter value is in millimetres; make imperial values explicit.
-- Do not guess missing details or treat an unmatched reference point as a confirmed missing hydrant.
+## Understand the data
 
-See the [OpenStreetMap fire-hydrant tagging guide](https://wiki.openstreetmap.org/wiki/Tag:emergency%3Dfire_hydrant) and [contribution guidance](CONTRIBUTING.md) before editing. Bulk imports must follow the [OSM import guidelines](https://wiki.openstreetmap.org/wiki/Import/Guidelines) and be discussed with the local OSM community.
+Counts and completeness figures describe the hydrants currently mapped in OpenStreetMap. They are not an authoritative asset register, a measure of real-world coverage or an estimate of how many hydrants are missing. Regional snapshots are collected at different times.
 
-## Data and attribution
+The project uses OpenStreetMap data and displays the required attribution. Mapper usernames, user IDs and changeset IDs are not retained in the published snapshots. Potential third-party reference data is not published or used to prefill OSM edits unless its provenance, licence and reuse terms have been checked.
 
-The dashboard uses OpenStreetMap data and displays its attribution. OSM data is available under the [Open Database Licence](https://www.openstreetmap.org/copyright).
+## Run and test locally
 
-Mapped counts and tag-completeness measures describe OSM records only. A coordinate being present does not prove that a hydrant has been positioned accurately. External datasets have their own coverage, provenance and licensing conditions; use them as leads, not automatic additions.
-
-## Run locally
-
-The dashboard is a static site. The collector and tests use the Python standard library; the dashboard tests also require Node.js.
+Requirements: Python 3.10 or later. Node.js is needed to run the dashboard interaction tests.
 
 ```bash
 python -m http.server 8000 --directory site
 ```
 
-Open http://localhost:8000. To collect data or run the test suite:
+Open [http://localhost:8000](http://localhost:8000).
+
+Run the tests and checks:
 
 ```bash
-python scripts/collect_data.py --region scotland
-python scripts/collect_data.py --subregions-for-region scotland
 python -m unittest discover -s tests -v
 node --check site/assets/dashboard.js
 node --test tests/test_dashboard.js
 ```
 
-Collection and deployment details, geographic sources, safeguards and reference-data handling are documented in [Maintaining the dashboard](docs/MAINTAINING.md).
+The data collector uses the Python standard library. Collection commands and workflow options are documented in [CONTRIBUTING.md](CONTRIBUTING.md) and the GitHub Actions workflow.
 
-## Licence
+## Licence and attribution
 
-The project code and documentation are available under the MIT Licence. OpenStreetMap data and other third-party sources remain subject to their own terms.
+The project code and documentation are MIT licensed; see [LICENSE](LICENSE). OpenStreetMap data is available under the [Open Database Licence (ODbL)](https://www.openstreetmap.org/copyright). These licences apply separately.
