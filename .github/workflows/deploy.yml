@@ -141,7 +141,7 @@ jobs:
   deploy:
     name: Publish GitHub Pages
     needs: [test, collect]
-    if: always() && needs.test.result == 'success' && needs.collect.result != 'cancelled' && github.event_name != 'pull_request'
+    if: always() && needs.test.result == 'success' && (needs.collect.result == 'success' || needs.collect.result == 'skipped') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
