@@ -10,29 +10,29 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-21T13:02:39Z",
-  "osm_data_timestamp": "2026-12-21T12:56:06Z",
+  "generated_at": "2026-12-26T22:45:16Z",
+  "osm_data_timestamp": "2026-12-26T22:34:38Z",
   "summary": {
-    "active_count": 230,
+    "active_count": 231,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
         "pillar": 2,
-        "underground": 228
+        "underground": 229
       }
     },
     "coverage": [
       {
         "field": "type",
         "label": "Type",
-        "count": 230,
+        "count": 231,
         "percentage": 100.0
       },
       {
         "field": "position",
         "label": "Position",
-        "count": 223,
+        "count": 224,
         "percentage": 97.0
       },
       {
@@ -50,8 +50,8 @@
       {
         "field": "diameter",
         "label": "Diameter",
-        "count": 191,
-        "percentage": 83.0
+        "count": 192,
+        "percentage": 83.1
       },
       {
         "field": "flow_capacity",
@@ -3039,6 +3039,19 @@
         "emergency": "fire_hydrant",
         "fire_hydrant:diameter": "100",
         "fire_hydrant:position": "sidewalk",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14518941915,
+      "lat": 54.8905878,
+      "lon": -1.4936305,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:diameter": "100",
+        "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground"
       }
     }

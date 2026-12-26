@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-26T17:42:39Z",
+  "generated_at": "2026-12-26T22:45:16Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -8046,13 +8046,13 @@
     }
   ],
   "summary": {
-    "active_count": 16860,
+    "active_count": 16861,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
         "pillar": 96,
-        "underground": 16051,
+        "underground": 16052,
         "unspecified": 683,
         "Nottingham Vertical": 1,
         "pipe": 8,
@@ -8065,13 +8065,13 @@
       {
         "field": "type",
         "label": "Type",
-        "count": 16177,
+        "count": 16178,
         "percentage": 95.9
       },
       {
         "field": "position",
         "label": "Position",
-        "count": 10916,
+        "count": 10917,
         "percentage": 64.7
       },
       {
@@ -8089,7 +8089,7 @@
       {
         "field": "diameter",
         "label": "Diameter",
-        "count": 7797,
+        "count": 7798,
         "percentage": 46.2
       },
       {
@@ -8118,7 +8118,7 @@
       }
     ]
   },
-  "latest_added_to_active_set": 3,
+  "latest_added_to_active_set": 4,
   "latest_removed_from_active_set": 1,
   "summary_quality": {
     "missing_coordinates_count": 0,
@@ -8139,35 +8139,35 @@
       "name": "North East",
       "code": "TLC",
       "status": "ready",
-      "generated_at": "2026-12-21T13:02:39Z",
-      "last_attempted_at": "2026-12-21T13:02:16Z",
+      "generated_at": "2026-12-26T22:45:16Z",
+      "last_attempted_at": "2026-12-26T22:44:53Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 230,
-      "history_points": 3,
-      "change_since_baseline": 0,
+      "history_points": 4,
+      "change_since_baseline": 1,
       "summary": {
-        "active_count": 230,
+        "active_count": 231,
         "legacy_count": 0,
         "disused_count": 0,
         "breakdowns": {
           "type": {
             "pillar": 2,
-            "underground": 228
+            "underground": 229
           }
         },
         "coverage": [
           {
             "field": "type",
             "label": "Type",
-            "count": 230,
+            "count": 231,
             "percentage": 100.0
           },
           {
             "field": "position",
             "label": "Position",
-            "count": 223,
+            "count": 224,
             "percentage": 97.0
           },
           {
@@ -8185,8 +8185,8 @@
           {
             "field": "diameter",
             "label": "Diameter",
-            "count": 191,
-            "percentage": 83.0
+            "count": 192,
+            "percentage": 83.1
           },
           {
             "field": "flow_capacity",
@@ -9334,7 +9334,7 @@
     },
     {
       "date": "2026-12-26",
-      "active_count": 16860,
+      "active_count": 16861,
       "legacy_count": 0,
       "disused_count": 0,
       "regions_included": 12
