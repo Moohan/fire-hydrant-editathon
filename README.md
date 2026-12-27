@@ -8,6 +8,7 @@ A community project to improve fire-hydrant mapping in [OpenStreetMap](https://w
 
 - **Explore** maps and review lists for UK regions and local-authority areas with collected data.
 - **Progress** summarises mapped objects, tagging completeness and collection history.
+- In a regional register, optionally sort mapped hydrants by distance from your current location. Location is processed in the browser and is not sent to the project.
 - The register links directly to each OpenStreetMap object so contributors can inspect and improve it.
 
 ## Contribute
