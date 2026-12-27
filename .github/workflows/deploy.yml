@@ -91,6 +91,27 @@ jobs:
         run: node --check site/assets/dashboard.js
       - name: Run dashboard interaction tests
         run: node --test tests/test_dashboard.js
+      - name: Reject conflicting manual collection options
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ALL_REGIONS: ${{ inputs.all_regions }}
+          ALL_SUBREGIONS: ${{ inputs.all_subregions }}
+          SUBREGIONS_REGION: ${{ inputs.subregions_region }}
+          SUBREGION: ${{ inputs.subregion }}
+          REGION: ${{ inputs.region }}
+        shell: bash
+        run: |
+          modes=0
+          if [[ "$ALL_REGIONS" == "true" ]]; then modes=$((modes + 1)); fi
+          if [[ "$ALL_SUBREGIONS" == "true" ]]; then modes=$((modes + 1)); fi
+          if [[ -n "$SUBREGIONS_REGION" && "$SUBREGIONS_REGION" != "none" ]]; then modes=$((modes + 1)); fi
+          if [[ -n "$SUBREGION" ]]; then modes=$((modes + 1)); fi
+          if [[ -n "$REGION" && "$REGION" != "auto" ]]; then modes=$((modes + 1)); fi
+
+          if (( modes > 1 )); then
+            echo "::error::Choose only one collection scope: a single region, all regions, one subregion, one region's subregions, or all subregions."
+            exit 1
+          fi
 
   collect:
     name: Collect OpenStreetMap data
