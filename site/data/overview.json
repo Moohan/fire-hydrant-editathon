@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-29T00:13:47Z",
+  "generated_at": "2026-12-29T13:36:12Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -8046,14 +8046,14 @@
     }
   ],
   "summary": {
-    "active_count": 16870,
+    "active_count": 16865,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
         "pillar": 96,
         "underground": 16061,
-        "unspecified": 683,
+        "unspecified": 678,
         "Nottingham Vertical": 1,
         "pipe": 8,
         "pond": 1,
@@ -8101,7 +8101,7 @@
       {
         "field": "ref",
         "label": "Ref",
-        "count": 1574,
+        "count": 1570,
         "percentage": 9.3
       },
       {
@@ -8119,12 +8119,12 @@
     ]
   },
   "latest_added_to_active_set": 13,
-  "latest_removed_from_active_set": 1,
+  "latest_removed_from_active_set": 6,
   "summary_quality": {
     "missing_coordinates_count": 0,
-    "missing_type_count": 683,
-    "missing_position_count": 5952,
-    "missing_diameter_count": 7386,
+    "missing_type_count": 678,
+    "missing_position_count": 5947,
+    "missing_diameter_count": 7381,
     "diameter_unreadable_count": 1691,
     "nonstandard_type_count": 3,
     "nonstandard_position_count": 64,
@@ -8615,22 +8615,22 @@
       "name": "East of England",
       "code": "TLH",
       "status": "ready",
-      "generated_at": "2026-12-23T19:38:35Z",
-      "last_attempted_at": "2026-12-23T19:37:27Z",
+      "generated_at": "2026-12-29T13:36:12Z",
+      "last_attempted_at": "2026-12-29T13:35:20Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 721,
-      "history_points": 3,
-      "change_since_baseline": 0,
+      "history_points": 4,
+      "change_since_baseline": -5,
       "summary": {
-        "active_count": 721,
+        "active_count": 716,
         "legacy_count": 0,
         "disused_count": 0,
         "breakdowns": {
           "type": {
             "underground": 627,
-            "unspecified": 86,
+            "unspecified": 81,
             "pillar": 7,
             "12 70": 1
           }
@@ -8640,13 +8640,13 @@
             "field": "type",
             "label": "Type",
             "count": 635,
-            "percentage": 88.1
+            "percentage": 88.7
           },
           {
             "field": "position",
             "label": "Position",
             "count": 564,
-            "percentage": 78.2
+            "percentage": 78.8
           },
           {
             "field": "water_source",
@@ -8664,7 +8664,7 @@
             "field": "diameter",
             "label": "Diameter",
             "count": 579,
-            "percentage": 80.3
+            "percentage": 80.9
           },
           {
             "field": "flow_capacity",
@@ -8675,8 +8675,8 @@
           {
             "field": "ref",
             "label": "Ref",
-            "count": 506,
-            "percentage": 70.2
+            "count": 502,
+            "percentage": 70.1
           },
           {
             "field": "manufacturer",
@@ -8693,9 +8693,9 @@
         ],
         "quality": {
           "missing_coordinates_count": 0,
-          "missing_type_count": 86,
-          "missing_position_count": 157,
-          "missing_diameter_count": 142,
+          "missing_type_count": 81,
+          "missing_position_count": 152,
+          "missing_diameter_count": 137,
           "diameter_unreadable_count": 0,
           "nonstandard_type_count": 1,
           "nonstandard_position_count": 0,
@@ -9355,7 +9355,7 @@
     },
     {
       "date": "2026-12-29",
-      "active_count": 16870,
+      "active_count": 16865,
       "legacy_count": 0,
       "disused_count": 0,
       "regions_included": 12
