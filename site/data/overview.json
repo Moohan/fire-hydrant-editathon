@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-28T14:23:27Z",
+  "generated_at": "2026-12-29T00:13:47Z",
   "subregion_catalogue": {
     "source_name": "ONS Local Authority Districts (December 2025) Boundaries UK BFE",
     "source_url": "https://www.data.gov.uk/dataset/3c05819f-7d1d-43c3-bba4-b0a69e94c08e/local-authority-districts-december-2025-boundaries-uk-bfe",
@@ -8046,13 +8046,13 @@
     }
   ],
   "summary": {
-    "active_count": 16861,
+    "active_count": 16870,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
         "pillar": 96,
-        "underground": 16052,
+        "underground": 16061,
         "unspecified": 683,
         "Nottingham Vertical": 1,
         "pipe": 8,
@@ -8065,14 +8065,14 @@
       {
         "field": "type",
         "label": "Type",
-        "count": 16178,
-        "percentage": 95.9
+        "count": 16187,
+        "percentage": 96.0
       },
       {
         "field": "position",
         "label": "Position",
         "count": 10918,
-        "percentage": 64.8
+        "percentage": 64.7
       },
       {
         "field": "water_source",
@@ -8118,13 +8118,13 @@
       }
     ]
   },
-  "latest_added_to_active_set": 4,
+  "latest_added_to_active_set": 13,
   "latest_removed_from_active_set": 1,
   "summary_quality": {
     "missing_coordinates_count": 0,
     "missing_type_count": 683,
-    "missing_position_count": 5943,
-    "missing_diameter_count": 7377,
+    "missing_position_count": 5952,
+    "missing_diameter_count": 7386,
     "diameter_unreadable_count": 1691,
     "nonstandard_type_count": 3,
     "nonstandard_position_count": 64,
@@ -8518,21 +8518,21 @@
       "name": "West Midlands",
       "code": "TLG",
       "status": "ready",
-      "generated_at": "2026-12-23T12:23:02Z",
-      "last_attempted_at": "2026-12-23T12:22:07Z",
+      "generated_at": "2026-12-29T00:13:47Z",
+      "last_attempted_at": "2026-12-29T00:13:06Z",
       "refresh_status": "success",
       "last_error": null,
       "baseline_date": "2026-12-19",
       "baseline_active_count": 2792,
-      "history_points": 3,
-      "change_since_baseline": 0,
+      "history_points": 4,
+      "change_since_baseline": 9,
       "summary": {
-        "active_count": 2792,
+        "active_count": 2801,
         "legacy_count": 0,
         "disused_count": 0,
         "breakdowns": {
           "type": {
-            "underground": 2753,
+            "underground": 2762,
             "unspecified": 33,
             "pipe": 1,
             "pond": 1,
@@ -8543,20 +8543,20 @@
           {
             "field": "type",
             "label": "Type",
-            "count": 2759,
+            "count": 2768,
             "percentage": 98.8
           },
           {
             "field": "position",
             "label": "Position",
             "count": 1436,
-            "percentage": 51.4
+            "percentage": 51.3
           },
           {
             "field": "water_source",
             "label": "Water Source",
             "count": 1227,
-            "percentage": 43.9
+            "percentage": 43.8
           },
           {
             "field": "pressure",
@@ -8598,8 +8598,8 @@
         "quality": {
           "missing_coordinates_count": 0,
           "missing_type_count": 33,
-          "missing_position_count": 1356,
-          "missing_diameter_count": 1309,
+          "missing_position_count": 1365,
+          "missing_diameter_count": 1318,
           "diameter_unreadable_count": 854,
           "nonstandard_type_count": 1,
           "nonstandard_position_count": 6,
@@ -9349,6 +9349,13 @@
     {
       "date": "2026-12-28",
       "active_count": 16861,
+      "legacy_count": 0,
+      "disused_count": 0,
+      "regions_included": 12
+    },
+    {
+      "date": "2026-12-29",
+      "active_count": 16870,
       "legacy_count": 0,
       "disused_count": 0,
       "regions_included": 12

@@ -10,15 +10,15 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-23T12:23:02Z",
-  "osm_data_timestamp": "2026-12-23T12:20:50Z",
+  "generated_at": "2026-12-29T00:13:47Z",
+  "osm_data_timestamp": "2026-12-29T00:12:00Z",
   "summary": {
-    "active_count": 2792,
+    "active_count": 2801,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
-        "underground": 2753,
+        "underground": 2762,
         "unspecified": 33,
         "pipe": 1,
         "pond": 1,
@@ -29,20 +29,20 @@
       {
         "field": "type",
         "label": "Type",
-        "count": 2759,
+        "count": 2768,
         "percentage": 98.8
       },
       {
         "field": "position",
         "label": "Position",
         "count": 1436,
-        "percentage": 51.4
+        "percentage": 51.3
       },
       {
         "field": "water_source",
         "label": "Water Source",
         "count": 1227,
-        "percentage": 43.9
+        "percentage": 43.8
       },
       {
         "field": "pressure",
@@ -84,8 +84,8 @@
     "quality": {
       "missing_coordinates_count": 0,
       "missing_type_count": 33,
-      "missing_position_count": 1356,
-      "missing_diameter_count": 1309,
+      "missing_position_count": 1365,
+      "missing_diameter_count": 1318,
       "diameter_unreadable_count": 854,
       "nonstandard_type_count": 1,
       "nonstandard_position_count": 6,
@@ -34916,6 +34916,105 @@
       "id": 14497283509,
       "lat": 52.0565763,
       "lon": -2.7207128,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527131817,
+      "lat": 52.4956834,
+      "lon": -2.1752981,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527131851,
+      "lat": 52.4932423,
+      "lon": -2.1781797,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527131852,
+      "lat": 52.4914648,
+      "lon": -2.1782662,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527131859,
+      "lat": 52.49059,
+      "lon": -2.1755981,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527131861,
+      "lat": 52.4916944,
+      "lon": -2.1757743,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527131862,
+      "lat": 52.4919788,
+      "lon": -2.1728319,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527139600,
+      "lat": 52.4879063,
+      "lon": -2.168621,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527139601,
+      "lat": 52.4876302,
+      "lon": -2.1691832,
+      "status": "active",
+      "tags": {
+        "emergency": "fire_hydrant",
+        "fire_hydrant:type": "underground"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14527139649,
+      "lat": 52.4831096,
+      "lon": -2.1685842,
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
