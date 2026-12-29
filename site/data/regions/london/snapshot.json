@@ -10,8 +10,8 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-24T12:31:52Z",
-  "osm_data_timestamp": "2026-12-24T12:30:21Z",
+  "generated_at": "2026-12-29T21:15:21Z",
+  "osm_data_timestamp": "2026-12-29T21:13:34Z",
   "summary": {
     "active_count": 684,
     "legacy_count": 0,
@@ -34,8 +34,8 @@
       {
         "field": "position",
         "label": "Position",
-        "count": 453,
-        "percentage": 66.2
+        "count": 454,
+        "percentage": 66.4
       },
       {
         "field": "water_source",
@@ -83,7 +83,7 @@
     "quality": {
       "missing_coordinates_count": 0,
       "missing_type_count": 17,
-      "missing_position_count": 231,
+      "missing_position_count": 230,
       "missing_diameter_count": 388,
       "diameter_unreadable_count": 28,
       "nonstandard_type_count": 0,
@@ -4931,6 +4931,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
+        "fire_hydrant:position": "sidewalk",
         "fire_hydrant:type": "underground"
       }
     },
