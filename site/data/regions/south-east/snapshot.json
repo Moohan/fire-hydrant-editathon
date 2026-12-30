@@ -10,15 +10,15 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-24T19:33:48Z",
-  "osm_data_timestamp": "2026-12-24T19:31:35Z",
+  "generated_at": "2026-12-30T12:54:32Z",
+  "osm_data_timestamp": "2026-12-30T12:52:49Z",
   "summary": {
-    "active_count": 2007,
+    "active_count": 2006,
     "legacy_count": 0,
     "disused_count": 0,
     "breakdowns": {
       "type": {
-        "underground": 1842,
+        "underground": 1841,
         "unspecified": 151,
         "wall": 2,
         "pillar": 10,
@@ -29,14 +29,14 @@
       {
         "field": "type",
         "label": "Type",
-        "count": 1856,
+        "count": 1855,
         "percentage": 92.5
       },
       {
         "field": "position",
         "label": "Position",
-        "count": 1374,
-        "percentage": 68.5
+        "count": 1373,
+        "percentage": 68.4
       },
       {
         "field": "water_source",
@@ -65,7 +65,7 @@
       {
         "field": "ref",
         "label": "Ref",
-        "count": 15,
+        "count": 14,
         "percentage": 0.7
       },
       {
@@ -85,7 +85,7 @@
       "missing_coordinates_count": 0,
       "missing_type_count": 151,
       "missing_position_count": 633,
-      "missing_diameter_count": 930,
+      "missing_diameter_count": 929,
       "diameter_unreadable_count": 39,
       "nonstandard_type_count": 0,
       "nonstandard_position_count": 16,
@@ -24720,19 +24720,6 @@
         "fire_hydrant:diameter": "150",
         "fire_hydrant:position": "parking_lot",
         "fire_hydrant:type": "underground"
-      }
-    },
-    {
-      "type": "node",
-      "id": 14210212203,
-      "lat": 52.0673199,
-      "lon": -0.8155644,
-      "status": "active",
-      "tags": {
-        "emergency": "fire_hydrant",
-        "fire_hydrant:position": "green",
-        "fire_hydrant:type": "underground",
-        "ref": "///bronzes.hack.embedded"
       }
     },
     {
