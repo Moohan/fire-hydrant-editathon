@@ -10,8 +10,8 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-26T11:43:40Z",
-  "osm_data_timestamp": "2026-12-26T11:41:58Z",
+  "generated_at": "2026-12-31T20:34:34Z",
+  "osm_data_timestamp": "2026-12-31T20:32:43Z",
   "summary": {
     "active_count": 797,
     "legacy_count": 0,
@@ -88,7 +88,7 @@
       "missing_diameter_count": 355,
       "diameter_unreadable_count": 90,
       "nonstandard_type_count": 0,
-      "nonstandard_position_count": 29,
+      "nonstandard_position_count": 25,
       "ambiguous_diameter_count": 0,
       "possible_inch_value_count": 0,
       "co_located_group_count": 0,
@@ -3144,7 +3144,7 @@
       "tags": {
         "emergency": "fire_hydrant",
         "fire_hydrant:diameter:signed": "no",
-        "fire_hydrant:position": "road",
+        "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
@@ -3172,7 +3172,7 @@
       "tags": {
         "emergency": "fire_hydrant",
         "fire_hydrant:diameter": "125",
-        "fire_hydrant:position": "road",
+        "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
@@ -3242,7 +3242,7 @@
       "tags": {
         "emergency": "fire_hydrant",
         "fire_hydrant:diameter:signed": "no",
-        "fire_hydrant:position": "road",
+        "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
@@ -3311,7 +3311,7 @@
       "tags": {
         "emergency": "fire_hydrant",
         "fire_hydrant:diameter": "3\"",
-        "fire_hydrant:position": "road",
+        "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
