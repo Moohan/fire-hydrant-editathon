@@ -10,8 +10,8 @@
     "admin_type": null,
     "osm_relation_id": null
   },
-  "generated_at": "2026-12-25T18:51:25Z",
-  "osm_data_timestamp": "2026-12-25T18:49:36Z",
+  "generated_at": "2026-12-31T13:11:22Z",
+  "osm_data_timestamp": "2026-12-31T13:08:57Z",
   "summary": {
     "active_count": 96,
     "legacy_count": 0,
@@ -84,7 +84,7 @@
       "missing_diameter_count": 80,
       "diameter_unreadable_count": 0,
       "nonstandard_type_count": 0,
-      "nonstandard_position_count": 1,
+      "nonstandard_position_count": 0,
       "ambiguous_diameter_count": 0,
       "possible_inch_value_count": 0,
       "co_located_group_count": 0,
@@ -1011,7 +1011,7 @@
       "status": "active",
       "tags": {
         "emergency": "fire_hydrant",
-        "fire_hydrant:position": "road",
+        "fire_hydrant:position": "lane",
         "fire_hydrant:type": "underground",
         "water_source": "main"
       }
